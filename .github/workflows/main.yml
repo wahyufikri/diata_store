@@ -1,0 +1,35 @@
+on:
+  push:
+    branches:
+      - main
+
+name: 🚀 Deployment
+jobs:
+  web-deploy:
+    name: 🎉 Deploy
+    runs-on: ubuntu-latest
+    steps:
+      - name: 🚚 Get latest code
+        uses: actions/checkout@v2
+      
+      - name: 🛠 Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+
+      - name: 🚀 Speed up the packages installation process
+        run: composer global require hirak/prestissimo
+      
+      - name: 📦 Install dependencies
+        run: composer install --no-dev
+
+      - name: 📂 Sync files
+        uses: ngocquyhoang/deploy@laravel
+        with:
+          user: ${{ secrets.USER }}
+          host: ${{ secrets.HOST }}
+          port: ${{ secrets.PORT }}
+          path: ${{ secrets.PATH }}
+          owner: ${{ secrets.OWNER }}
+        env:
+          DEPLOY_KEY: ${{ secrets.DEPLOY_KEY }}
