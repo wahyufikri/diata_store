@@ -16,9 +16,6 @@ jobs:
         uses: shivammathur/setup-php@v2
         with:
           php-version: '8.3'
-
-      - name: 🚀 Speed up the packages installation process
-        run: composer global require hirak/prestissimo
       
       - name: 📦 Install dependencies
         run: composer install --no-dev
