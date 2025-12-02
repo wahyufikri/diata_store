@@ -22,14 +22,13 @@ jobs:
                     owner: ${{ secrets.OWNER }}
                 env:
                     DEPLOY_KEY: ${{ secrets.DEPLOY_KEY }}
-                    
+            
             -   name: Execute SSH Command
-                uses: D3rHase/ssh-command-action@v0.3.1
+                uses: fifsky/ssh-action@master
                 with:
                     host: ${{ secrets.HOST }}
-                    port: ${{ secrets.PORT }}
                     user: ${{ secrets.USER }}
-                    private_key: ${{ secrets.DEPLOY_KEY }}
+                    key: ${{ secrets.DEPLOY_KEY}}
                     command: |
                         cd "${{ secrets.PATH }}"
                         composer install --no-interaction --prefer-dist --optimize-autoloader
@@ -38,3 +37,4 @@ jobs:
                         php artisan config:cache
                         php artisan route:cache
                         php artisan view:cache
+                
