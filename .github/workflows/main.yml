@@ -1,9 +1,9 @@
+name: 🚀 Deployment
 on:
   push:
     branches:
       - main
 
-name: 🚀 Deployment
 jobs:
   web-deploy:
     name: 🎉 Deploy
@@ -11,19 +11,26 @@ jobs:
     steps:
       - name: 🚚 Get latest code
         uses: actions/checkout@v2
-      
+
       - name: 🛠 Setup PHP
         uses: shivammathur/setup-php@v2
         with:
           php-version: '8.3'
 
-      - name: Debug Composer path
+      - name: 🕵️ Debug Composer existence
         run: |
-          echo "$PATH"
-          which composer
-          ls -l $(dirname $(which composer) || echo "/usr/local/bin/composer" )
-          composer --version || echo "composer not found"
-      
+          echo "PATH=$PATH"
+          command -v composer || echo "composer tidak ditemukan"
+          composer --version || echo "composer tidak ditemukan"
+
+      - name: 🚑 Install Composer jika tidak ditemukan
+        run: |
+          if ! command -v composer; then
+            curl -sS https://getcomposer.org/installer | php
+            mv composer.phar /usr/local/bin/composer
+            chmod +x /usr/local/bin/composer
+          fi
+
       - name: 📦 Install dependencies
         run: composer install --no-dev
 
