@@ -16,6 +16,13 @@ jobs:
         uses: shivammathur/setup-php@v2
         with:
           php-version: '8.3'
+
+      - name: Debug Composer path
+        run: |
+          echo "$PATH"
+          which composer
+          ls -l $(dirname $(which composer) || echo "/usr/local/bin/composer" )
+          composer --version || echo "composer not found"
       
       - name: 📦 Install dependencies
         run: composer install --no-dev
