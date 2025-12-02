@@ -31,7 +31,7 @@ jobs:
                     user: ${{ secrets.USER }}
                     private_key: ${{ secrets.DEPLOY_KEY }}
                     command: |
-                        cd ${{ secrets.PATH }}
+                        cd "${{ secrets.PATH }}"
                         composer install --no-interaction --prefer-dist --optimize-autoloader
                         php artisan migrate --force
                         php artisan db:seed --force
