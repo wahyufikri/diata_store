@@ -22,15 +22,15 @@ jobs:
                     owner: ${{ secrets.OWNER }}
                 env:
                     DEPLOY_KEY: ${{ secrets.DEPLOY_KEY }}
-            
-            -   name: Remote Commands
-                uses: appleboy/ssh-action@master
+                    
+            -   name: Execute SSH Command
+                uses: D3rHase/ssh-command-action@v0.3.1
                 with:
                     host: ${{ secrets.HOST }}
-                    username: ${{ secrets.USER }}
                     port: ${{ secrets.PORT }}
-                    key: ${{ secrets.DEPLOY_KEY }}
-                    script: |
+                    user: ${{ secrets.USER }}
+                    private_key: ${{ secrets.DEPLOY_KEY }}
+                    command: |
                         cd ${{ secrets.PATH }}
                         composer install --no-interaction --prefer-dist --optimize-autoloader
                         php artisan migrate --force
