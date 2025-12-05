@@ -5,6 +5,8 @@ namespace App\Models {
     /**
      * App\Models\KategoriBarang
      *
+     * @property \Illuminate\Support\Carbon|null $updated_at
+     * @property \Illuminate\Support\Carbon|null $created_at
      * @property string|null $keterangan
      * @property string $nama_kategori_barang
      * @property string $kode_kategori_barang
@@ -13,6 +15,8 @@ namespace App\Models {
      * @method static \Illuminate\Database\Eloquent\Builder<KategoriBarang>|KategoriBarang whereKodeKategoriBarang($value)
      * @method static \Illuminate\Database\Eloquent\Builder<KategoriBarang>|KategoriBarang whereNamaKategoriBarang($value)
      * @method static \Illuminate\Database\Eloquent\Builder<KategoriBarang>|KategoriBarang whereKeterangan($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<KategoriBarang>|KategoriBarang whereCreatedAt($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<KategoriBarang>|KategoriBarang whereUpdatedAt($value)
      * @method static \Illuminate\Database\Eloquent\Builder<KategoriBarang>|KategoriBarang newModelQuery()
      * @method static \Illuminate\Database\Eloquent\Builder<KategoriBarang>|KategoriBarang newQuery()
      * @method static \Illuminate\Database\Eloquent\Builder<KategoriBarang>|KategoriBarang query()
