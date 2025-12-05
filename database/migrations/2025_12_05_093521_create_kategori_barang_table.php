@@ -13,9 +13,10 @@ return new class extends Migration
     {
         Schema::create('kategori_barang', function (Blueprint $table) {
             $table->id('id_kategori_barang');
-            $table->string('kode_kategori_barang',20)->unique();
+            $table->string('kode_kategori_barang',4)->unique();
             $table->string('nama_kategori_barang',20);
             $table->text('keterangan')->nullable();
+            $table->timestamps();
         });
     }
 
