@@ -24,8 +24,14 @@ class PermintaanKonsumenRequest extends FormRequest
         return [
             'tanggal' => 'required|date',
             'nama_barang' => 'required|string|max:50',
-            'nama_barang.required' => 'Nama barang wajib diisi.',
+        ];
+    }
+
+    public function messages()
+    {
+        return [
             'tanggal.required' => 'Tanggal wajib diisi.',
+            'nama_barang.required' => 'Nama barang wajib diisi.',
             'nama_barang.max' => 'Nama barang maksimal 50 karakter.',
         ];
     }
