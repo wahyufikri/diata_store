@@ -4,7 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 
-class UserDetails extends Model
+class DetailUsers extends Model
 {
     protected $table = 'detail_users';
     protected $primaryKey = 'id_detail';
