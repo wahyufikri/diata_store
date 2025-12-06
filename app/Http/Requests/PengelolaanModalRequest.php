@@ -26,10 +26,21 @@ class PengelolaanModalRequest extends FormRequest
             'id_user' => 'required|exists:users,id',
             'tanggal' => 'required|date',
             'jumlah_modal' => 'required|numeric|min:0',
-            'kode_modal.unique' => 'Kode modal sudah digunakan.',
+        ];
+    }
+
+    public function messages()
+    {
+        return [
             'kode_modal.required' => 'Kode modal wajib diisi.',
+            'kode_modal.max' => 'Kode modal maksimal 5 karakter.',
+            'kode_modal.unique' => 'Kode modal sudah digunakan.',
+            'id_user.required' => 'User wajib dipilih.',
+            'id_user.exists' => 'User tidak ditemukan.',
             'tanggal.required' => 'Tanggal wajib diisi.',
             'jumlah_modal.required' => 'Jumlah modal wajib diisi.',
+            'jumlah_modal.numeric' => 'Jumlah modal harus berupa angka.',
+            'jumlah_modal.min' => 'Jumlah modal tidak boleh kurang dari 0.',
         ];
     }
 }
