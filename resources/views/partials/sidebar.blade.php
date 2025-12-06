@@ -109,7 +109,7 @@
                 <h4 class="text-section">Pencatatan</h4>
               </li>
               <li class="nav-item">
-                <a href="#tamu-sales">
+                <a href="{{ route('tamu_sales.index') }}">
                   <i class="fas fa-layer-group"></i>
                   <p>Tamu Sales</p>
                 </a>
