@@ -21,13 +21,21 @@ class DetailUserRequest extends FormRequest
      */
     public function rules(): array
     {
-        return [
-            'user_id' => 'required|exists:users,id',
+        $rules = [
             'nama_lengkap' => 'required|string|max:50',
             'jenis_kelamin' => 'required|in:Laki-laki,Perempuan',
             'no_telp' => 'required|string|max:15',
             'alamat' => 'required|string|max:255',
         ];
+
+        if ($this->isMethod('post')) {
+            $rules['user_id'] = 'required|exists:users,id|unique:detail_users,user_id';
+        } else {
+            $detailUserId = $this->route('detail_users');
+            $rules['user_id'] = 'required|exists:users,id|unique:detail_users,user_id,' . $detailUserId . ',id_detail';
+        }
+
+        return $rules;
     }
 
     public function messages()
@@ -35,6 +43,7 @@ class DetailUserRequest extends FormRequest
         return [
             'user_id.required' => 'User ID wajib diisi.',
             'user_id.exists' => 'User ID tidak ditemukan.',
+            'user_id.unique' => 'User ini sudah memiliki detail user. Silakan pilih user lain atau edit data yang sudah ada.',
             'nama_lengkap.required' => 'Nama lengkap wajib diisi.',
             'nama_lengkap.max' => 'Nama lengkap maksimal 50 karakter.',
             'jenis_kelamin.required' => 'Jenis kelamin wajib diisi.',
