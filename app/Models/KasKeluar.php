@@ -13,7 +13,7 @@ class KasKeluar extends Model
     protected $primaryKey = 'id';
     protected $fillable = [
         'tanggal',
-        'jumlah_penerimaan',
+        'jumlah_pengeluaran',
         'keterangan',
     ];
 }
