@@ -40,8 +40,6 @@
                             <th>No</th>
                             <th>Kode Kategori Barang</th>
                             <th>Nama Kategori Barang</th>
-                            <th>Tanggal Dibuat</th>
-                            <th>Tanggal Diperbarui</th>
                             <th>Aksi</th>
                         </tr>
                     </thead>
@@ -81,16 +79,6 @@
                 },
                 {
                     data: 'nama_kategori_barang',
-                    searchable: false,
-                    orderable: false
-                },
-                {
-                    data: 'created_at',
-                    searchable: false,
-                    orderable: false
-                },
-                {
-                    data: 'updated_at',
                     searchable: false,
                     orderable: false
                 },

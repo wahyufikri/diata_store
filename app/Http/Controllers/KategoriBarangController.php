@@ -13,7 +13,7 @@ class KategoriBarangController extends Controller
      */
     public function index(Request $request)
     {
-        $kategoriBarang=KategoriBarang::select('id_kategori_barang', 'kode_kategori_barang', 'nama_kategori_barang', 'created_at', 'updated_at')->get();
+        $kategoriBarang=KategoriBarang::select('id_kategori_barang', 'kode_kategori_barang', 'nama_kategori_barang')->get();
         if ($request->ajax()) {
             return datatables()->of($kategoriBarang)
                 ->addIndexColumn()
