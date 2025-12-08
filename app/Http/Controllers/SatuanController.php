@@ -71,7 +71,11 @@ class SatuanController extends Controller
      */
     public function show(string $id)
     {
-        //
+        $satuan = Satuan::findOrFail($id);
+        if (!$satuan) {
+            return redirect()->route('satuan.index')->with('error', 'Satuan barang tidak ditemukan.');
+        }
+        return view('content.satuan.read', compact('satuan'));
     }
 
     /**
