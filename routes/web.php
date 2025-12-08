@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\KategoriBarangController;
 use App\Http\Controllers\KategoriPenjualanController;
+use App\Http\Controllers\SatuanController;
 use App\Models\KategoriPenjualan;
 use Illuminate\Support\Facades\Route;
 
@@ -22,3 +23,5 @@ Route::get('/button', function () {
 Route::resource('kategori-barang',KategoriBarangController::class);
 
 Route::resource('kategori-penjualan', KategoriPenjualanController::class);
+
+Route::resource('satuan', SatuanController::class);

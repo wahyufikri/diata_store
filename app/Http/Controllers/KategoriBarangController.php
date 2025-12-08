@@ -43,12 +43,6 @@ class KategoriBarangController extends Controller
 
                     return $button;
                 })
-                ->editColumn('created_at', function ($data) {
-                    return $data->created_at ? date('d-m-Y H:i:s', strtotime($data->created_at)) : '';
-                })
-                ->editColumn('updated_at', function ($data) {
-                    return $data->updated_at ? date('d-m-Y H:i:s', strtotime($data->updated_at)) : '';
-                })
                 ->rawColumns(['action'])
                 ->make(true);
         }
