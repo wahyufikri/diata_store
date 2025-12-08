@@ -24,7 +24,8 @@ class DetailUserController extends Controller
      */
     public function create()
     {
-        $users = User::all();
+        // $users = User::all();
+        $users = User::whereDoesntHave('detailUser')->get();
         return view('content.user_details.create', compact('users'));
     }
 
