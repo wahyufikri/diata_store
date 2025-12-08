@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::create('detail_users', function (Blueprint $table) {
             $table->id('id_detail');
             $table->foreignId('user_id')->constrained('users')->onDelete('cascade');
-            $table->string('name_lengkap', 50);
+            $table->string('nama_lengkap', 50);
             $table->enum('jenis_kelamin', ['Laki-laki', 'Perempuan']);
             $table->string('no_telp', 15)->nullable();
             $table->string('alamat', 255);
