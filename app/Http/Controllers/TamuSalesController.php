@@ -14,7 +14,7 @@ class TamuSalesController extends Controller
     {
         //
         $data = TamuSales::all();
-        return view('tamu_sales.index', ['data'=>$data]);
+        return view('content.tamu_sales.index', ['data'=>$data]);
     }
 
     /**

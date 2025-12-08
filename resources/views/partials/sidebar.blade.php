@@ -113,7 +113,7 @@
                   <i class="fas fa-layer-group"></i>
                   <p>Tamu Sales</p>
                 </a>
-                <a href="#catatan-pengembangan">
+                <a href="{{ route('pengembangan_usaha.index') }}">
                   <i class="fas fa-layer-group"></i>
                   <p>Catatan Pengembangan</p>
                 </a>
