@@ -79,15 +79,24 @@ class SatuanController extends Controller
      */
     public function edit(string $id)
     {
-        //
+        $satuan = Satuan::findOrFail($id);
+        if (!$satuan) {
+            return redirect()->route('satuan.index')->with('error', 'Satuan barang tidak ditemukan.');
+        }
+        return view('content.satuan.edit', compact('satuan'));
     }
 
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, string $id)
+    public function update(SatuanRequest $request, string $id)
     {
-        //
+        $satuan = Satuan::findOrFail($id);
+        if (!$satuan) {
+            return redirect()->route('satuan.index')->with('error', 'Satuan barang tidak ditemukan.');
+        }
+        $satuan->update($request->validated());
+        return redirect()->route('satuan.index')->with('success', 'Satuan barang berhasil diperbarui.');
     }
 
     /**
