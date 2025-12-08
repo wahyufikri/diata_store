@@ -1,0 +1,41 @@
+name: Build and Deploy
+on:
+    push:
+        branches:
+            -   main
+
+jobs:
+    build:
+        name: Build and Deploy
+        runs-on: ubuntu-latest
+        steps:
+            -   name: Checkout Repository
+                uses: actions/checkout@master
+
+            -   name: Deploy to Server
+                uses: ngocquyhoang/deploy@laravel
+                with:
+                    user: ${{ secrets.USER }}
+                    host: ${{ secrets.HOST }}
+                    port: ${{ secrets.PORT }}
+                    path: ${{ secrets.PATH }}
+                    owner: ${{ secrets.OWNER }}
+                env:
+                    DEPLOY_KEY: ${{ secrets.DEPLOY_KEY }}
+            
+            -   name: Execute SSH Command
+                uses: fifsky/ssh-action@master
+                with:
+                    host: ${{ secrets.HOST }}
+                    user: ${{ secrets.USER }}
+                    key: ${{ secrets.DEPLOY_KEY}}
+                    command: |
+                        cd "${{ secrets.PATH }}"
+                        ls -a
+                        composer install --no-interaction --prefer-dist --optimize-autoloader
+                        php artisan migrate --force
+                        php artisan db:seed --force
+                        php artisan config:cache
+                        php artisan route:cache
+                        php artisan view:cache
+                

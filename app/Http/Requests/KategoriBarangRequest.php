@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class KategoriBarangRequest extends FormRequest
 {
@@ -21,17 +22,26 @@ class KategoriBarangRequest extends FormRequest
      */
     public function rules(): array
     {
+        // Ambil ID dari route param
+        $id = $this->route('kategori_barang'); // <-- ini yang benar
+
         return [
-            'nama_kategori_barang'=>'required|string|max:20|unique:kategori_barang,nama_kategori_barang',
-            'keterangan'=>'nullable|string'
+            'nama_kategori_barang' => [
+                'required',
+                'string',
+                'max:20',
+                Rule::unique('kategori_barang', 'nama_kategori_barang')->ignore($id, 'id_kategori_barang'), // kolom PK di DB
+            ],
+            'keterangan' => 'nullable|string',
         ];
     }
 
-    public function messages(): array {
+    public function messages(): array
+    {
         return [
-            'nama_kategori_barang.required'=>'Nama kategori barang wajib diisi',
-            'nama_kategori_barang.max'=>'Maksimum nama kategori barang 20 karakter',
-            'nama_kategori_barang.unique'=>'Nama kategori barang sudah ada',
+            'nama_kategori_barang.required' => 'Nama kategori barang wajib diisi',
+            'nama_kategori_barang.max' => 'Maksimum nama kategori barang 20 karakter',
+            'nama_kategori_barang.unique' => 'Nama kategori barang sudah ada',
         ];
     }
 }
