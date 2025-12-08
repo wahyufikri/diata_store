@@ -23,7 +23,7 @@ class KasMasukRequest extends FormRequest
     {
         return [
             'tanggal'   => 'required|date',
-            'jumlah_penerimaan'       => 'required|decimal:1|min:0',
+            'jumlah_penerimaan'       => 'required|decimal:0|min:0',
             'keterangan'       => 'nullable|string',
         ];
     }
@@ -35,7 +35,7 @@ class KasMasukRequest extends FormRequest
             'tanggal.date'   => 'Tanggal tidak valid.',
 
             'jumlah_penerimaan.required' => 'Jumlah penerimaan wajib diisi.',
-            'jumlah_penerimaan.decimal:1'  => 'Jumlah penerimaan harus berupa angka.',
+            'jumlah_penerimaan.decimal:0'  => 'Jumlah penerimaan harus berupa angka.',
             'jumlah_penerimaan.min'      => 'Jumlah penerimaan minimal 0.',
 
             'keterangan.string'      => 'Keterangan harus berupa teks.',

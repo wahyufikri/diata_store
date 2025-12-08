@@ -9,7 +9,7 @@ class KasKeluar extends Model
 {
     use HasFactory;
     protected $guarded=[];
-    protected $table = 'kas_masuks';
+    protected $table = 'kas_keluars';
     protected $primaryKey = 'id';
     protected $fillable = [
         'tanggal',

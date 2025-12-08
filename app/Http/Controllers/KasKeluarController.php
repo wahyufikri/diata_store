@@ -36,7 +36,7 @@ class KasKeluarController extends Controller
             'keterangan' => $request->keterangan
 
         ]);
-        return redirect()->route('kas-keluar.index')->with('success', 'Kas Keluar berhasil dibuat.');
+        return redirect()->route('buku-kas.index')->with('success', 'Kas Keluar berhasil dibuat.');
     }
 
     /**
@@ -53,7 +53,7 @@ class KasKeluarController extends Controller
     public function edit(string $id)
     {
         $keluar = KasKeluar::findOrFail($id);
-        return view('content.buku_kas.keluar.edit', compact('keluar'));
+        return view('content.buku_kas.keluar.update', compact('keluar'));
     }
 
     /**
@@ -68,7 +68,7 @@ class KasKeluarController extends Controller
             'keterangan' => $request->keterangan
 
         ]);
-        return redirect()->route('kas-keluar.index')->with('success', 'Kas Keluar berhasil diperbarui.');
+        return redirect()->route('buku-kas.index')->with('success', 'Kas Keluar berhasil diperbarui.');
     }
 
     /**
@@ -78,6 +78,6 @@ class KasKeluarController extends Controller
     {
         $keluar = KasKeluar::findOrFail($id);
         $keluar->delete();
-        return redirect()->route('kas-keluar.index')->with('success', 'Kas Keluar berhasil dihapus.');
+        return redirect()->route('buku-kas.index')->with('success', 'Kas Keluar berhasil dihapus.');
     }
 }

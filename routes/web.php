@@ -1,7 +1,26 @@
 <?php
 
+use App\Http\Controllers\BukuKasController;
+use App\Http\Controllers\KasKeluarController;
+use App\Http\Controllers\KasMasukController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
     return view('dashboard');
 });
+
+// Buku Kas Route
+Route::get('/buku-kas', [BukuKasController::class, 'index'])->name('buku-kas.index');
+    // masuk
+    Route::get('/buku-kas/masuk/create', [KasMasukController::class, 'create'])->name('kas-masuk.create');
+    Route::post('/buku-kas/masuk/store', [KasMasukController::class, 'store'])->name('kas-masuk.store');
+    Route::get('/buku-kas/masuk/edit/{id}', [KasMasukController::class, 'edit'])->name('kas-masuk.edit');
+    Route::put('/buku-kas/masuk/update/{id}', [KasMasukController::class, 'update'])->name('kas-masuk.update');
+    Route::delete('/buku-kas/masuk/destroy/{id}', [KasMasukController::class, 'destroy'])->name('kas-masuk.delete');
+
+    // keluar
+    Route::get('/buku-kas/keluar/create', [KasKeluarController::class, 'create'])->name('kas-keluar.create');
+    Route::post('/buku-kas/keluar/store', [KasKeluarController::class, 'store'])->name('kas-keluar.store');
+    Route::get('/buku-kas/keluar/edit/{id}', [KasKeluarController::class, 'edit'])->name('kas-keluar.edit');
+    Route::put('/buku-kas/keluar/update/{id}', [KasKeluarController::class, 'update'])->name('kas-keluar.update');
+    Route::delete('/buku-kas/keluar/destroy/{id}', [KasKeluarController::class, 'destroy'])->name('kas-keluar.delete');

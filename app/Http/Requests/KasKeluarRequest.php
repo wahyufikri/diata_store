@@ -23,7 +23,7 @@ class KasKeluarRequest extends FormRequest
     {
         return [
             'tanggal'   => 'required|date',
-            'jumlah_pengeluaran'       => 'required|decimal:1|min:0',
+            'jumlah_pengeluaran'       => 'required|decimal:0|min:0',
             'keterangan'       => 'nullable|string',
         ];
     }
@@ -35,7 +35,7 @@ class KasKeluarRequest extends FormRequest
             'tanggal.date'   => 'Tanggal tidak valid.',
 
             'jumlah_pengeluaran.required' => 'Jumlah pengeluaran wajib diisi.',
-            'jumlah_pengeluaran.decimal:1'  => 'Jumlah pengeluaran harus berupa angka.',
+            'jumlah_pengeluaran.decimal:0'  => 'Jumlah pengeluaran harus berupa angka.',
             'jumlah_pengeluaran.min'      => 'Jumlah pengeluaran minimal 0.',
 
             'keterangan.string'      => 'Keterangan harus berupa teks.',
