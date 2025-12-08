@@ -17,5 +17,10 @@ class KategoriPenjualan extends Model
 
     ];
 
+     public function produk()
+    {
+        return $this->hasMany(Produk::class, 'kategori_penjualan_id');
+    }
+
 
 }
