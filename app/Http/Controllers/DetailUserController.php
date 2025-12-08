@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\DetailUserRequest;
-use App\Models\DetailUsers;
+use App\Models\DetailUser;
 use Illuminate\Http\Request;
 
 class DetailUserController extends Controller
@@ -13,8 +13,8 @@ class DetailUserController extends Controller
      */
     public function index()
     {
-        $detailUsers = DetailUsers::all('id_detail', 'desc')->paginate(10);
-        return view('detail_users.index', compact('detailUsers'));
+        $detailUsers = DetailUser::orderBy('id_detail', 'desc')->paginate(10);
+        return view('content.user_details.index', compact('detailUsers'));
     }
 
     /**
@@ -22,7 +22,7 @@ class DetailUserController extends Controller
      */
     public function create()
     {
-        return view('detail_users.create');
+        return view('content.user_details.create');
     }
 
     /**
@@ -32,7 +32,7 @@ class DetailUserController extends Controller
     {
         $validatedData = $request->validated();
 
-        DetailUsers::create($validatedData);
+        DetailUser::create($validatedData);
 
         return redirect()->route('detail_users.index')->with('success', 'Detail user berhasil ditambahkan.');
     }
@@ -42,8 +42,8 @@ class DetailUserController extends Controller
      */
     public function show(string $id)
     {
-        $detailUser = DetailUsers::findOrFail($id);
-        return view('detail_users.show', compact('detailUser'));
+        $detailUser = DetailUser::findOrFail($id);
+        return view('content.user_details.show', compact('detailUser'));
     }
 
     /**
@@ -51,8 +51,8 @@ class DetailUserController extends Controller
      */
     public function edit(string $id)
     {
-        $detailUser = DetailUsers::findOrFail($id);
-        return view('detail_users.edit', compact('detailUser'));
+        $detailUser = DetailUser::findOrFail($id);
+        return view('content.user_details.edit', compact('detailUser'));
     }
 
     /**
@@ -60,7 +60,7 @@ class DetailUserController extends Controller
      */
     public function update(DetailUserRequest $request, string $id)
     {
-        $detailUser = DetailUsers::findOrFail($id);
+        $detailUser = DetailUser::findOrFail($id);
         $detailUser->update($request->all());
 
         return redirect()->route('detail_users.index')->with('success', 'Detail user berhasil diperbarui.');
@@ -71,7 +71,7 @@ class DetailUserController extends Controller
      */
     public function destroy(string $id)
     {
-        $detailUser = DetailUsers::findOrFail($id);
+        $detailUser = DetailUser::findOrFail($id);
         $detailUser->delete();
 
         return redirect()->route('detail_users.index')->with('success', 'Detail user berhasil dihapus.');
