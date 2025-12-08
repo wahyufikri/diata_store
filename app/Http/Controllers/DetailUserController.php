@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\DetailUserRequest;
 use App\Models\DetailUser;
+use App\Models\User;
 use Illuminate\Http\Request;
 
 class DetailUserController extends Controller
@@ -14,7 +15,8 @@ class DetailUserController extends Controller
     public function index()
     {
         $detailUsers = DetailUser::orderBy('id_detail', 'desc')->paginate(10);
-        return view('content.user_details.index', compact('detailUsers'));
+        $users = User::all();
+        return view('content.user_details.index', compact('detailUsers', 'users'));
     }
 
     /**
@@ -22,7 +24,8 @@ class DetailUserController extends Controller
      */
     public function create()
     {
-        return view('content.user_details.create');
+        $users = User::all();
+        return view('content.user_details.create', compact('users'));
     }
 
     /**
@@ -31,6 +34,7 @@ class DetailUserController extends Controller
     public function store(DetailUserRequest $request)
     {
         $validatedData = $request->validated();
+
 
         DetailUser::create($validatedData);
 
@@ -52,7 +56,8 @@ class DetailUserController extends Controller
     public function edit(string $id)
     {
         $detailUser = DetailUser::findOrFail($id);
-        return view('content.user_details.edit', compact('detailUser'));
+        $users = User::all();
+        return view('content.user_details.edit', compact('detailUser', 'users'));
     }
 
     /**
