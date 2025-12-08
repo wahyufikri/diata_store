@@ -31,7 +31,7 @@
                         <div class="form-group">
                             <label for="comment">Keterangan</label>
                             <textarea class="form-control @error('keterangan') is-invalid @enderror" id="keterangan" rows="5"
-                                name="keterangan" placeholder="Masukkan Keterangan" required>{{ old('keterangan', $kategoriBarang->keterangan ?? '') }}</textarea>
+                                name="keterangan" placeholder="Masukkan Keterangan">{{ old('keterangan', $kategoriBarang->keterangan ?? '') }}</textarea>
                             @error('keterangan')
                                 <div class="invalid-feedback">
                                     {{ $message }}

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\SatuanRequest;
 use App\Models\Satuan;
 use Illuminate\Http\Request;
 
@@ -53,15 +54,16 @@ class SatuanController extends Controller
      */
     public function create ()
     {
-        //
+        return view('content.satuan.create');
     }
 
     /**
      * Store a newly created resource in storage.
      */
-    public function store(Request $request)
+    public function store(SatuanRequest $request)
     {
-        //
+        Satuan::create($request->validated());
+        return redirect()->route('satuan.index')->with('success', 'Satuan barang berhasil ditambahkan.');
     }
 
     /**

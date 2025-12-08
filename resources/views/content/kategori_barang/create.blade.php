@@ -29,7 +29,7 @@
                         <div class="form-group">
                             <label for="comment">Keterangan</label>
                             <textarea class="form-control @error('keterangan') is-invalid @enderror" id="keterangan" rows="5"
-                                name="keterangan" placeholder="Masukkan Keterangan" required>{{ old('keterangan') }}</textarea>
+                                name="keterangan" placeholder="Masukkan Keterangan">{{ old('keterangan') }}</textarea>
                         </div>
                         <div class="card-action">
                             <button type="submit" class="btn btn-success">Submit</button>
