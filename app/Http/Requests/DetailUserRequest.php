@@ -22,9 +22,10 @@ class DetailUserRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name_lengkap' => 'required|string|max:50',
+            'user_id' => 'required|exists:users,id',
+            'nama_lengkap' => 'required|string|max:50',
             'jenis_kelamin' => 'required|in:Laki-laki,Perempuan',
-            'no_telp' => 'nullable|string|max:15',
+            'no_telp' => 'required|string|max:15',
             'alamat' => 'required|string|max:255',
         ];
     }
@@ -32,11 +33,16 @@ class DetailUserRequest extends FormRequest
     public function messages()
     {
         return [
-          'nama_lengkap.required' => 'Nama lengkap wajib diisi.',
-          'jenis_kelamin.required' => 'Jenis kelamin wajib diisi.',
-          'no_telp.max' => 'Nomor telepon maksimal 15 karakter.',
-          'no_telp.required' => 'Nomor telepon wajib diisi.',
-          'alamat.required' => 'Alamat wajib diisi.',
+            'user_id.required' => 'User ID wajib diisi.',
+            'user_id.exists' => 'User ID tidak ditemukan.',
+            'nama_lengkap.required' => 'Nama lengkap wajib diisi.',
+            'nama_lengkap.max' => 'Nama lengkap maksimal 50 karakter.',
+            'jenis_kelamin.required' => 'Jenis kelamin wajib diisi.',
+            'jenis_kelamin.in' => 'Jenis kelamin harus Laki-laki atau Perempuan.',
+            'no_telp.required' => 'Nomor telepon wajib diisi.',
+            'no_telp.max' => 'Nomor telepon maksimal 15 karakter.',
+            'alamat.required' => 'Alamat wajib diisi.',
+            'alamat.max' => 'Alamat maksimal 255 karakter.',
         ];
     }
 }
