@@ -36,17 +36,16 @@
                     </span>
                     <h4 class="text-section">Master Data</h4>
                 </li>
-                <li class="nav-item nav-item @yield('kategori_barang')">
-                    <a href="{{ route('kategori-barang.index') }}">
-                        <i class="fas fa-list @yield('active-navbar')"></i>
-                        <p>Kategori Barang</p>
-                    </a>
-
-                </li>
                 <li class="nav-item nav-item @yield('barang')">
                     <a href="#barang">
                         <i class="fas fa-layer-group"></i>
                         <p>Barang</p>
+                    </a>
+                </li>
+                <li class="nav-item nav-item @yield('kategori_barang')">
+                    <a href="{{ route('kategori-barang.index') }}">
+                        <i class="fas fa-list @yield('active-navbar')"></i>
+                        <p>Kategori Barang</p>
                     </a>
                 </li>
 
