@@ -8,6 +8,8 @@ $baseDir = dirname($vendorDir);
 return array(
     'App\\Http\\Controllers\\Controller' => $baseDir . '/app/Http/Controllers/Controller.php',
     'App\\Http\\Controllers\\KategoriBarangController' => $baseDir . '/app/Http/Controllers/KategoriBarangController.php',
+    'App\\Http\\Controllers\\LoginController' => $baseDir . '/app/Http/Controllers/LoginController.php',
+    'App\\Http\\Middleware\\Authenticate' => $baseDir . '/app/Http/Middleware/Authenticate.php',
     'App\\Http\\Requests\\KategoriBarangRequest' => $baseDir . '/app/Http/Requests/KategoriBarangRequest.php',
     'App\\Models\\KategoriBarang' => $baseDir . '/app/Models/KategoriBarang.php',
     'App\\Models\\User' => $baseDir . '/app/Models/User.php',
@@ -133,6 +135,7 @@ return array(
     'Database\\Factories\\KategoriBarangFactory' => $baseDir . '/database/factories/KategoriBarangFactory.php',
     'Database\\Factories\\UserFactory' => $baseDir . '/database/factories/UserFactory.php',
     'Database\\Seeders\\DatabaseSeeder' => $baseDir . '/database/seeders/DatabaseSeeder.php',
+    'Database\\Seeders\\UserSeeder' => $baseDir . '/database/seeders/UserSeeder.php',
     'DateError' => $vendorDir . '/symfony/polyfill-php83/Resources/stubs/DateError.php',
     'DateException' => $vendorDir . '/symfony/polyfill-php83/Resources/stubs/DateException.php',
     'DateInvalidOperationException' => $vendorDir . '/symfony/polyfill-php83/Resources/stubs/DateInvalidOperationException.php',

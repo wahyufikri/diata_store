@@ -4,7 +4,7 @@
 
 namespace Composer\Autoload;
 
-class ComposerStaticInitd8f67b824a1bf31c8999ead558d9b485
+class ComposerStaticInitbacc11e0200b59f431937e049a1ef8c9
 {
     public static $files = array (
         '6e3fae29631ef280660b3cdad06f25a8' => __DIR__ . '/..' . '/symfony/deprecation-contracts/function.php',
@@ -540,6 +540,8 @@ class ComposerStaticInitd8f67b824a1bf31c8999ead558d9b485
     public static $classMap = array (
         'App\\Http\\Controllers\\Controller' => __DIR__ . '/../..' . '/app/Http/Controllers/Controller.php',
         'App\\Http\\Controllers\\KategoriBarangController' => __DIR__ . '/../..' . '/app/Http/Controllers/KategoriBarangController.php',
+        'App\\Http\\Controllers\\LoginController' => __DIR__ . '/../..' . '/app/Http/Controllers/LoginController.php',
+        'App\\Http\\Middleware\\Authenticate' => __DIR__ . '/../..' . '/app/Http/Middleware/Authenticate.php',
         'App\\Http\\Requests\\KategoriBarangRequest' => __DIR__ . '/../..' . '/app/Http/Requests/KategoriBarangRequest.php',
         'App\\Models\\KategoriBarang' => __DIR__ . '/../..' . '/app/Models/KategoriBarang.php',
         'App\\Models\\User' => __DIR__ . '/../..' . '/app/Models/User.php',
@@ -665,6 +667,7 @@ class ComposerStaticInitd8f67b824a1bf31c8999ead558d9b485
         'Database\\Factories\\KategoriBarangFactory' => __DIR__ . '/../..' . '/database/factories/KategoriBarangFactory.php',
         'Database\\Factories\\UserFactory' => __DIR__ . '/../..' . '/database/factories/UserFactory.php',
         'Database\\Seeders\\DatabaseSeeder' => __DIR__ . '/../..' . '/database/seeders/DatabaseSeeder.php',
+        'Database\\Seeders\\UserSeeder' => __DIR__ . '/../..' . '/database/seeders/UserSeeder.php',
         'DateError' => __DIR__ . '/..' . '/symfony/polyfill-php83/Resources/stubs/DateError.php',
         'DateException' => __DIR__ . '/..' . '/symfony/polyfill-php83/Resources/stubs/DateException.php',
         'DateInvalidOperationException' => __DIR__ . '/..' . '/symfony/polyfill-php83/Resources/stubs/DateInvalidOperationException.php',
@@ -6814,9 +6817,9 @@ class ComposerStaticInitd8f67b824a1bf31c8999ead558d9b485
     public static function getInitializer(ClassLoader $loader)
     {
         return \Closure::bind(function () use ($loader) {
-            $loader->prefixLengthsPsr4 = ComposerStaticInitd8f67b824a1bf31c8999ead558d9b485::$prefixLengthsPsr4;
-            $loader->prefixDirsPsr4 = ComposerStaticInitd8f67b824a1bf31c8999ead558d9b485::$prefixDirsPsr4;
-            $loader->classMap = ComposerStaticInitd8f67b824a1bf31c8999ead558d9b485::$classMap;
+            $loader->prefixLengthsPsr4 = ComposerStaticInitbacc11e0200b59f431937e049a1ef8c9::$prefixLengthsPsr4;
+            $loader->prefixDirsPsr4 = ComposerStaticInitbacc11e0200b59f431937e049a1ef8c9::$prefixDirsPsr4;
+            $loader->classMap = ComposerStaticInitbacc11e0200b59f431937e049a1ef8c9::$classMap;
 
         }, null, ClassLoader::class);
     }
