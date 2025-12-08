@@ -108,6 +108,11 @@ class SatuanController extends Controller
      */
     public function destroy(string $id)
     {
-        //
+        $satuan = Satuan::findOrFail($id);
+        if (!$satuan) {
+            return redirect()->route('satuan.index')->with('error', 'Satuan barang tidak ditemukan.');
+        }
+        $satuan->delete();
+        return redirect()->route('satuan.index')->with('success', 'Satuan barang berhasil dihapus.');
     }
 }
