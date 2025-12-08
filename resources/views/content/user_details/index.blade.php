@@ -49,7 +49,7 @@
                         @forelse($detailUsers as $index => $detail)
                             <tr>
                                 <th scope="row">{{ $detailUsers->firstItem() + $index }}</th>
-                                <td>{{ $detail->name_lengkap }}</td>
+                                <td>{{ $detail->nama_lengkap }}</td>
                                 <td>{{ $detail->jenis_kelamin }}</td>
                                 <td>{{ $detail->no_telp ?? '-' }}</td>
                                 <td>{{ $detail->alamat }}</td>
