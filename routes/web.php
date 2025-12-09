@@ -11,6 +11,7 @@ Route::get('/', function () {
 
 // Buku Kas Route
 Route::get('/buku-kas', [BukuKasController::class, 'index'])->name('buku-kas.index');
+Route::get('/buku-kas/cetak', [BukuKasController::class, 'cetak'])->name('buku-kas.cetak');
     // masuk
     Route::get('/buku-kas/masuk/create', [KasMasukController::class, 'create'])->name('kas-masuk.create');
     Route::post('/buku-kas/masuk/store', [KasMasukController::class, 'store'])->name('kas-masuk.store');

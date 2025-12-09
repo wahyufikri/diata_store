@@ -34,9 +34,9 @@
                             <a href="{{ route('kas-keluar.create') }}" class="btn btn-primary">
                                 <i class="fa fa-minus"></i> Add Pengeluaran
                             </a>
-                            <a href="{{ route('kas-keluar.create') }}" class="btn btn-success">
+                            <button type="button" class="btn btn-success" onclick="cetakLaporan()">
                                 <i class="fa fa-print"></i> Cetak Laporan
-                            </a>
+                            </button>
                         </div>
                     </div>
                     <hr>
@@ -61,10 +61,10 @@
                                             value="{{ $tanggalSampai ?? '' }}">
                                     </div>
                                     <div class="col-md-3">
-                                        <button type="submit" class="btn btn-primary">
+                                        <button type="submit" class="btn btn-danger">
                                             <i class="fa fa-search"></i> Filter
                                         </button>
-                                        <a href="{{ route('buku-kas.index') }}" class="btn btn-secondary">
+                                        <a href="{{ route('buku-kas.index') }}" class="btn btn-info">
                                             <i class="fa fa-refresh"></i> Reset
                                         </a>
                                     </div>
@@ -153,6 +153,27 @@
             $(document).ready(function () {
                 $('#basic-datatables').DataTable();
             });
+
+            function cetakLaporan() {
+                const tanggalDari = document.getElementById('tanggal_dari').value;
+                const tanggalSampai = document.getElementById('tanggal_sampai').value;
+
+                let url = '{{ route("buku-kas.cetak") }}';
+                const params = new URLSearchParams();
+
+                if (tanggalDari) {
+                    params.append('tanggal_dari', tanggalDari);
+                }
+                if (tanggalSampai) {
+                    params.append('tanggal_sampai', tanggalSampai);
+                }
+
+                if (params.toString()) {
+                    url += '?' + params.toString();
+                }
+
+                window.open(url, '_blank');
+            }
         </script>
     @endpush
 @endsection
