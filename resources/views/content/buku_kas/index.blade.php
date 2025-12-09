@@ -18,22 +18,63 @@
     @endif
 
     <div class="card">
-        <div class="card-header d-flex justify-content-between align-items-center">
-            <h4 class="card-title mb-0">Data Kas</h4>
+        <div class="card-header">
+            <h4 class="card-title">Data Kas</h4>
         </div>
         <div class="card-body">
             <div class="table-responsive">
                 {{-- BUTTONS ADD --}}
-                <div class="mb-3">
-                    <a href="{{ route('kas-masuk.create') }}" class="btn btn-primary">
-                        + Add Penerimaan
-                    </a>
-                    <a href="{{ route('kas-keluar.create') }}" class="btn btn-primary">
-                        + Add Pengeluaran
-                    </a>
+                <div class="mb-5">
+                    <!-- Button Add tetap di bawah filter -->
+                    <div class="row">
+                        <div class="col-md-12">
+                            <a href="{{ route('kas-masuk.create') }}" class="btn btn-primary">
+                                <i class="fa fa-plus"></i> Add Penerimaan
+                            </a>
+                            <a href="{{ route('kas-keluar.create') }}" class="btn btn-primary">
+                                <i class="fa fa-minus"></i> Add Pengeluaran
+                            </a>
+                            <a href="{{ route('kas-keluar.create') }}" class="btn btn-success">
+                                <i class="fa fa-print"></i> Cetak Laporan
+                            </a>
+                        </div>
+                    </div>
+                    <hr>
+                    <div class="row">
+                        <div class="col-md-12">
+                            <form action="{{ route('buku-kas.index') }}" method="GET" class="form-inline">
+                                <div class="row align-items-end">
+                                    <div class="col-md-3">
+                                        <label for="tanggal_dari" class="form-label">Dari Tanggal</label>
+                                        <input type="date"
+                                            class="form-control"
+                                            id="tanggal_dari"
+                                            name="tanggal_dari"
+                                            value="{{ $tanggalDari ?? '' }}">
+                                    </div>
+                                    <div class="col-md-3">
+                                        <label for="tanggal_sampai" class="form-label">Sampai Tanggal</label>
+                                        <input type="date"
+                                            class="form-control"
+                                            id="tanggal_sampai"
+                                            name="tanggal_sampai"
+                                            value="{{ $tanggalSampai ?? '' }}">
+                                    </div>
+                                    <div class="col-md-3">
+                                        <button type="submit" class="btn btn-primary">
+                                            <i class="fa fa-search"></i> Filter
+                                        </button>
+                                        <a href="{{ route('buku-kas.index') }}" class="btn btn-secondary">
+                                            <i class="fa fa-refresh"></i> Reset
+                                        </a>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
                 </div>
                 {{-- TABLE --}}
-                <table class="table table-bordered">
+                <table id="basic-datatables" class="display table table-striped table-hover">
                     <thead>
                         <tr>
                             <th style="width: 8px">No</th>
@@ -48,12 +89,12 @@
                     <tbody>
                         @foreach ($data as $item)
                             <tr>
-                                <th>{{ $item->id }}</th>
-                                <th>{{ $item->tanggal }}</th>
-                                <th>{{ $item->keterangan }}</th>
-                                <th>Rp. {{ number_format($item->pemasukan, 0, ',', '.') }}</th>
-                                <th>Rp. {{ number_format($item->pengeluaran, 0, ',', '.') }}</th>
-                                <th>Rp. {{ number_format($item->saldo, 0, ',', '.') }}</th>
+                                <td>{{ $item->id }}</td>
+                                <td>{{ $item->tanggal }}</td>
+                                <td>{{ $item->keterangan }}</td>
+                                <td>Rp. {{ number_format($item->pemasukan, 0, ',', '.') }}</td>
+                                <td>Rp. {{ number_format($item->pengeluaran, 0, ',', '.') }}</td>
+                                <td>Rp. {{ number_format($item->saldo, 0, ',', '.') }}</td>
                                 <th>
                                     {{-- Tombol Edit --}}
                                     @if($item->tipe == 'masuk')
@@ -107,4 +148,11 @@
             </div>
         </div>
     </div>
+    @push('scripts')
+        <script>
+            $(document).ready(function () {
+                $('#basic-datatables').DataTable();
+            });
+        </script>
+    @endpush
 @endsection
