@@ -13,7 +13,6 @@ Route::get('/', function () {
 });
 Route::resource('tamu_sales', TamuSalesController::class);
 Route::resource('pengembangan_usaha', PengembanganUsahaController::class);
-=======
 Route::resource('kategori-penjualan', KategoriPenjualanController::class);
 
 Route::resource('supplier', SuplierController::class);
