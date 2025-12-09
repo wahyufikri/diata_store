@@ -57,7 +57,7 @@
                                 <td>
                                     <a href="{{ route('detail_users.show', $detail->id_detail) }}"
                                        class="btn btn-info btn-icon btn-sm">
-                                        <i class="fa fa-search"></i>
+                                        <i class="fas fa-eye"></i>
                                     </a>
 
                                     <a href="{{ route('detail_users.edit', $detail->id_detail) }}"
@@ -93,4 +93,6 @@
         </div>
     </div>
 </div>
+
 @endsection
+
