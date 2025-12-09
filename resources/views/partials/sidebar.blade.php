@@ -48,6 +48,12 @@
                         <p>Kategori Barang</p>
                     </a>
                 </li>
+                <li class="nav-item nav-item @yield('kategori_penjualan')">
+                    <a href="{{ route('kategori-penjualan.index') }}">
+                        <i class="fas fa-list "></i>
+                        <p>Kategori Penjualan</p>
+                    </a>
+                </li>
                 <li class="nav-item nav-item @yield('satuan')">
                     <a href="{{ route('satuan.index') }}">
                         <i class="fas fa-list"></i>

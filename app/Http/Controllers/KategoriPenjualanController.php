@@ -39,7 +39,7 @@ class KategoriPenjualanController extends Controller
     {
         $kategori = KategoriPenjualan::findOrFail($id);
 
-        return view('kategori_penjualan.edit', compact('kategori'));
+        return view('content.kategori_penjualan.index', compact('kategori'));
     }
 
     public function update(Request $request, $id)
