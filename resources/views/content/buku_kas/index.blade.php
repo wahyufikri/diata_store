@@ -25,7 +25,6 @@
             <div class="table-responsive">
                 {{-- BUTTONS ADD --}}
                 <div class="mb-5">
-                    <!-- Button Add tetap di bawah filter -->
                     <div class="row">
                         <div class="col-md-12">
                             <a href="{{ route('kas-masuk.create') }}" class="btn btn-primary">
@@ -113,20 +112,20 @@
                                     @if($item->tipe == 'masuk')
                                         <form action="{{ route('kas-masuk.delete', $item->id) }}"
                                             method="POST" class="d-inline">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button type="submit" class="btn btn-danger btn-icon btn-icon-sm"
-                                                    onclick="return confirm('Hapus data pemasukan ini?')">
+                                            @csrf @method('DELETE')
+                                            <button type="button"
+                                                    class="btn btn-danger btn-icon btn-icon-sm"
+                                                    onclick="confirmDelete(this)">
                                                 <i class="fa fa-trash"></i>
                                             </button>
                                         </form>
                                     @else
                                         <form action="{{ route('kas-keluar.delete', $item->id) }}"
                                             method="POST" class="d-inline">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button type="submit" class="btn btn-danger btn-icon btn-icon-sm"
-                                                    onclick="return confirm('Hapus data pengeluaran ini?')">
+                                            @csrf @method('DELETE')
+                                            <button type="button"
+                                                    class="btn btn-danger btn-icon btn-icon-sm"
+                                                    onclick="confirmDelete(this)">
                                                 <i class="fa fa-trash"></i>
                                             </button>
                                         </form>
@@ -134,8 +133,7 @@
                                 </th>
                             </tr>
                         @endforeach
-                    </tbody>
-
+                        </tbody>
                     <tfoot>
                         <tr>
                             <th colspan="3">Total</th>
@@ -153,6 +151,27 @@
             $(document).ready(function () {
                 $('#basic-datatables').DataTable();
             });
+
+            function confirmDelete(button) {
+                event.preventDefault();
+
+                swal({
+                    title: "Are you sure?",
+                    text: "You won't be able to revert this!",
+                    buttons: {
+                        confirm: {
+                            text: "Yes, delete it!",
+                            className: "btn btn-success"
+                        },
+
+                    },
+                    dangerMode: true,
+                }).then((willDelete) => {
+                    if (willDelete) {
+                        button.closest("form").submit();
+                    }
+                });
+            }
 
             function cetakLaporan() {
                 const tanggalDari = document.getElementById('tanggal_dari').value;
