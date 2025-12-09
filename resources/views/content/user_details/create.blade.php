@@ -137,59 +137,59 @@
     </div>
 
     @push('scripts')
-    <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            function removeError(element) {
-                element.classList.remove('is-invalid');
-                const feedback = element.parentElement.querySelector('.invalid-feedback');
-                if (feedback) {
-                    feedback.style.display = 'none';
+        <script>
+            document.addEventListener('DOMContentLoaded', function() {
+                function removeError(element) {
+                    element.classList.remove('is-invalid');
+                    const feedback = element.parentElement.querySelector('.invalid-feedback');
+                    if (feedback) {
+                        feedback.style.display = 'none';
+                    }
                 }
-            }
 
-            const textInputs = ['user_id', 'nama_lengkap', 'no_telp'];
-            textInputs.forEach(function(inputId) {
-                const input = document.getElementById(inputId);
-                if (input) {
-                    input.addEventListener('change', function() {
-                        if (this.value.trim() !== '') {
-                            removeError(this);
-                        }
-                    });
-
-                    if (input.tagName !== 'SELECT') {
-                        input.addEventListener('input', function() {
+                const textInputs = ['user_id', 'nama_lengkap', 'no_telp'];
+                textInputs.forEach(function(inputId) {
+                    const input = document.getElementById(inputId);
+                    if (input) {
+                        input.addEventListener('change', function() {
                             if (this.value.trim() !== '') {
                                 removeError(this);
                             }
                         });
+
+                        if (input.tagName !== 'SELECT') {
+                            input.addEventListener('input', function() {
+                                if (this.value.trim() !== '') {
+                                    removeError(this);
+                                }
+                            });
+                        }
                     }
+                });
+
+                const radioButtons = document.querySelectorAll('input[name="jenis_kelamin"]');
+                radioButtons.forEach(function(radio) {
+                    radio.addEventListener('change', function() {
+                        radioButtons.forEach(function(rb) {
+                            rb.classList.remove('is-invalid');
+                        });
+
+                        const errorMessage = document.getElementById('jenis_kelamin_error');
+                        if (errorMessage) {
+                            errorMessage.style.display = 'none';
+                        }
+                    });
+                });
+
+                const alamatTextarea = document.getElementById('alamat');
+                if (alamatTextarea) {
+                    alamatTextarea.addEventListener('input', function() {
+                        if (this.value.trim() !== '') {
+                            removeError(this);
+                        }
+                    });
                 }
             });
-
-            const radioButtons = document.querySelectorAll('input[name="jenis_kelamin"]');
-            radioButtons.forEach(function(radio) {
-                radio.addEventListener('change', function() {
-                    radioButtons.forEach(function(rb) {
-                        rb.classList.remove('is-invalid');
-                    });
-
-                    const errorMessage = document.getElementById('jenis_kelamin_error');
-                    if (errorMessage) {
-                        errorMessage.style.display = 'none';
-                    }
-                });
-            });
-
-            const alamatTextarea = document.getElementById('alamat');
-            if (alamatTextarea) {
-                alamatTextarea.addEventListener('input', function() {
-                    if (this.value.trim() !== '') {
-                        removeError(this);
-                    }
-                });
-            }
-        });
-    </script>
+        </script>
     @endpush
 @endsection
