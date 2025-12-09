@@ -94,7 +94,7 @@
               <li class="nav-item">
                 <a href="#permintaan-konsumen">
                   <i class="fas fa-layer-group"></i>
-                  <p>Permintaan Konsumen</p>
+                  <p>Return Konsumen</p>
                 </a>
                 <a href="#buku-kas">
                   <i class="fas fa-layer-group"></i>
@@ -121,7 +121,7 @@
                   <i class="fas fa-layer-group"></i>
                   <p>Kritik &amp; Saran</p>
                 </a>
-                <a href="#permintaan-konsumen-2">
+                <a href="{{ route('permintaan_konsumens.index') }}">
                   <i class="fas fa-layer-group"></i>
                   <p>Permintaan Konsumen</p>
                 </a>
