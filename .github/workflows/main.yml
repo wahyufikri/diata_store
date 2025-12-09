@@ -12,17 +12,27 @@ jobs:
             -   name: Checkout Repository
                 uses: actions/checkout@master
 
+            # -   name: Deploy to Server
+            #     uses: ngocquyhoang/deploy@laravel
+            #     with:
+            #         user: ${{ secrets.USER }}
+            #         host: ${{ secrets.HOST }}
+            #         port: ${{ secrets.PORT }}
+            #         path: ${{ secrets.PATH }}
+            #         owner: ${{ secrets.OWNER }}
+            #     env:
+            #         DEPLOY_KEY: ${{ secrets.DEPLOY_KEY }}
             -   name: Deploy to Server
-                uses: ngocquyhoang/deploy@laravel
+                uses: burnett01/rsync-deployments@v8
                 with:
-                    user: ${{ secrets.USER }}
-                    host: ${{ secrets.HOST }}
-                    port: ${{ secrets.PORT }}
-                    path: ${{ secrets.PATH }}
-                    owner: ${{ secrets.OWNER }}
-                env:
-                    DEPLOY_KEY: ${{ secrets.DEPLOY_KEY }}
-            
+                    switches: -avzr --delete
+                    path: .
+                    remote_path: ${{ secrets.PATH }} # ex: /var/www/html/
+                    remote_host: ${{ secrets.HOST }} # ex: example.com
+                    remote_port: ${{ secrets.PORT }} # ex: 22
+                    remote_user: ${{ secrets.USER }} # ex: ubuntu
+                    remote_key: ${{ secrets.DEPLOY_KEY }}
+
             -   name: Execute SSH Command
                 uses: fifsky/ssh-action@master
                 with:
