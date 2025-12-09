@@ -3091,6 +3091,10 @@ body[data-background-color="dark"] .border-top {
     box-shadow: 2px 6px 15px 0 rgba(69, 65, 78, 0.1);
     border: 0;
 }
+.card-header {
+    display: flex;
+    justify-content: space-between;
+}
 .card .card-header,
 .card-light .card-header {
     padding: 1rem 1.25rem;
