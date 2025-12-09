@@ -12,8 +12,8 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('tamu_sales', function (Blueprint $table) {
-            $table->id();
-            $table->string('nama');
+            $table->id('id_tamu_sales');
+            $table->string('nama_sales');
             $table->string('perusahaan');
             $table->string('no_hp');
             $table->date('tanggal');

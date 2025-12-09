@@ -10,4 +10,11 @@ Route::get('/', function () {
 });
 
 Route::resource('tamu_sales', TamuSalesController::class);
+
+Route::get('/tamu-sales-form', [TamuSalesController::class, 'showForm'])
+    ->name('tamu_sales.form'); 
+
+Route::post('/tamu-sales-form', [TamuSalesController::class, 'submitForm'])
+    ->name('tamu_sales.form.submit');
+
 Route::resource('pengembangan_usaha', PengembanganUsahaController::class);

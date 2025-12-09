@@ -8,7 +8,10 @@ use Illuminate\Database\Eloquent\Model;
 class TamuSales extends Model
 {
     /** @use HasFactory<\Database\Factories\TamuSalesFactory> */
+    protected $table = 'tamu_sales';       // nama tabel
+    protected $primaryKey = 'id_tamu_sales';
+    
     use HasFactory;
-    protected $fillable = ['nama','perusahaan','no_hp','tanggal'];
+    protected $fillable = ['nama_sales','perusahaan','no_hp','tanggal'];
 
 }
