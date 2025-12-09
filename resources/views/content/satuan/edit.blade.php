@@ -14,19 +14,22 @@
                     <form action="{{ route('satuan.update', $satuan->id_satuan) }}" method="POST">
                         @csrf
                         @method('PUT')
-                        <div class="form-group">
+                        <div class="form-group @error('nama_satuan') has-error has-feedback @enderror">
                             <label for="nama_satuan">Nama Satuan Barang</label>
+
                             <input type="text" class="form-control @error('nama_satuan') is-invalid @enderror"
-                                maxlength="20" id="nama_satuan" name="nama_satuan"
-                                placeholder="Masukkan Nama Kategori Barang"
+                                maxlength="20" id="nama_satuan" name="nama_satuan" placeholder="Masukkan Nama Satuan Barang"
                                 value="{{ old('nama_satuan', $satuan->nama_satuan ?? '') }}" required>
-                            <div class="form-text text-warning">*Nama satuan barang maksimal 20 karakter</div>
+
+                            <small class="form-text text-muted">
+                                *Nama satuan barang maksimal 20 karakter
+                            </small>
+
                             @error('nama_satuan')
-                                <div class="invalid-feedback">
-                                    {{ $message }}
-                                </div>
+                                <small class="form-text text-danger">{{ $message }}</small>
                             @enderror
                         </div>
+
                         <div class="form-group">
                             <label for="comment">Keterangan</label>
                             <textarea class="form-control @error('keterangan') is-invalid @enderror" id="keterangan" rows="5"

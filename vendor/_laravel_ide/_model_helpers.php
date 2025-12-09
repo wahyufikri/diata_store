@@ -637,6 +637,16 @@ namespace App\Models {
     /**
      * App\Models\Satuan
      *
+     * @property \Illuminate\Support\Carbon|null $updated_at
+     * @property \Illuminate\Support\Carbon|null $created_at
+     * @property string|null $keterangan
+     * @property string $nama_satuan
+     * @property int $id_satuan
+     * @method static \Illuminate\Database\Eloquent\Builder<Satuan>|Satuan whereIdSatuan($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<Satuan>|Satuan whereNamaSatuan($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<Satuan>|Satuan whereKeterangan($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<Satuan>|Satuan whereCreatedAt($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<Satuan>|Satuan whereUpdatedAt($value)
      * @method static \Illuminate\Database\Eloquent\Builder<Satuan>|Satuan newModelQuery()
      * @method static \Illuminate\Database\Eloquent\Builder<Satuan>|Satuan newQuery()
      * @method static \Illuminate\Database\Eloquent\Builder<Satuan>|Satuan query()

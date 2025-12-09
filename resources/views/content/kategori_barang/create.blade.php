@@ -13,19 +13,20 @@
                 <div class="col-md-6 col-lg-6">
                     <form action="{{ route('kategori-barang.store') }}" method="POST">
                         @csrf
-                        <div class="form-group">
+                        <div class="form-group @error('nama_kategori_barang') has-error has-feedback @enderror">
                             <label for="nama_kategori_barang">Nama Kategori Barang</label>
                             <input type="text" class="form-control @error('nama_kategori_barang') is-invalid @enderror"
                                 maxlength="20" id="nama_kategori_barang" name="nama_kategori_barang"
                                 placeholder="Masukkan Nama Kategori Barang" value="{{ old('nama_kategori_barang') }}"
                                 required>
-                            <div class="form-text text-warning">*Nama kategori barang maksimal 20 karakter</div>
+                            <small class="form-text text-muted">
+                                *Nama kategori barang maksimal 20 karakter
+                            </small>
                             @error('nama_kategori_barang')
-                                <div class="invalid-feedback">
-                                    {{ $message }}
-                                </div>
+                                <small class="form-text text-danger">{{ $message }}</small>
                             @enderror
                         </div>
+
                         <div class="form-group">
                             <label for="comment">Keterangan</label>
                             <textarea class="form-control @error('keterangan') is-invalid @enderror" id="keterangan" rows="5"
