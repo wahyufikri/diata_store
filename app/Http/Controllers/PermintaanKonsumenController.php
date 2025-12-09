@@ -13,8 +13,8 @@ class PermintaanKonsumenController extends Controller
      */
     public function index()
     {
-        $permintaanKonsumens = PermintaanKonsumen::all('id_permintaan', 'desc')->paginate(10);
-        return view('permintaan_konsumens.index', compact('permintaanKonsumens'));
+        $permintaanKonsumens = PermintaanKonsumen::orderBy('id_permintaan', 'desc')->paginate(10);
+        return view('content.permintaan_konsumen.index', compact('permintaanKonsumens'));
     }
 
     /**
@@ -22,7 +22,7 @@ class PermintaanKonsumenController extends Controller
      */
     public function create()
     {
-        return view('permintaan_konsumens.create');
+        return view('content.permintaan_konsumen.create');
     }
 
     /**
@@ -51,8 +51,8 @@ class PermintaanKonsumenController extends Controller
      */
     public function edit(string $id)
     {
-        $permintaanKonsumen = PermintaanKonsumen::findOrFail($id);
-        return view('permintaan_konsumens.edit', compact('permintaanKonsumen'));
+        $permintaanKonsumens = PermintaanKonsumen::findOrFail($id);
+        return view('content.permintaan_konsumen.edit', compact('permintaanKonsumens'));
     }
 
     /**
