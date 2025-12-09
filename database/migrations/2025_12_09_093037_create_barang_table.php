@@ -24,6 +24,7 @@ return new class extends Migration {
             $table->decimal('diskon', 5, 2)->nullable();
             $table->date('tanggal_masuk');
             $table->timestamps();
+            $table->softDeletes();
         });
     }
 

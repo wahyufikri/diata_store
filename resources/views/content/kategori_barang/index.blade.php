@@ -1,7 +1,6 @@
 @extends('layouts.app')
 
 @section('title', 'Data Kategori Barang')
-@section('kategori_barang', 'active')
 
 @section('content')
     <h1>Kategori Barang</h1>

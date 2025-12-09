@@ -1,5 +1,4 @@
 @extends('layouts.app') {{-- atau layout standar yang ada --}}
-@section('kategori_penjualan', 'active')
 
 @section('content')
     <div class="container">

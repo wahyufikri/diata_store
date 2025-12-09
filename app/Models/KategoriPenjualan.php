@@ -14,7 +14,6 @@ class KategoriPenjualan extends Model
         'minimum_stok',
         'stok_wajib',
         'keterangan'
-
     ];
 
 

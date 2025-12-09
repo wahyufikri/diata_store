@@ -1,5 +1,4 @@
 @extends('layouts.app')
-@section('kategori_penjualan', 'active')
 
 @section('content')
     <div class="container">
