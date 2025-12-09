@@ -7,16 +7,16 @@ use Illuminate\Http\Request;
 
 class KategoriPenjualanController extends Controller
 {
-    public function index()
+    public function index() 
     {
         $kategori = KategoriPenjualan::orderBy('id_ktg_penjualan', 'desc')->paginate(10);
 
-        return view('kategori_penjualan.index', compact('kategori'));
+        return view('content.kategori_penjualan.index', compact('kategori'));
     }
 
     public function create()
     {
-        return view('kategori_penjualan.create');
+        return view('content.kategori_penjualan.create');
     }
 
     public function store(Request $request)
@@ -39,7 +39,7 @@ class KategoriPenjualanController extends Controller
     {
         $kategori = KategoriPenjualan::findOrFail($id);
 
-        return view('kategori_penjualan.edit', compact('kategori'));
+        return view('content.kategori_penjualan.edit', compact('kategori'));
     }
 
     public function update(Request $request, $id)
