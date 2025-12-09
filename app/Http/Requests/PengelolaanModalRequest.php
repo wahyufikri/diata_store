@@ -11,7 +11,7 @@ class PengelolaanModalRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return false;
+        return true;
     }
 
     /**
@@ -22,9 +22,9 @@ class PengelolaanModalRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'kode_modal' => 'required|string|max:5|unique:pengelolaan_modals,kode_modal',
-            'id_user' => 'required|exists:users,id',
-            'tanggal' => 'required|date',
+            'kode_modal' => 'string|max:5|unique:pengelolaan_modals,kode_modal',
+            'id_user' => 'exists:users,id',
+            'tanggal' => 'exist:date',
             'jumlah_modal' => 'required|numeric|min:0',
         ];
     }
@@ -32,12 +32,12 @@ class PengelolaanModalRequest extends FormRequest
     public function messages()
     {
         return [
-            'kode_modal.required' => 'Kode modal wajib diisi.',
+            // 'kode_modal.required' => 'Kode modal wajib diisi.',
             'kode_modal.max' => 'Kode modal maksimal 5 karakter.',
             'kode_modal.unique' => 'Kode modal sudah digunakan.',
             'id_user.required' => 'User wajib dipilih.',
             'id_user.exists' => 'User tidak ditemukan.',
-            'tanggal.required' => 'Tanggal wajib diisi.',
+            // 'tanggal.required' => 'Tanggal wajib diisi.',
             'jumlah_modal.required' => 'Jumlah modal wajib diisi.',
             'jumlah_modal.numeric' => 'Jumlah modal harus berupa angka.',
             'jumlah_modal.min' => 'Jumlah modal tidak boleh kurang dari 0.',
