@@ -13,6 +13,8 @@ return new class extends Migration
     {
         Schema::create('satuan', function (Blueprint $table) {
             $table->id('id_satuan');
+            $table->string('nama_satuan', 20)->unique();
+            $table->text('keterangan')->nullable();
             $table->timestamps();
         });
     }

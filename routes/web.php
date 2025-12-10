@@ -20,6 +20,8 @@ use App\Http\Controllers\KategoriBarangController;
 
 use App\Http\Controllers\PermintaanKonsumenController;
 
+use App\Http\Controllers\SatuanController;
+
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -54,6 +56,8 @@ Route::get('/button', function () {
 });
 
 Route::resource('kategori-barang',KategoriBarangController::class);
+
+Route::resource('satuan', SatuanController::class);
 
 Route::resource('supplier', SuplierController::class);
 
