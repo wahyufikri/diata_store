@@ -104,6 +104,10 @@
                   <i class="fas fa-book-open"></i>
                   <p>Buku Kas</p>
                 </a>
+                <a href="{{ url('/biaya-lainnya') }}">
+                  <i class="fas fa-layer-group"></i>
+                  <p>Biaya Lainnya</p>
+                </a>
               </li>
 
               <li class="nav-section">

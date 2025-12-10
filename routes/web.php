@@ -11,6 +11,7 @@ use App\Http\Controllers\KasKeluarController;
 use App\Http\Controllers\KasMasukController;
 
 use App\Http\Controllers\DetailUserController;
+use App\Http\Controllers\BiayaLainnyaController;
 
 use Illuminate\Support\Facades\Route;
 
@@ -51,4 +52,6 @@ Route::resource('detail_users', DetailUserController::class);
 // Route::view('/detail_users', 'view.user_details.index')->name('detail_users.index');
 
 Route::view('/templates', 'template')->name('detail_users.template');
+
+Route::resource('biaya-lainnya', BiayaLainnyaController::class);
 
