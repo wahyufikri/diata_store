@@ -58,7 +58,5 @@ Route::resource('biaya-lainnya', BiayaLainnyaController::class);
 
 Route::get('data-member/export', [DataMemberController::class, 'export'])
     ->name('data-member.export');
-
-
 Route::resource('data-member', DataMemberController::class)->except(['show']);
 
