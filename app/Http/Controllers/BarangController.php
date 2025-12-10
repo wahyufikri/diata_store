@@ -7,7 +7,9 @@ use App\Models\Barang;
 use App\Models\KategoriBarang;
 use App\Models\KategoriPenjualan;
 use App\Models\Satuan;
+use App\Models\Stok;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class BarangController extends Controller
 {
@@ -159,8 +161,23 @@ class BarangController extends Controller
      */
     public function store(BarangRequest $request)
     {
-        Barang::create($request->validated());
-        return redirect()->route('barang.index')->with('success', 'Data barang berhasil ditambahkan.');
+        // Barang::create($request->validated());
+        DB::beginTransaction();
+        try {
+            $barang = Barang::create($request->validated());
+
+            $stok = Stok::create([
+                'id_barang' => $barang->id_barang,
+                'jumlah_stok' => $request->input('stok'),
+            ]);
+
+            DB::commit();
+
+            return redirect()->route('barang.index')->with('success', 'Data barang berhasil ditambahkan.');
+        } catch (\Throwable $e) {
+            DB::rollBack();
+            dd('Terjadi kesalahan saat menyimpan data: ' . $e->getMessage());
+        }
     }
 
     /**
@@ -168,8 +185,7 @@ class BarangController extends Controller
      */
     public function show(string $id)
     {
-        $dataBarang = Barang::with(['kategoriBarang', 'satuan', 'kategoriPenjualan'])
-        ->findOrFail($id);
+        $dataBarang = Barang::with(['kategoriBarang', 'satuan', 'kategoriPenjualan'])->findOrFail($id);
         if (!$dataBarang) {
             return redirect()->route('barang.index')->with('error', 'Data barang tidak ditemukan.');
         }

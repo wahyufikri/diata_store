@@ -162,6 +162,15 @@
                             @enderror
                         </div>
 
+                        {{-- Stok awal --}}
+                        <div class="form-group mb-3">
+                            <label for="stok">Stok Awal</label>
+                            <input type="number" class="form-control @error('stok') is-invalid @enderror"
+                                id="stok" name="stok" value="{{ old('stok') }}" required>
+                            @error('stok')
+                                <small class="text-danger">{{ $message }}</small>
+                            @enderror
+                        </div>
                     </div>
                 </div>
 

@@ -100,6 +100,12 @@ class BarangRequest extends FormRequest
                 'required',
                 'date',
             ],
+
+            'stok' => [
+                $isUpdate ? 'nullable' : 'required', // Wajib diisi hanya saat create
+                'integer',
+                'min:1',
+            ],
         ];
     }
 
@@ -160,6 +166,11 @@ class BarangRequest extends FormRequest
             // tanggal_masuk
             'tanggal_masuk.required' => 'Tanggal masuk wajib diisi.',
             'tanggal_masuk.date'     => 'Format tanggal masuk tidak valid.',
+
+            //stok
+            'stok.required' => 'Stok awal wajib diisi.',
+            'stok.integer'  => 'Stok awal harus berupa angka bulat.',
+            'stok.min'      => 'Stok awal harus bernilai minimal 1.',
         ];
     }
 }
