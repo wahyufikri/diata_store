@@ -3,78 +3,106 @@
 @section('title', 'Dashboard Kasir')
 
 @section('content')
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta http-equiv="X-UA-Compatible" content="ie=edge">
-    <title>Document</title>
-</head>
-<body>
 
     <h1>Tamu Sales</h1>
-    <button type="button" class="btn btn-primary"> + Tambah Data</button>
 
     {{-- TABLE --}}
     <div class="card">
         <div class="card-header">
-        <div class="card-title">Data Tamu Sales Bulan Ini</div>
+            <div class="card-title">Data Tamu Sales Bulan Ini</div>
         </div>
         <div class="card-body">
-        <div class="table-responsive">
-            <table class="table table-bordered">
-            <thead>
-                <tr>
-                <th>No</th>
-                <th>Nama</th>
-                <th>Perusahaan</th>
-                <th>No HP</th>
-                <th>Tanggal</th>
-                <th>Action</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach ($data as $item)
-                <tr>
-                <th scope="row">{{ $loop->iteration }}</th>
-                <td>{{ $item['nama'] }}</td>
-                <td>{{ $item['perusahaan'] }}</td>
-                <td>{{ $item['no_hp'] }}</td>
-                <td>{{ $item['tanggal'] }}</td>
-                <td>
-                    <button type="button" class="btn btn-info btn-icon btn-icon-sm">
-                        <i class="fa fa-search"></i>
-                    </button>
-
-                    <button type="button" class="btn btn-warning btn-icon btn-icon-sm">
-                        <i class="fa fa-pen"></i>
-                    </button>
-
-                    <button type="button" class="btn btn-danger btn-icon btn-icon-sm">
-                        <i class="fa fa-trash"></i>
-                    </button>
-                </td>
-                </tr>
-                @endforeach
-            </tbody>
-            </table>
-        </div>
+            <div class="table-responsive">
+                <table id="tamu-sales-table" class="display table table-striped table-hover">
+                    <thead>
+                        <tr>
+                            <th>No</th>
+                            <th>Nama</th>
+                            <th>Perusahaan</th>
+                            <th>Produk</th>
+                            <th>No HP</th>
+                            <th>Tanggal</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach ($data as $item)
+                            <tr>
+                                <td>{{ $loop->iteration }}</td>
+                                <td>{{ $item['nama_sales'] }}</td>
+                                <td>{{ $item['perusahaan'] }}</td>
+                                <td>{{ $item['produk'] }}</td>
+                                <td>{{ $item['no_hp'] }}</td>
+                                <td>{{ $item['tanggal'] }}</td>
+                                <td>
+                                    <form action="{{ route('tamu_sales.destroy', $item['id_tamu_sales']) }}"
+                                          method="POST"
+                                          class="form-delete"
+                                          style="display: inline-block;">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="button"
+                                                class="btn btn-danger btn-icon btn-icon-sm btn-delete">
+                                            <i class="fa fa-trash"></i>
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
         </div>
     </div>
 
-    {{-- BUTTON --}}
-    
-    <button type="button" class="btn btn-primary"> Submit </button>
-    <button type="button" class="btn btn-danger">Delete</button>
-    
-    <br>
-    <br>
-    <br>
-    
-    
-
-</body>
-
-</html>
 @endsection
+
+@push('scripts')
+<script>
+    $(document).ready(function () {
+        // INIT DATATABLES UNTUK TABEL TAMU SALES
+        $('#tamu-sales-table').DataTable({
+            pageLength: 10,
+            language: {
+                search: "Cari:",
+                lengthMenu: "Tampilkan _MENU_ data",
+                info: "Menampilkan _START_ sampai _END_ dari _TOTAL_ data",
+                paginate: {
+                    previous: "Sebelumnya",
+                    next: "Berikutnya"
+                }
+            }
+        });
+
+        // KONFIRMASI HAPUS PAKAI SWEETALERT
+        $(document).on('click', '.btn-delete', function (e) {
+            e.preventDefault();
+
+            let form = $(this).closest('form');
+
+            swal({
+                // title: "",
+                text: "Apakah kamu yakin menghapus data ini?",
+                buttons: {
+                    confirm: {
+                        text: "Yes, delete it!",
+                        visible: true,
+                        className: "btn btn-success",
+                        closeModal: true,
+                    },
+                    cancel: {
+                        text: "Cancel",
+                        visible: true,
+                        className: "btn btn-danger",
+                        closeModal: true,
+                    },
+                },
+            }).then(function (willDelete) {
+                if (willDelete) {
+                    form.submit(); // kalau klik "Yes, delete it!"
+                }
+            });
+        });
+    });
+</script>
+@endpush

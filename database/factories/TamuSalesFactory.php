@@ -19,8 +19,15 @@ class TamuSalesFactory extends Factory
     public function definition(): array
     {
         return [
-            'nama'       => fake()->name(),
+            'nama_sales'       => fake()->name(),
             'perusahaan' => fake()->company(),
+            'produk' => fake()->randomElement([
+                'Makanan',
+                'Minuman',
+                'Sembako',
+                'Snack',
+                'Lainnya',
+            ]),
             'no_hp'      => fake()->numerify('8##########'),
             'tanggal'    => fake()->date(),
         ];

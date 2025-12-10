@@ -60,8 +60,48 @@ class TamuSalesController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(string $id)
+    public function destroy(string $id_tamu_sales)
     {
         //
+        $item = TamuSales::findOrFail($id_tamu_sales);
+        $item->delete();
+
+        return redirect()
+            ->route('tamu_sales.index')
+            ->with('success', 'Data tamu sales berhasil dihapus.');
+    }
+
+    public function showForm()
+    {
+        return view('content.tamu_sales.tamu_sales_form');
+    }
+
+    public function submitForm(Request $request)
+    {
+        $validated = $request->validate([
+            'nama_sales' => 'required|string|max:255',
+            'perusahaan' => 'required|string|max:255',
+            'produk' => 'required|string|max:255',
+            'no_hp'      => 'required|numeric|min:12',
+            'tanggal'    => 'required|date',
+        ],[
+            'nama_sales.required' => 'Nama sales harus diisi',
+            'perusahaan.required' => 'Perusahaan harus diisi',
+            'produk.required' => 'Produk harus diisi',
+            'no_hp.required'      => 'No HP harus diisi',
+            'no_hp.numeric'      => 'No HP harus angka',
+            'tanggal.required'    => 'Tanggal harus diisi',
+            'tanggal.date'    => 'Format tanggal tidak valid',
+        ]);
+
+        TamuSales::create([
+            'nama_sales' => $request->nama_sales,
+            'perusahaan' => $request->perusahaan,
+            'produk' => $request->perusahaan,
+            'no_hp'      => $request->no_hp,
+            'tanggal'    => $request->tanggal,
+        ]);
+
+        return redirect()->back()->with('success', 'Terima kasih, data kunjungan Anda sudah tercatat.');
     }
 }

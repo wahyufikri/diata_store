@@ -69,7 +69,9 @@ class PengembanganUsahaController extends Controller
             'jumlah'     => $validated['jumlah'],
         ]);
 
-        return redirect()->route('pengembangan_usaha.index');
+        return redirect()
+            ->route('pengembangan_usaha.index')
+            ->with('success', 'Data pengembangan usaha berhasil ditambahkan.');
     }
 
     /**

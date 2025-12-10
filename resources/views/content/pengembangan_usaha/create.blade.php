@@ -67,7 +67,7 @@
                 </div>
 
                 <div class="card-action">
-                    <button type="submit" class="btn btn-primary">Submin</button>
+                    <button type="submit" class="btn btn-primary">Submit</button>
                     <a href="{{ route('pengembangan_usaha.index') }}" class="btn btn-danger">Hapus</a>
                 </div>
             </form>

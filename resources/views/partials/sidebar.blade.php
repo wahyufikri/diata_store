@@ -146,7 +146,7 @@
                   <i class="fas fa-layer-group"></i>
                   <p>Backup Data</p>
                 </a>
-                <a href="#setting">
+                <a href="{{ route('setting.index') }}">
                   <i class="fas fa-layer-group"></i>
                   <p>Setting</p>
                 </a>

@@ -2,6 +2,7 @@
 use App\Http\Controllers\LoginController;
 
 use App\Http\Controllers\PengembanganUsahaController;
+use App\Http\Controllers\SettingController;
 use App\Http\Controllers\TamuSalesController;
 use App\Http\Controllers\KategoriPenjualanController;
 use App\Http\Controllers\SuplierController;
@@ -27,6 +28,13 @@ Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
 
 
 Route::resource('tamu_sales', TamuSalesController::class);
+
+Route::get('/tamu-sales-form', [TamuSalesController::class, 'showForm'])
+    ->name('tamu_sales.form');
+
+Route::post('/tamu-sales-form', [TamuSalesController::class, 'submitForm'])
+    ->name('tamu_sales.form.submit');
+
 Route::resource('pengembangan_usaha', PengembanganUsahaController::class);
 Route::resource('kategori-penjualan', KategoriPenjualanController::class);
 
@@ -62,3 +70,6 @@ Route::get('data-member/export', [DataMemberController::class, 'export'])
     ->name('data-member.export');
 Route::resource('data-member', DataMemberController::class)->except(['show']);
 
+
+Route::get('/setting', [SettingController::class, 'index'])->name('setting.index');
+Route::post('/setting', [SettingController::class, 'store'])->name('setting.store');

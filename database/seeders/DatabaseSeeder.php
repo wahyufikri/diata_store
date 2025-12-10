@@ -24,6 +24,7 @@ class DatabaseSeeder extends Seeder
             TamuSalesSeeder::class,
             PengembanganUsahaSeeder::class,
             DataMemberSeeder::class,
+            SettingSeeder::class
 
         ]);
     }

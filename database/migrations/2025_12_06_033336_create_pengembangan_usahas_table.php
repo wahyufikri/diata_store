@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::create('pengembangan_usahas', function (Blueprint $table) {
             $table->id("id_ctt");
             $table->date('tanggal');
-            $table->text('keterangan');
+            $table->text('keterangan', 65535);
             $table->decimal('jumlah', 15, 2);
             $table->timestamps();
         });

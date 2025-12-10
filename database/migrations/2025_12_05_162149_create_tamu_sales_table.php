@@ -12,10 +12,11 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('tamu_sales', function (Blueprint $table) {
-            $table->id();
-            $table->string('nama');
-            $table->string('perusahaan');
-            $table->string('no_hp');
+            $table->id('id_tamu_sales');
+            $table->string('nama_sales', 30);
+            $table->string('perusahaan', 50);
+            $table->string('produk', 20);
+            $table->string('no_hp', 15);
             $table->date('tanggal');
             $table->timestamps();
         });
