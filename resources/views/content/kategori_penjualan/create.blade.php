@@ -6,7 +6,7 @@
 
 <div class="container">
     <div class="page-inner">
-        
+
         {{-- Page Header --}}
         <div class="page-header">
             <h3 class="fw-bold mb-3">Tambah Kategori Penjualan</h3>

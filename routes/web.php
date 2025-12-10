@@ -16,6 +16,8 @@ use App\Http\Controllers\UserController;
 use App\Http\Controllers\BiayaLainnyaController;
 use App\Http\Controllers\DataMemberController;
 
+use App\Http\Controllers\KategoriBarangController;
+
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -34,9 +36,22 @@ Route::get('/tamu-sales-form', [TamuSalesController::class, 'showForm'])
 
 Route::post('/tamu-sales-form', [TamuSalesController::class, 'submitForm'])
     ->name('tamu_sales.form.submit');
-    
+
 Route::resource('pengembangan_usaha', PengembanganUsahaController::class);
 Route::resource('kategori-penjualan', KategoriPenjualanController::class);
+
+oute::get('/form',function () {
+    return view('input-form');
+});
+Route::get('/table', function () {
+    return view('table');
+});
+
+Route::get('/button', function () {
+    return view('button');
+});
+
+Route::resource('kategori-barang',KategoriBarangController::class);
 
 Route::resource('supplier', SuplierController::class);
 

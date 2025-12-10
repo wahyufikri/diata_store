@@ -39,38 +39,25 @@
                 </a>
               </li>
 
-              <li class="nav-section">
-                <span class="sidebar-mini-icon">
-                  <i class="fa fa-ellipsis-h"></i>
-                </span>
-                <h4 class="text-section">Master Data</h4>
-              </li>
-              <li class="nav-item">
-                <a href="#barang">
-                  <i class="fas fa-layer-group"></i>
-                  <p>Barang</p>
-                </a>
-                <a href="#kategori-barang">
-                  <i class="fas fa-layer-group"></i>
-                  <p>Kategori Barang</p>
-                </a>
-                <a href="/kategori-penjualan">
-                  <i class="fas fa-layer-group"></i>
-                  <p>Kategori Penjualan</p>
-                </a>
-                <a href="/supplier">
-                  <i class="fas fa-layer-group"></i>
-                  <p>Supplier</p>
-                </a>
-                <a href="/data-member">
-                  <i class="fas fa-layer-group"></i>
-                  <p>Member</p>
-                </a>
-                <a href="/users">
-                  <i class="fas fa-layer-group"></i>
-                  <p>User</p>
-                </a>
-              </li>
+                <li class="nav-section">
+                    <span class="sidebar-mini-icon">
+                        <i class="fa fa-ellipsis-h"></i>
+                    </span>
+                    <h4 class="text-section">Master Data</h4>
+                </li>
+                <li class="nav-item nav-item @yield('kategori_barang')">
+                    <a href="{{ route('kategori-barang.index') }}">
+                        <i class="fas fa-list @yield('active-navbar')"></i>
+                        <p>Kategori Barang</p>
+                    </a>
+
+                </li>
+                <li class="nav-item nav-item @yield('barang')">
+                    <a href="#barang">
+                        <i class="fas fa-layer-group"></i>
+                        <p>Barang</p>
+                    </a>
+                </li>
 
               <li class="nav-section">
                 <span class="sidebar-mini-icon">

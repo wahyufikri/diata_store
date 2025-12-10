@@ -43,7 +43,7 @@
                             <td>{{ $row->nama_ktg_penjualan }}</td>
                             <td>{{ $row->minimum_stok }}</td>
                             <td>{{ $row->stok_wajib }}</td>
-                            <td>{{ $row->keterangan }}</td> 
+                            <td>{{ $row->keterangan }}</td>
 
                             <td>
                                 {{-- BUTTON EDIT --}}
