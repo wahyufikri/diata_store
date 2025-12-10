@@ -37,6 +37,21 @@
                             @enderror
                         </div>
 
+                        <!-- Role -->
+                        <div class="form-group">
+                            <label for="role">Role</label>
+                            <select
+                                name="role"
+                                class="form-select form-control @error('role') is-invalid @enderror"
+                                id="role"
+                            >
+                                <option value="">-- Role --</option>
+                                <option value="admin">Admin</option>
+                                <option value="kasir">Kasir</option>
+                                <option value="spv">Supervisor</option>
+                            </select>
+                        </div>
+
                         <!-- Nama Lengkap -->
                         <div class="form-group">
                             <label for="nama_lengkap">Nama Lengkap</label>

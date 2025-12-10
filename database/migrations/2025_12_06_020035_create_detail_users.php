@@ -15,6 +15,7 @@ return new class extends Migration
             $table->id('id_detail');
             $table->foreignId('user_id')->constrained('users')->onDelete('cascade');
             $table->string('nama_lengkap', 50);
+            $table->enum('role', ['admin','kasir','spv']);
             $table->enum('jenis_kelamin', ['Laki-laki', 'Perempuan']);
             $table->string('no_telp', 15)->nullable();
             $table->string('alamat', 255);

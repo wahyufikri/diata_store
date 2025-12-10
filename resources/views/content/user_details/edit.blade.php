@@ -23,6 +23,7 @@
                                 name="user_id"
                                 class="form-select form-control @error('user_id') is-invalid @enderror"
                                 id="user_id"
+                                disabled
                             >
                                 <option value="">-- Pilih User --</option>
                                 @foreach($users as $user)
@@ -33,6 +34,26 @@
                                 @endforeach
                             </select>
                             @error('user_id')
+                                <div class="invalid-feedback">
+                                    {{ $message }}
+                                </div>
+                            @enderror
+                        </div>
+
+                        <!-- Role -->
+                        <div class="form-group">
+                            <label for="role">Role</label>
+                            <select
+                                name="role"
+                                class="form-select form-control @error('role') is-invalid @enderror"
+                                id="role"
+                            >
+                                <option value="">-- Pilih Role --</option>
+                                <option value="admin" {{ old('role', $detailUser->role) == 'admin' ? 'selected' : '' }}>Admin</option>
+                                <option value="kasir" {{ old('role', $detailUser->role) == 'kasir' ? 'selected' : '' }}>Kasir</option>
+                                <option value="spv" {{ old('role', $detailUser->role) == 'spv' ? 'selected' : '' }}>Supervisor</option>
+                            </select>
+                            @error('role')
                                 <div class="invalid-feedback">
                                     {{ $message }}
                                 </div>

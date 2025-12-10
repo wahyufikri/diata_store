@@ -11,6 +11,7 @@ class DetailUser extends Model
 
     protected $fillable = [
         'user_id',
+        'role',
         'nama_lengkap',
         'jenis_kelamin',
         'no_telp',

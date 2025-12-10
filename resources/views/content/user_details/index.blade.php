@@ -6,20 +6,10 @@
 <div class="container-fluid">
     <h1>Detail User</h1>
 
-    {{-- Alert Success --}}
+    {{-- Alert Success (Hidden, will be shown via SweetAlert) --}}
     @if(session('success'))
-        <div class="alert alert-success alert-dismissible fade show" role="alert">
-            {{ session('success') }}
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-        </div>
+        <div class="d-none" id="success-message">{{ session('success') }}</div>
     @endif
-
-    {{-- BUTTON TAMBAH --}}
-    {{-- <div class="mb-3">
-        <a href="{{ route('detail_users.create') }}" class="btn btn-primary">
-            <i class="fa fa-plus"></i> Tambah Data
-        </a>
-    </div> --}}
 
     {{-- TABLE --}}
     <div class="card">
@@ -37,6 +27,7 @@
                     <thead>
                         <tr>
                             <th>#</th>
+                            <th>Role</th>
                             <th>Nama Lengkap</th>
                             <th>Jenis Kelamin</th>
                             <th>No Telepon</th>
@@ -49,6 +40,17 @@
                         @forelse($detailUsers as $index => $detail)
                             <tr>
                                 <th scope="row">{{ $detailUsers->firstItem() + $index }}</th>
+                                <td>
+                                    @if($detail->role == 'admin')
+                                        Admin
+                                    @elseif($detail->role == 'kasir')
+                                        Kasir
+                                    @elseif($detail->role == 'spv')
+                                        Supervisor
+                                    @else
+                                        {{ ucfirst($detail->role) }}
+                                    @endif
+                                </td>
                                 <td>{{ $detail->nama_lengkap }}</td>
                                 <td>{{ $detail->jenis_kelamin }}</td>
                                 <td>{{ $detail->no_telp ?? '-' }}</td>
@@ -67,11 +69,10 @@
 
                                     <form action="{{ route('detail_users.destroy', $detail->id_detail) }}"
                                           method="POST"
-                                          class="d-inline"
-                                          onsubmit="return confirm('Apakah Anda yakin ingin menghapus data ini?')">
+                                          class="d-inline delete-form">
                                         @csrf
                                         @method('DELETE')
-                                        <button type="submit" class="btn btn-danger btn-icon btn-sm">
+                                        <button type="button" class="btn btn-danger btn-icon btn-sm btn-delete">
                                             <i class="fa fa-trash"></i>
                                         </button>
                                     </form>
@@ -94,5 +95,260 @@
     </div>
 </div>
 
-@endsection
+@push('script')
+    <script>
+      //== Class definition
+      var SweetAlert2Demo = (function () {
+        //== Demos
+        var initDemos = function () {
 
+          // SHOW SUCCESS ALERT IF EXISTS
+          var successMessage = $('#success-message').text();
+          if (successMessage) {
+            swal({
+              title: "Berhasil!",
+              text: successMessage,
+              icon: "success",
+              buttons: {
+                confirm: {
+                  className: "btn btn-success",
+                },
+              },
+            });
+          }
+
+          // DELETE CONFIRMATION
+          $(".btn-delete").click(function (e) {
+            e.preventDefault();
+            var form = $(this).closest('form');
+
+            swal({
+              title: "Apakah Anda yakin?",
+              text: "Data yang dihapus tidak dapat dikembalikan!",
+              icon: "warning",
+              buttons: {
+                cancel: {
+                  visible: true,
+                  text: "Batal",
+                  className: "btn btn-secondary",
+                },
+                confirm: {
+                  text: "Ya, Hapus!",
+                  className: "btn btn-danger",
+                },
+              },
+              dangerMode: true,
+            }).then((willDelete) => {
+              if (willDelete) {
+                form.submit();
+              }
+            });
+          });
+
+          //== Sweetalert Demo 1
+          $("#alert_demo_1").click(function (e) {
+            swal("Good job!", {
+              buttons: {
+                confirm: {
+                  className: "btn btn-success",
+                },
+              },
+            });
+          });
+
+          //== Sweetalert Demo 2
+          $("#alert_demo_2").click(function (e) {
+            swal("Here's the title!", "...and here's the text!", {
+              buttons: {
+                confirm: {
+                  className: "btn btn-success",
+                },
+              },
+            });
+          });
+
+          //== Sweetalert Demo 3
+          $("#alert_demo_3_1").click(function (e) {
+            swal("Good job!", "You clicked the button!", {
+              icon: "warning",
+              buttons: {
+                confirm: {
+                  className: "btn btn-warning",
+                },
+              },
+            });
+          });
+
+          $("#alert_demo_3_2").click(function (e) {
+            swal("Good job!", "You clicked the button!", {
+              icon: "error",
+              buttons: {
+                confirm: {
+                  className: "btn btn-danger",
+                },
+              },
+            });
+          });
+
+          $("#alert_demo_3_3").click(function (e) {
+            swal("Good job!", "You clicked the button!", {
+              icon: "success",
+              buttons: {
+                confirm: {
+                  className: "btn btn-success",
+                },
+              },
+            });
+          });
+
+          $("#alert_demo_3_4").click(function (e) {
+            swal("Good job!", "You clicked the button!", {
+              icon: "info",
+              buttons: {
+                confirm: {
+                  className: "btn btn-info",
+                },
+              },
+            });
+          });
+
+          //== Sweetalert Demo 4
+          $("#alert_demo_4").click(function (e) {
+            swal({
+              title: "Good job!",
+              text: "You clicked the button!",
+              icon: "success",
+              buttons: {
+                confirm: {
+                  text: "Confirm Me",
+                  value: true,
+                  visible: true,
+                  className: "btn btn-success",
+                  closeModal: true,
+                },
+              },
+            });
+          });
+
+          $("#alert_demo_5").click(function (e) {
+            swal({
+              title: "Input Something",
+              html: '<br><input class="form-control" placeholder="Input Something" id="input-field">',
+              content: {
+                element: "input",
+                attributes: {
+                  placeholder: "Input Something",
+                  type: "text",
+                  id: "input-field",
+                  className: "form-control",
+                },
+              },
+              buttons: {
+                cancel: {
+                  visible: true,
+                  className: "btn btn-danger",
+                },
+                confirm: {
+                  className: "btn btn-success",
+                },
+              },
+            }).then(function () {
+              swal("", "You entered : " + $("#input-field").val(), "success");
+            });
+          });
+
+          $("#alert_demo_6").click(function (e) {
+            swal("This modal will disappear soon!", {
+              buttons: false,
+              timer: 3000,
+            });
+          });
+
+          $("#alert_demo_7").click(function (e) {
+            swal({
+              title: "Are you sure?",
+              text: "You won't be able to revert this!",
+              type: "warning",
+              buttons: {
+                confirm: {
+                  text: "Yes, delete it!",
+                  className: "btn btn-success",
+                },
+                cancel: {
+                  visible: true,
+                  className: "btn btn-danger",
+                },
+              },
+            }).then((Delete) => {
+              if (Delete) {
+                swal({
+                  title: "Deleted!",
+                  text: "Your file has been deleted.",
+                  type: "success",
+                  buttons: {
+                    confirm: {
+                      className: "btn btn-success",
+                    },
+                  },
+                });
+              } else {
+                swal.close();
+              }
+            });
+          });
+
+          $("#alert_demo_8").click(function (e) {
+            swal({
+              title: "Are you sure?",
+              text: "You won't be able to revert this!",
+              type: "warning",
+              buttons: {
+                cancel: {
+                  visible: true,
+                  text: "No, cancel!",
+                  className: "btn btn-danger",
+                },
+                confirm: {
+                  text: "Yes, delete it!",
+                  className: "btn btn-success",
+                },
+              },
+            }).then((willDelete) => {
+              if (willDelete) {
+                swal("Poof! Your imaginary file has been deleted!", {
+                  icon: "success",
+                  buttons: {
+                    confirm: {
+                      className: "btn btn-success",
+                    },
+                  },
+                });
+              } else {
+                swal("Your imaginary file is safe!", {
+                  buttons: {
+                    confirm: {
+                      className: "btn btn-success",
+                    },
+                  },
+                });
+              }
+            });
+          });
+        };
+
+        return {
+          //== Init
+          init: function () {
+            initDemos();
+          },
+        };
+      })();
+
+      //== Class Initialization
+      jQuery(document).ready(function () {
+        SweetAlert2Demo.init();
+      });
+    </script>
+@endpush
+
+@endsection
