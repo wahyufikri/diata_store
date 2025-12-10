@@ -62,11 +62,11 @@
                   <i class="fas fa-layer-group"></i>
                   <p>Supplier</p>
                 </a>
-                <a href="#member">
+                <a href="/data-member">
                   <i class="fas fa-layer-group"></i>
                   <p>Member</p>
                 </a>
-                <a href="#user">
+                <a href="/users">
                   <i class="fas fa-layer-group"></i>
                   <p>User</p>
                 </a>
