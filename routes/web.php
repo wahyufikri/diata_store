@@ -1,4 +1,5 @@
 <?php
+use App\Http\Controllers\LoginController;
 
 use App\Http\Controllers\PengembanganUsahaController;
 use App\Http\Controllers\TamuSalesController;
@@ -15,7 +16,12 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
     return view('dashboard');
-});
+})->middleware('auth');
+
+Route::get('/login', [LoginController::class, 'login'])->name('login');
+Route::post('/login', [LoginController::class, 'authenticate']);
+Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
+
 
 Route::resource('tamu_sales', TamuSalesController::class);
 Route::resource('pengembangan_usaha', PengembanganUsahaController::class);
