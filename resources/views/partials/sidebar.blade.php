@@ -54,7 +54,11 @@
                   <i class="fas fa-layer-group"></i>
                   <p>Kategori Barang</p>
                 </a>
-                <a href="#supplier">
+                <a href="/kategori-penjualan">
+                  <i class="fas fa-layer-group"></i>
+                  <p>Kategori Penjualan</p>
+                </a>
+                <a href="/supplier">
                   <i class="fas fa-layer-group"></i>
                   <p>Supplier</p>
                 </a>
