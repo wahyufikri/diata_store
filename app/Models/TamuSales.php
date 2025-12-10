@@ -12,6 +12,6 @@ class TamuSales extends Model
     protected $primaryKey = 'id_tamu_sales';
     
     use HasFactory;
-    protected $fillable = ['nama_sales','perusahaan','no_hp','tanggal'];
+    protected $fillable = ['nama_sales','perusahaan','produk','no_hp','tanggal'];
 
 }

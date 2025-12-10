@@ -13,12 +13,13 @@
         </div>
         <div class="card-body">
             <div class="table-responsive">
-                <table class="table table-bordered">
+                <table id="tamu-sales-table" class="display table table-striped table-hover">
                     <thead>
                         <tr>
                             <th>No</th>
                             <th>Nama</th>
                             <th>Perusahaan</th>
+                            <th>Produk</th>
                             <th>No HP</th>
                             <th>Tanggal</th>
                             <th>Action</th>
@@ -27,9 +28,10 @@
                     <tbody>
                         @foreach ($data as $item)
                             <tr>
-                                <th scope="row">{{ $loop->iteration }}</th>
+                                <td>{{ $loop->iteration }}</td>
                                 <td>{{ $item['nama_sales'] }}</td>
                                 <td>{{ $item['perusahaan'] }}</td>
+                                <td>{{ $item['produk'] }}</td>
                                 <td>{{ $item['no_hp'] }}</td>
                                 <td>{{ $item['tanggal'] }}</td>
                                 <td>
@@ -39,7 +41,8 @@
                                           style="display: inline-block;">
                                         @csrf
                                         @method('DELETE')
-                                        <button type="button" class="btn btn-danger btn-icon btn-icon-sm btn-delete">
+                                        <button type="button"
+                                                class="btn btn-danger btn-icon btn-icon-sm btn-delete">
                                             <i class="fa fa-trash"></i>
                                         </button>
                                     </form>
@@ -56,33 +59,49 @@
 
 @push('scripts')
 <script>
-    $(document).on('click', '.btn-delete', function (e) {
-        e.preventDefault();
-
-        let form = $(this).closest('form');
-
-        swal({
-            // title: "",
-            text: "Apakah kamu yakin menghapus data ini?",
-            buttons: {
-                confirm: {
-                    text: "Yes, delete it!",
-                    visible: true,
-                    className: "btn btn-success",
-                    closeModal: true,
-                },
-                cancel: {
-                    text: "Cancel",
-                    visible: true,
-                    className: "btn btn-danger",
-                    closeModal: true,
-                },
-            },
-        }).then(function (willDelete) {
-            if (willDelete) {
-                form.submit(); // kalau klik "Yes, delete it!"
+    $(document).ready(function () {
+        // INIT DATATABLES UNTUK TABEL TAMU SALES
+        $('#tamu-sales-table').DataTable({
+            pageLength: 10,
+            language: {
+                search: "Cari:",
+                lengthMenu: "Tampilkan _MENU_ data",
+                info: "Menampilkan _START_ sampai _END_ dari _TOTAL_ data",
+                paginate: {
+                    previous: "Sebelumnya",
+                    next: "Berikutnya"
+                }
             }
-            // kalau Cancel, swal otomatis tertutup
+        });
+
+        // KONFIRMASI HAPUS PAKAI SWEETALERT
+        $(document).on('click', '.btn-delete', function (e) {
+            e.preventDefault();
+
+            let form = $(this).closest('form');
+
+            swal({
+                // title: "",
+                text: "Apakah kamu yakin menghapus data ini?",
+                buttons: {
+                    confirm: {
+                        text: "Yes, delete it!",
+                        visible: true,
+                        className: "btn btn-success",
+                        closeModal: true,
+                    },
+                    cancel: {
+                        text: "Cancel",
+                        visible: true,
+                        className: "btn btn-danger",
+                        closeModal: true,
+                    },
+                },
+            }).then(function (willDelete) {
+                if (willDelete) {
+                    form.submit(); // kalau klik "Yes, delete it!"
+                }
+            });
         });
     });
 </script>

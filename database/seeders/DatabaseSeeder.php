@@ -23,6 +23,7 @@ class DatabaseSeeder extends Seeder
         $this->call([
             TamuSalesSeeder::class,
             PengembanganUsahaSeeder::class,
+            SettingSeeder::class
         ]);
     }
 }

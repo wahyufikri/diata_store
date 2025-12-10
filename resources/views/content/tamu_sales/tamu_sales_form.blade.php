@@ -75,6 +75,19 @@
                     <small class="text-danger">{{ $message }}</small>
                 @enderror
             </div>
+            <div class="mb-3">
+                <label for="produk" class="form-label">Produk</label>
+                <input
+                    type="text"
+                    name="produk"
+                    id="produk"
+                    class="form-control @error('produk') is-invalid @enderror"
+                    value="{{ old('produk') }}"
+                >
+                @error('produk')
+                    <small class="text-danger">{{ $message }}</small>
+                @enderror
+            </div>
 
             <div class="mb-3">
                 <label for="no_hp" class="form-label">No HP</label>

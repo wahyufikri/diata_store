@@ -81,11 +81,13 @@ class TamuSalesController extends Controller
         $validated = $request->validate([
             'nama_sales' => 'required|string|max:255',
             'perusahaan' => 'required|string|max:255',
+            'produk' => 'required|string|max:255',
             'no_hp'      => 'required|numeric|min:12',
             'tanggal'    => 'required|date',
         ],[
             'nama_sales.required' => 'Nama sales harus diisi',
             'perusahaan.required' => 'Perusahaan harus diisi',
+            'produk.required' => 'Produk harus diisi',
             'no_hp.required'      => 'No HP harus diisi',
             'no_hp.numeric'      => 'No HP harus angka',
             'tanggal.required'    => 'Tanggal harus diisi',
@@ -95,6 +97,7 @@ class TamuSalesController extends Controller
         TamuSales::create([
             'nama_sales' => $request->nama_sales,
             'perusahaan' => $request->perusahaan,
+            'produk' => $request->perusahaan,
             'no_hp'      => $request->no_hp,
             'tanggal'    => $request->tanggal,
         ]);

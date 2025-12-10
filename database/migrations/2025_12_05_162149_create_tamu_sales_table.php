@@ -13,9 +13,10 @@ return new class extends Migration
     {
         Schema::create('tamu_sales', function (Blueprint $table) {
             $table->id('id_tamu_sales');
-            $table->string('nama_sales');
-            $table->string('perusahaan');
-            $table->string('no_hp');
+            $table->string('nama_sales', 30);
+            $table->string('perusahaan', 50);
+            $table->string('produk', 20);
+            $table->string('no_hp', 15);
             $table->date('tanggal');
             $table->timestamps();
         });
