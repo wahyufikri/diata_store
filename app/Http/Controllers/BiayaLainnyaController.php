@@ -11,7 +11,7 @@ class BiayaLainnyaController extends Controller
     // Menampilkan halaman index
     public function index(Request $request)
 {
-    $biayaLainnya = BiayaLainnya::select('id_lainnya', 'tanggal', 'keterangan', 'jumlah', 'created_at', 'updated_at')->get();
+    $biayaLainnya = BiayaLainnya::select('id_lainnya', 'tanggal', 'keterangan', 'jumlah', 'created_at', 'updated_at');
 
     if ($request->ajax()) {
         return datatables()->of($biayaLainnya)
