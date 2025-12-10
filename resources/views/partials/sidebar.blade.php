@@ -100,8 +100,8 @@
                   <i class="fas fa-layer-group"></i>
                   <p>Permintaan Konsumen</p>
                 </a>
-                <a href="#buku-kas">
-                  <i class="fas fa-layer-group"></i>
+                <a href="{{ route('buku-kas.index') }}">
+                  <i class="fas fa-book-open"></i>
                   <p>Buku Kas</p>
                 </a>
               </li>
