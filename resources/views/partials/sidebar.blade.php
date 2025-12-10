@@ -42,12 +42,6 @@
                         <p>Barang</p>
                     </a>
                 </li>
-                <li class="nav-item {{ request()->routeIs('stok.*') ? 'active' : '' }}">
-                    <a href="{{ route('stok.index') }}">
-                        <i class="fas fa-layer-group"></i>
-                        <p>Stok</p>
-                    </a>
-                </li>
                 <li class="nav-item {{ request()->routeIs('kategori-barang.*') ? 'active' : '' }}">
                     <a href="{{ route('kategori-barang.index') }}">
                         <i class="fas fa-list "></i>
@@ -73,11 +67,13 @@
                     </span>
                     <h4 class="text-section">Stok & Inventori</h4>
                 </li>
-                <li class="nav-item">
-                    <a href="#stok-barang">
+                <li class="nav-item {{ request()->routeIs('stok.*') ? 'active' : '' }}">
+                    <a href="{{ route('stok.index') }}">
                         <i class="fas fa-layer-group"></i>
                         <p>Stok Barang</p>
                     </a>
+                </li>
+                <li class="nav-item">
                     <a href="#modal">
                         <i class="fas fa-layer-group"></i>
                         <p>Modal</p>
