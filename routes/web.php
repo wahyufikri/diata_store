@@ -18,6 +18,8 @@ use App\Http\Controllers\DataMemberController;
 
 use App\Http\Controllers\KategoriBarangController;
 
+use App\Http\Controllers\PermintaanKonsumenController;
+
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -86,3 +88,6 @@ Route::get('data-member/export', [DataMemberController::class, 'export'])
 Route::resource('data-member', DataMemberController::class)->except(['show']);
 Route::get('/setting', [SettingController::class, 'index'])->name('setting.index');
 Route::post('/setting', [SettingController::class, 'store'])->name('setting.store');
+
+Route::resource('permintaan_konsumens', PermintaanKonsumenController::class);
+
