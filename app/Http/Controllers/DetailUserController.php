@@ -14,7 +14,7 @@ class DetailUserController extends Controller
      */
     public function index()
     {
-        $detailUsers = DetailUser::orderBy('id_detail', 'desc')->paginate(10);
+        $detailUsers = DetailUser::orderBy('id_detail', 'asc')->paginate(10);
         $users = User::all();
         return view('content.user_details.index', compact('detailUsers', 'users'));
     }

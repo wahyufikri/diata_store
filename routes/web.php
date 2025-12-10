@@ -11,6 +11,7 @@ use App\Http\Controllers\KasKeluarController;
 use App\Http\Controllers\KasMasukController;
 
 use App\Http\Controllers\DetailUserController;
+use App\Http\Controllers\UserController;
 use App\Http\Controllers\BiayaLainnyaController;
 use App\Http\Controllers\DataMemberController;
 
@@ -49,6 +50,7 @@ Route::get('/buku-kas/cetak', [BukuKasController::class, 'cetak'])->name('buku-k
     Route::delete('/buku-kas/keluar/destroy/{id}', [KasKeluarController::class, 'destroy'])->name('kas-keluar.delete');
 
 Route::resource('detail_users', DetailUserController::class);
+Route::resource('users', UserController::class);
 
 // Route::view('/detail_users', 'view.user_details.index')->name('detail_users.index');
 
