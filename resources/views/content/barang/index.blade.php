@@ -58,4 +58,56 @@
             document.querySelector('.alert').classList.add('fade');
         }, 3000); // 3 seconds
     </script>
+    <script>
+        $(document).ready(function() {
+            $('#table-barang').DataTable({
+                processing: true,
+                serverSide: true,
+                ajax: "{{ route('barang.index') }}",
+                columns: [{
+                        data: 'DT_RowIndex',
+                        name: 'DT_RowIndex',
+                        orderable: false,
+                        searchable: false
+                    },
+                    {
+                        data: 'kode_barang',
+                        name: 'kode_barang',
+                        orderable: false,
+                        searchable: true,
+                    },
+                    {
+                        data: 'nama_barang',
+                        name: 'nama_barang',
+                        orderable: false,
+                        searchable: true,
+                    },
+                    {
+                        data: 'kategori_barang',
+                        name: 'kategori_barang',
+                        orderable: false,
+                        searchable: true,
+                    },
+                    {
+                        data: 'harga_jual',
+                        name: 'harga_jual',
+                        orderable: false,
+                        searchable: true,
+                    },
+                    {
+                        data: 'harga_grosir',
+                        name: 'harga_grosir',
+                        orderable: false,
+                        searchable: true,
+                    },
+                    {
+                        data: 'action',
+                        name: 'action',
+                        orderable: false,
+                        searchable: false
+                    },
+                ]
+            });
+        });
+    </script>
 @endpush

@@ -14,8 +14,63 @@ class BarangController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
+        $dataBarang = Barang::with(['kategoriBarang'])
+            ->select('id_barang', 'kode_barang', 'nama_barang', 'id_kategori_barang', 'harga_jual', 'harga_grosir')
+            ->get();
+        // dd($dataBarang);
+        if ($request->ajax()) {
+            return datatables()
+                ->of($dataBarang)
+                ->addIndexColumn()
+                ->addColumn('kategori_barang', function ($data) {
+                    return $data->kategoriBarang->nama_kategori_barang ?? '-';
+                })
+
+                ->addColumn('action', function ($data) {
+                    $button = '<div class="d-flex gap-1">';
+
+                    $button .=
+                        '<a href="' .
+                        route('barang.show', $data->id_barang) .
+                        '"
+                                    class="btn btn-info btn-icon btn-icon-sm">
+                                    <i class="fa fa-eye"></i>
+                                </a>';
+
+                    $button .=
+                        '<a href="' .
+                        route('barang.edit', $data->id_barang) .
+                        '"
+                                    class="btn btn-warning btn-icon btn-icon-sm">
+                                    <i class="fa fa-pen"></i>
+                                </a>';
+
+                    $button .=
+                        '<form action="' .
+                        route('barang.destroy', $data->id_barang) .
+                        '" method="POST">
+                                    ' .
+                        csrf_field() .
+                        '
+                                    ' .
+                        method_field('DELETE') .
+                        '
+                                    <button type="submit"
+                                        class="btn btn-danger btn-icon btn-icon-sm">
+                                        <i class="fa fa-trash"></i>
+                                    </button>
+                                </form>';
+
+                    $button .= '</div>';
+
+                    return $button;
+                })
+                ->rawColumns(['action'])
+                ->make(true);
+        }
+
         return view('content.barang.index');
     }
 
@@ -29,12 +84,13 @@ class BarangController extends Controller
             $query->where('nama_kategori_barang', 'like', '%' . $search . '%');
         }
 
-        $data = $query->orderBy('nama_kategori_barang')
+        $data = $query
+            ->orderBy('nama_kategori_barang')
             ->limit(20)
             ->get()
             ->map(function ($item) {
                 return [
-                    'id'   => $item->id_kategori_barang,
+                    'id' => $item->id_kategori_barang,
                     'text' => $item->nama_kategori_barang,
                 ];
             });
@@ -52,12 +108,13 @@ class BarangController extends Controller
             $query->where('nama_satuan', 'like', '%' . $search . '%');
         }
 
-        $data = $query->orderBy('nama_satuan')
+        $data = $query
+            ->orderBy('nama_satuan')
             ->limit(20)
             ->get()
             ->map(function ($item) {
                 return [
-                    'id'   => $item->id_satuan,
+                    'id' => $item->id_satuan,
                     'text' => $item->nama_satuan,
                 ];
             });
@@ -75,12 +132,13 @@ class BarangController extends Controller
             $query->where('nama_ktg_penjualan', 'like', '%' . $search . '%');
         }
 
-        $data = $query->orderBy('nama_ktg_penjualan')
+        $data = $query
+            ->orderBy('nama_ktg_penjualan')
             ->limit(20)
             ->get()
             ->map(function ($item) {
                 return [
-                    'id'   => $item->id_ktg_penjualan,
+                    'id' => $item->id_ktg_penjualan,
                     'text' => $item->nama_ktg_penjualan,
                 ];
             });
@@ -110,7 +168,12 @@ class BarangController extends Controller
      */
     public function show(string $id)
     {
-        //
+        $dataBarang = Barang::with(['kategoriBarang', 'satuan', 'kategoriPenjualan'])
+        ->findOrFail($id);
+        if (!$dataBarang) {
+            return redirect()->route('barang.index')->with('error', 'Data barang tidak ditemukan.');
+        }
+        return view('content.barang.read', compact('dataBarang'));
     }
 
     /**
@@ -118,15 +181,20 @@ class BarangController extends Controller
      */
     public function edit(string $id)
     {
-        //
+        $dataBarang = Barang::with(['kategoriBarang', 'satuan', 'kategoriPenjualan'])->findOrFail($id);
+        return view('content.barang.edit', compact('dataBarang'));
     }
 
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, string $id)
+    public function update(BarangRequest $request, string $id)
     {
-        //
+        $barang = Barang::findOrFail($id);
+
+        $barang->update($request->validated());
+
+        return redirect()->route('barang.index')->with('success', 'Data barang berhasil diperbarui.');
     }
 
     /**
@@ -134,6 +202,12 @@ class BarangController extends Controller
      */
     public function destroy(string $id)
     {
-        //
+        $barang = Barang::findOrFail($id);
+        if ($barang) {
+            $barang->delete();
+            return redirect()->route('barang.index')->with('success', 'Data barang berhasil dihapus.');
+        } else {
+            return redirect()->route('barang.index')->with('error', 'Data barang tidak ditemukan.');
+        }
     }
 }
