@@ -87,7 +87,7 @@ class BiayaLainnyaController extends Controller
         return redirect()->route('biaya-lainnya.index')->with('error', 'Data Biaya Lainnya tidak ditemukan');
     }
 
-    return view('content.biaya_lainnya.show', compact('biaya_l22ainnya'));
+    return view('content.biaya_lainnya.show', compact('biaya_lainnya'));
 }
 
 
