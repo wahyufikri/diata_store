@@ -22,6 +22,7 @@ class DetailUserRequest extends FormRequest
     public function rules(): array
     {
         $rules = [
+            'role' => 'required|in:admin,kasir,spv',
             'nama_lengkap' => 'required|string|max:50',
             'jenis_kelamin' => 'required|in:Laki-laki,Perempuan',
             'no_telp' => 'required|string|max:15',
@@ -29,9 +30,12 @@ class DetailUserRequest extends FormRequest
         ];
 
         if ($this->isMethod('post')) {
+            // Untuk CREATE - user_id harus unique
             $rules['user_id'] = 'required|exists:users,id|unique:detail_users,user_id';
         } else {
-            $detailUserId = $this->route('detail_users');
+            // Untuk UPDATE - user_id harus unique kecuali untuk record yang sedang diedit
+            // Route::resource menggunakan nama singular: detail_user
+            $detailUserId = $this->route('detail_user');
             $rules['user_id'] = 'required|exists:users,id|unique:detail_users,user_id,' . $detailUserId . ',id_detail';
         }
 
@@ -44,6 +48,8 @@ class DetailUserRequest extends FormRequest
             'user_id.required' => 'User ID wajib diisi.',
             'user_id.exists' => 'User ID tidak ditemukan.',
             'user_id.unique' => 'User ini sudah memiliki detail user. Silakan pilih user lain atau edit data yang sudah ada.',
+            'role.required' => 'Role wajib diisi.',
+            'role.in' => 'Role harus salah satu dari: Admin, Kasir, atau Supervisor.',
             'nama_lengkap.required' => 'Nama lengkap wajib diisi.',
             'nama_lengkap.max' => 'Nama lengkap maksimal 50 karakter.',
             'jenis_kelamin.required' => 'Jenis kelamin wajib diisi.',

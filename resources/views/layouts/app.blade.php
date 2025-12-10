@@ -57,6 +57,7 @@
           </div>
         </div>
 
+
         {{-- Konten --}}
         <div class="container">
           <div class="page-inner">
@@ -73,6 +74,7 @@
         <div class="container-fluid">
             @include('partials.footer')
         </div>
+
 
       </div>
     </div>
@@ -106,6 +108,9 @@
     <!-- jQuery Vector Maps -->
     <script src="{{ asset('assets/js/plugin/jsvectormap/jsvectormap.min.js') }}"></script>
     <script src="{{ asset('assets/js/plugin/jsvectormap/world.js') }}"></script>
+
+    <!-- Sweetalert -->
+    <script src="{{ asset('assets/js/plugin/sweetalert/sweetalert.min.js') }}"></script>
 
     <!-- Kaiadmin JS -->
     <script src="{{ asset('assets/js/kaiadmin.min.js') }}"></script>
