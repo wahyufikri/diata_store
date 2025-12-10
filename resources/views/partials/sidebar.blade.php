@@ -59,6 +59,7 @@
                     </a>
                 </li>
 
+
               <li class="nav-section">
                 <span class="sidebar-mini-icon">
                   <i class="fa fa-ellipsis-h"></i>
@@ -129,6 +130,10 @@
                 <h4 class="text-section">Lainnya</h4>
               </li>
               <li class="nav-item">
+                <a href="/users">
+                  <i class="fas fa-user"></i>
+                  <p>User</p>
+                </a>
                 <a href="#backup-data">
                   <i class="fas fa-layer-group"></i>
                   <p>Backup Data</p>
