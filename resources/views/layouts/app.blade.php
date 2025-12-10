@@ -56,7 +56,7 @@
               @include('partials.navbar')
           </div>
         </div>
-        
+
         {{-- Konten --}}
         <div class="container">
           <div class="page-inner">
@@ -73,7 +73,7 @@
         <div class="container-fluid">
             @include('partials.footer')
         </div>
-        
+
       </div>
     </div>
 
@@ -139,5 +139,7 @@
         fillColor: "rgba(255, 165, 52, .14)",
       });
     </script>
+
+    @stack('custom-js')
   </body>
 </html>
