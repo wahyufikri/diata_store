@@ -20,12 +20,12 @@ class KategoriBarangController extends Controller
                 ->addColumn('action', function ($data) {
                     $button  = '<div class="d-flex gap-1">';
 
-                    $button .= '<a href="' . route('kategori-barang.show', $data->id_kategori_barang) . '" 
+                    $button .= '<a href="' . route('kategori-barang.show', $data->id_kategori_barang) . '"
                                     class="btn btn-info btn-icon btn-icon-sm">
                                     <i class="fa fa-eye"></i>
                                 </a>';
 
-                    $button .= '<a href="' . route('kategori-barang.edit', $data->id_kategori_barang) . '" 
+                    $button .= '<a href="' . route('kategori-barang.edit', $data->id_kategori_barang) . '"
                                     class="btn btn-warning btn-icon btn-icon-sm">
                                     <i class="fa fa-pen"></i>
                                 </a>';
@@ -33,7 +33,7 @@ class KategoriBarangController extends Controller
                     $button .= '<form action="' . route('kategori-barang.destroy', $data->id_kategori_barang) . '" method="POST">
                                     ' . csrf_field() . '
                                     ' . method_field('DELETE') . '
-                                    <button type="submit" 
+                                    <button type="submit"
                                         class="btn btn-danger btn-icon btn-icon-sm">
                                         <i class="fa fa-trash"></i>
                                     </button>

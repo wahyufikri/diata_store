@@ -40,7 +40,7 @@ Route::post('/tamu-sales-form', [TamuSalesController::class, 'submitForm'])
 Route::resource('pengembangan_usaha', PengembanganUsahaController::class);
 Route::resource('kategori-penjualan', KategoriPenjualanController::class);
 
-oute::get('/form',function () {
+Route::get('/form',function () {
     return view('input-form');
 });
 Route::get('/table', function () {
