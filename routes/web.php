@@ -9,6 +9,8 @@ use App\Http\Controllers\BukuKasController;
 use App\Http\Controllers\KasKeluarController;
 use App\Http\Controllers\KasMasukController;
 
+use App\Http\Controllers\DetailUserController;
+
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -37,4 +39,10 @@ Route::get('/buku-kas/cetak', [BukuKasController::class, 'cetak'])->name('buku-k
     Route::get('/buku-kas/keluar/edit/{id}', [KasKeluarController::class, 'edit'])->name('kas-keluar.edit');
     Route::put('/buku-kas/keluar/update/{id}', [KasKeluarController::class, 'update'])->name('kas-keluar.update');
     Route::delete('/buku-kas/keluar/destroy/{id}', [KasKeluarController::class, 'destroy'])->name('kas-keluar.delete');
+
+Route::resource('detail_users', DetailUserController::class);
+
+// Route::view('/detail_users', 'view.user_details.index')->name('detail_users.index');
+
+Route::view('/templates', 'template')->name('detail_users.template');
 
