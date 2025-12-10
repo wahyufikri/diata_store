@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Exports\BarangExport;
 use App\Http\Requests\BarangRequest;
 use App\Models\Barang;
 use App\Models\KategoriBarang;
@@ -10,6 +11,7 @@ use App\Models\Satuan;
 use App\Models\Stok;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Maatwebsite\Excel\Facades\Excel;
 
 class BarangController extends Controller
 {
@@ -18,18 +20,32 @@ class BarangController extends Controller
      */
     public function index(Request $request)
     {
-        $dataBarang = Barang::with(['kategoriBarang'])
-            ->select('id_barang', 'kode_barang', 'nama_barang', 'id_kategori_barang', 'harga_jual', 'harga_grosir')
-            ->get();
-        // dd($dataBarang);
         if ($request->ajax()) {
+            $query = Barang::with(['kategoriBarang'])->select('id_barang', 'kode_barang', 'nama_barang', 'id_kategori_barang', 'harga_jual', 'harga_grosir');
+
+            // FILTER KATEGORI
+            if ($request->filled('id_kategori_barang')) {
+                if ($request->id_kategori_barang === 'NULL') {
+                    // Data barang yang kategori-nya NULL
+                    $query->whereNull('id_kategori_barang');
+                } else {
+                    // Data barang berdasarkan kategori tertentu
+                    $query->where('id_kategori_barang', $request->id_kategori_barang);
+                }
+            }
+
             return datatables()
-                ->of($dataBarang)
+                ->of($query)
                 ->addIndexColumn()
+                ->editColumn('harga_jual', function ($data) {
+                    return 'Rp ' . number_format($data->harga_jual, 0, ',', '.');
+                })
+                ->editColumn('harga_grosir', function ($data) {
+                    return 'Rp ' . number_format($data->harga_grosir, 0, ',', '.');
+                })
                 ->addColumn('kategori_barang', function ($data) {
                     return $data->kategoriBarang->nama_kategori_barang ?? '-';
                 })
-
                 ->addColumn('action', function ($data) {
                     $button = '<div class="d-flex gap-1">';
 
@@ -37,33 +53,31 @@ class BarangController extends Controller
                         '<a href="' .
                         route('barang.show', $data->id_barang) .
                         '"
-                                    class="btn btn-info btn-icon btn-icon-sm">
-                                    <i class="fa fa-eye"></i>
-                                </a>';
+                                class="btn btn-info btn-icon btn-icon-sm">
+                                <i class="fa fa-eye"></i>
+                            </a>';
 
                     $button .=
                         '<a href="' .
                         route('barang.edit', $data->id_barang) .
                         '"
-                                    class="btn btn-warning btn-icon btn-icon-sm">
-                                    <i class="fa fa-pen"></i>
-                                </a>';
+                                class="btn btn-warning btn-icon btn-icon-sm">
+                                <i class="fa fa-pen"></i>
+                            </a>';
 
                     $button .=
                         '<form action="' .
                         route('barang.destroy', $data->id_barang) .
-                        '" method="POST">
-                                    ' .
+                        '"
+                                method="POST" onsubmit="return confirm(\'Yakin ingin menghapus?\')">
+                                ' .
                         csrf_field() .
-                        '
-                                    ' .
                         method_field('DELETE') .
                         '
-                                    <button type="submit"
-                                        class="btn btn-danger btn-icon btn-icon-sm">
-                                        <i class="fa fa-trash"></i>
-                                    </button>
-                                </form>';
+                                <button type="submit" class="btn btn-danger btn-icon btn-icon-sm">
+                                    <i class="fa fa-trash"></i>
+                                </button>
+                            </form>';
 
                     $button .= '</div>';
 
@@ -225,5 +239,29 @@ class BarangController extends Controller
         } else {
             return redirect()->route('barang.index')->with('error', 'Data barang tidak ditemukan.');
         }
+    }
+
+    public function exportExcel(Request $request)
+    {
+        $kategoriId = $request->get('id_kategori_barang'); // null = export semua data
+
+        // Hitung jumlah data sesuai filter
+        $jumlahData = Barang::when($kategoriId !== null, function ($q) use ($kategoriId) {
+            if ($kategoriId === 'NULL') {
+                $q->whereNull('id_kategori_barang');
+            } else {
+                $q->where('id_kategori_barang', $kategoriId);
+            }
+        })->count();
+
+        // Jika tidak ada data → kembalikan error
+        if ($jumlahData === 0) {
+            return redirect()->route('barang.index')->with('error', 'Tidak ada data barang untuk kategori yang dipilih. Export dibatalkan.');
+        }
+
+        // Jika ada data → lanjut download
+        $fileName = 'data_barang_' . now()->format('Ymd_His') . '.xlsx';
+
+        return Excel::download(new BarangExport($kategoriId), $fileName);
     }
 }

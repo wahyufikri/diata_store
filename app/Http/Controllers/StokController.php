@@ -12,8 +12,8 @@ class StokController extends Controller
      */
     public function index(Request $request)
     {
-        $dataStok = Stok::with(['barang'])->select('id_barang','jumlah_stok');
         if($request->ajax()){
+            $dataStok = Stok::with(['barang'])->select('id_barang','jumlah_stok');
             return datatables()->of($dataStok)
                 ->addIndexColumn()
                 ->addColumn('nama_barang', function ($data) {
@@ -35,7 +35,6 @@ class StokController extends Controller
 
         }
         return view('content.stok.index');
-
     }
 
     /**

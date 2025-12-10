@@ -1288,11 +1288,13 @@ namespace App\Models {
      *
      * @property \Illuminate\Support\Carbon|null $updated_at
      * @property \Illuminate\Support\Carbon|null $created_at
+     * @property mixed $jumlah_stok
      * @property mixed $id_barang
      * @property int $id_stok
      * @property-read \App\Models\Barang $barang
      * @method static \Illuminate\Database\Eloquent\Builder<Stok>|Stok whereIdStok($value)
      * @method static \Illuminate\Database\Eloquent\Builder<Stok>|Stok whereIdBarang($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<Stok>|Stok whereJumlahStok($value)
      * @method static \Illuminate\Database\Eloquent\Builder<Stok>|Stok whereCreatedAt($value)
      * @method static \Illuminate\Database\Eloquent\Builder<Stok>|Stok whereUpdatedAt($value)
      * @method static \Illuminate\Database\Eloquent\Builder<Stok>|Stok newModelQuery()
