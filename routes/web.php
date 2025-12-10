@@ -34,7 +34,7 @@ Route::get('/tamu-sales-form', [TamuSalesController::class, 'showForm'])
 
 Route::post('/tamu-sales-form', [TamuSalesController::class, 'submitForm'])
     ->name('tamu_sales.form.submit');
-
+    
 Route::resource('pengembangan_usaha', PengembanganUsahaController::class);
 Route::resource('kategori-penjualan', KategoriPenjualanController::class);
 
@@ -69,7 +69,5 @@ Route::resource('biaya-lainnya', BiayaLainnyaController::class);
 Route::get('data-member/export', [DataMemberController::class, 'export'])
     ->name('data-member.export');
 Route::resource('data-member', DataMemberController::class)->except(['show']);
-
-
 Route::get('/setting', [SettingController::class, 'index'])->name('setting.index');
 Route::post('/setting', [SettingController::class, 'store'])->name('setting.store');
