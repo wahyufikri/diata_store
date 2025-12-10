@@ -24,16 +24,55 @@ class PengelolaanModalController extends Controller
      */
     public function create()
     {
-        return view('content.pengelolaan_modal.create');
+        $users = User::all();
+        return view('content.pengelolaan_modal.create', compact('users'));
     }
 
     /**
      * Store a newly created resource in storage.
      */
-    public function store(Request $request)
+    public function store(PengelolaanModalRequest $request)
     {
-        //
+        $validatedData = $request->validated();
+
+        PengelolaanModal::create($validatedData);
+
+        return redirect()->route('pengelolaan_modal.index')->with('success', 'Modal berhasil ditambahkan.');
     }
+
+    /**
+     * Show the form for creating a new resource kasir.
+     */
+    public function kasirCreate()
+    {
+        // Ambil kode_modal terakhir
+        $last = PengelolaanModal::orderBy('kode_modal', 'desc')->first();
+        $nextKode = $last ? $last->kode_modal + 1 : 1;
+
+        return view('content.pengelolaan_modal.kasir_create', compact('nextKode'));
+    }
+    /**
+     * Store a newly created resource in storage.
+     */
+    public function kasirStore(PengelolaanModalRequest $request)
+    {
+        $validatedData = $request->validated();
+
+        // Ambil kode_modal terbaru
+        $last = PengelolaanModal::orderBy('kode_modal', 'desc')->first();
+        $validatedData['kode_modal'] = $last ? $last->kode_modal + 1 : 1;
+
+        // Default tanpa auth
+        $validatedData['user_id'] = 1;
+        $validatedData['tanggal'] = now()->format('Y-m-d');
+
+        PengelolaanModal::create($validatedData);
+
+        return redirect()->route('pengelolaan_modal.index')
+            ->with('success', 'Modal berhasil ditambahkan.');
+    }
+
+
 
     /**
      * Display the specified resource.

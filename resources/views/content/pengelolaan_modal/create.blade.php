@@ -1,120 +1,101 @@
-<!DOCTYPE html>
-<html lang="en">
-  <head>
-    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
-    <title>Diata</title>
-    <meta
-      content="width=device-width, initial-scale=1.0, shrink-to-fit=no"
-      name="viewport"
-    />
-    <link
-      rel="icon"
-      href="{{ asset('assets/img/kaiadmin/favicon.ico') }}"
-      type="image/x-icon"
-    />
+@extends('layouts.app')
 
-    <!-- Fonts and icons -->
-    <script src="{{ asset('assets/js/plugin/webfont/webfont.min.js') }}"></script>
-    <script>
-      WebFont.load({
-        google: { families: ["Public Sans:300,400,500,600,700"] },
-        custom: {
-          families: [
-            "Font Awesome 5 Solid",
-            "Font Awesome 5 Regular",
-            "Font Awesome 5 Brands",
-            "simple-line-icons",
-          ],
-          urls: ["{{ asset('assets/css/fonts.min.css') }}"],
-        },
-        active: function () {
-          sessionStorage.fonts = true;
-        },
-      });
-    </script>
+@section('title', 'Tambah Pengelolaan Modal')
 
-    <!-- CSS Files -->
-    <link rel="stylesheet" href="{{ asset('assets/css/bootstrap.min.css') }}" />
-    <link rel="stylesheet" href="{{ asset('assets/css/plugins.min.css') }}" />
-    <link rel="stylesheet" href="{{ asset('assets/css/kaiadmin.min.css') }}" />
+@section('content')
 
-    <!-- CSS Just for demo purpose, don't include it in your project -->
-    <link rel="stylesheet" href="{{ asset('assets/css/demo.css') }}" />
-  </head>
-
-  <body>
-
-    <div class="card">
-        <div class="card-header">
- 
-        </div>
-        <div class="card-body mx-auto">
-            Ini body untuk memasukkan modal
-        </div>
+<h2>Tambah Pengelolaan Modal</h2>
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h4 class="card-title mb-0">Form Tambah Pengelolaan Modal</h4>
     </div>
 
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-6">
 
-    <!--   Core JS Files   -->
-    <script src="{{ asset('assets/js/core/jquery-3.7.1.min.js') }}"></script>
-    <script src="{{ asset('assets/js/core/popper.min.js') }}"></script>
-    <script src="{{ asset('assets/js/core/bootstrap.min.js') }}"></script>
+                <form action="{{ route('pengelolaan_modal.store') }}" method="POST">
+                    @csrf
 
-    <!-- jQuery Scrollbar -->
-    <script src="{{ asset('assets/js/plugin/jquery-scrollbar/jquery.scrollbar.min.js') }}"></script>
+                    <!-- User Selection -->
+                    <div class="form-group">
+                        <label for="id_user">User</label>
+                        <select
+                            name="id_user"
+                            class="form-select form-control @error('id_user') is-invalid @enderror"
+                            id="id_user"
+                        >
+                            <option value="">-- Pilih User --</option>
+                            @foreach($users as $user)
+                                <option value="{{ $user->id }}"
+                                    {{ old('id_user') == $user->id ? 'selected' : '' }}>
+                                    {{ $user->name }} ({{ $user->email }})
+                                </option>
+                            @endforeach
+                        </select>
+                        @error('id_user')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+                    </div>
 
-    <!-- Chart JS -->
-    <script src="{{ asset('assets/js/plugin/chart.js/chart.min.js') }}"></script>
+                    <!-- Kode Modal -->
+                    <div class="form-group">
+                        <label for="kode_modal">Kode Modal</label>
+                        <input
+                            type="text"
+                            name="kode_modal"
+                            class="form-control @error('kode_modal') is-invalid @enderror"
+                            id="kode_modal"
+                            placeholder="Masukkan Kode Modal"
+                            value="{{ old('kode_modal') }}"
+                        />
+                        @error('kode_modal')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+                    </div>
 
-    <!-- jQuery Sparkline -->
-    <script src="{{ asset('assets/js/plugin/jquery.sparkline/jquery.sparkline.min.js') }}"></script>
+                    <!-- Date Picker -->
+                    <div class="form-group">
+                        <label for="tanggal">Tanggal</label>
+                        <input
+                            type="date"
+                            name="tanggal"
+                            class="form-control @error('tanggal') is-invalid @enderror"
+                            id="tanggal"
+                            value="{{ old('tanggal') }}"
+                        />
+                        @error('tanggal')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+                    </div>
 
-    <!-- Chart Circle -->
-    <script src="{{ asset('assets/js/plugin/chart-circle/circles.min.js') }}"></script>
+                    <!-- Jumlah Modal -->
+                    <div class="form-group">
+                        <label for="jumlah_modal">Jumlah Modal</label>
+                        <input
+                            type="number"
+                            name="jumlah_modal"
+                            class="form-control @error('jumlah_modal') is-invalid @enderror"
+                            id="jumlah_modal"
+                            placeholder="Masukkan Jumlah Modal"
+                            value="{{ old('jumlah_modal') }}"
+                        />
+                        @error('jumlah_modal')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+                    </div>
 
-    <!-- Datatables -->
-    <script src="{{ asset('assets/js/plugin/datatables/datatables.min.js') }}"></script>
+                    <!-- Buttons -->
+                    <div class="form-group mt-3">
+                        <button type="submit" class="btn btn-primary">Simpan</button>
+                        <a href="{{ route('pengelolaan_modal.index') }}" class="btn btn-danger">Batal</a>
+                    </div>
 
-    <!-- Bootstrap Notify -->
-    <script src="{{ asset('assets/js/plugin/bootstrap-notify/bootstrap-notify.min.js') }}"></script>
+                </form>
 
-    <!-- jQuery Vector Maps -->
-    <script src="{{ asset('assets/js/plugin/jsvectormap/jsvectormap.min.js') }}"></script>
-    <script src="{{ asset('assets/js/plugin/jsvectormap/world.js') }}"></script>
+            </div>
+        </div>
+    </div>
+</div>
 
-    <!-- Kaiadmin JS -->
-    <script src="{{ asset('assets/js/kaiadmin.min.js') }}"></script>
-
-    <!-- Kaiadmin DEMO methods, don't include it in your project! -->
-    <script src="{{ asset('assets/js/setting-demo.js') }}"></script>
-    <script src="{{ asset('assets/js/demo.js') }}"></script>
-
-    <script>
-      $("#lineChart").sparkline([102, 109, 120, 99, 110, 105, 115], {
-        type: "line",
-        height: "70",
-        width: "100%",
-        lineWidth: "2",
-        lineColor: "#177dff",
-        fillColor: "rgba(23, 125, 255, 0.14)",
-      });
-
-      $("#lineChart2").sparkline([99, 125, 122, 105, 110, 124, 115], {
-        type: "line",
-        height: "70",
-        width: "100%",
-        lineWidth: "2",
-        lineColor: "#f3545d",
-        fillColor: "rgba(243, 84, 93, .14)",
-      });
-
-      $("#lineChart3").sparkline([105, 103, 123, 100, 95, 105, 115], {
-        type: "line",
-        height: "70",
-        width: "100%",
-        lineWidth: "2",
-        lineColor: "#ffa534",
-        fillColor: "rgba(255, 165, 52, .14)",
-      });
-    </script>
-  </body>
-</html>
+@endsection

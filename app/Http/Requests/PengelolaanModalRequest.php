@@ -22,12 +22,13 @@ class PengelolaanModalRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'kode_modal' => 'string|max:5|unique:pengelolaan_modals,kode_modal',
-            'id_user' => 'exists:users,id',
-            'tanggal' => 'exist:date',
+            'kode_modal'   => 'required|string|max:5|unique:pengelolaan_modals,kode_modal',
+            'id_user'      => 'required|exists:users,id',
+            'tanggal'      => 'required|date',
             'jumlah_modal' => 'required|numeric|min:0',
         ];
     }
+
 
     public function messages()
     {
