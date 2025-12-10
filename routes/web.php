@@ -4,6 +4,7 @@ use App\Http\Controllers\BarangController;
 use App\Http\Controllers\KategoriBarangController;
 use App\Http\Controllers\KategoriPenjualanController;
 use App\Http\Controllers\SatuanController;
+use App\Http\Controllers\StokController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -37,3 +38,7 @@ Route::get('barang/satuan', [BarangController::class, 'satuanSelect2'])
     ->name('barang.satuan');
 Route::resource('barang',BarangController::class);
 // End of Barang Routes
+
+// Stok routes
+Route::resource('stok',StokController::class)->except(['create','store','show','edit','update','destroy']);
+// End of Stok routes

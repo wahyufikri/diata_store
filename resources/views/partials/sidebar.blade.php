@@ -42,6 +42,12 @@
                         <p>Barang</p>
                     </a>
                 </li>
+                <li class="nav-item {{ request()->routeIs('stok.*') ? 'active' : '' }}">
+                    <a href="{{ route('stok.index') }}">
+                        <i class="fas fa-layer-group"></i>
+                        <p>Stok</p>
+                    </a>
+                </li>
                 <li class="nav-item {{ request()->routeIs('kategori-barang.*') ? 'active' : '' }}">
                     <a href="{{ route('kategori-barang.index') }}">
                         <i class="fas fa-list "></i>
