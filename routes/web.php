@@ -1,7 +1,123 @@
 <?php
+use App\Http\Controllers\LoginController;
+
+use App\Http\Controllers\PengembanganUsahaController;
+use App\Http\Controllers\SettingController;
+use App\Http\Controllers\TamuSalesController;
+use App\Http\Controllers\KategoriPenjualanController;
+use App\Http\Controllers\SuplierController;
+
+use App\Http\Controllers\BukuKasController;
+use App\Http\Controllers\KasKeluarController;
+use App\Http\Controllers\KasMasukController;
+
+use App\Http\Controllers\DetailUserController;
+use App\Http\Controllers\UserController;
+use App\Http\Controllers\BiayaLainnyaController;
+use App\Http\Controllers\DataMemberController;
+
+use App\Http\Controllers\KategoriBarangController;
+use App\Http\Controllers\BarangController;
+use App\Http\Controllers\StokController;
+
+use App\Http\Controllers\PermintaanKonsumenController;
+
+use App\Http\Controllers\SatuanController;
+use App\Http\Controllers\PengelolaanModalController;
 
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
-    return view('welcome');
+    return view('dashboard');
+})->middleware('auth')->name('dashboard');
+
+
+Route::get('/login', [LoginController::class, 'login'])->name('login');
+Route::post('/login', [LoginController::class, 'authenticate']);
+Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
+
+
+Route::resource('tamu_sales', TamuSalesController::class);
+
+Route::get('/tamu-sales-form', [TamuSalesController::class, 'showForm'])
+    ->name('tamu_sales.form');
+
+Route::post('/tamu-sales-form', [TamuSalesController::class, 'submitForm'])
+    ->name('tamu_sales.form.submit');
+
+Route::resource('pengembangan_usaha', PengembanganUsahaController::class);
+Route::resource('kategori-penjualan', KategoriPenjualanController::class);
+
+Route::get('/form',function () {
+    return view('input-form');
 });
+Route::get('/table', function () {
+    return view('table');
+});
+
+Route::get('/button', function () {
+    return view('button');
+});
+
+Route::resource('kategori-barang',KategoriBarangController::class);
+
+Route::resource('satuan', SatuanController::class);
+
+Route::resource('supplier', SuplierController::class);
+
+// Buku Kas Route
+Route::get('/buku-kas', [BukuKasController::class, 'index'])->name('buku-kas.index');
+Route::get('/buku-kas/cetak', [BukuKasController::class, 'cetak'])->name('buku-kas.cetak');
+    // masuk
+    Route::get('/buku-kas/masuk/create', [KasMasukController::class, 'create'])->name('kas-masuk.create');
+    Route::post('/buku-kas/masuk/store', [KasMasukController::class, 'store'])->name('kas-masuk.store');
+    Route::get('/buku-kas/masuk/edit/{id}', [KasMasukController::class, 'edit'])->name('kas-masuk.edit');
+    Route::put('/buku-kas/masuk/update/{id}', [KasMasukController::class, 'update'])->name('kas-masuk.update');
+    Route::delete('/buku-kas/masuk/destroy/{id}', [KasMasukController::class, 'destroy'])->name('kas-masuk.delete');
+
+    // keluar
+    Route::get('/buku-kas/keluar/create', [KasKeluarController::class, 'create'])->name('kas-keluar.create');
+    Route::post('/buku-kas/keluar/store', [KasKeluarController::class, 'store'])->name('kas-keluar.store');
+    Route::get('/buku-kas/keluar/edit/{id}', [KasKeluarController::class, 'edit'])->name('kas-keluar.edit');
+    Route::put('/buku-kas/keluar/update/{id}', [KasKeluarController::class, 'update'])->name('kas-keluar.update');
+    Route::delete('/buku-kas/keluar/destroy/{id}', [KasKeluarController::class, 'destroy'])->name('kas-keluar.delete');
+
+Route::resource('detail_users', DetailUserController::class);
+Route::resource('users', UserController::class);
+
+// Route::view('/detail_users', 'view.user_details.index')->name('detail_users.index');
+
+Route::view('/templates', 'template')->name('detail_users.template');
+
+Route::resource('biaya-lainnya', BiayaLainnyaController::class);
+
+Route::get('data-member/export', [DataMemberController::class, 'export'])
+    ->name('data-member.export');
+Route::resource('data-member', DataMemberController::class)->except(['show']);
+Route::get('/setting', [SettingController::class, 'index'])->name('setting.index');
+Route::post('/setting', [SettingController::class, 'store'])->name('setting.store');
+
+Route::resource('permintaan_konsumens', PermintaanKonsumenController::class);
+
+// Barang Routes
+Route::get('barang/kategori-barang', [BarangController::class, 'kategoriBarangSelect2'])
+    ->name('barang.kategori-barang');
+
+Route::get('barang/kategori-penjualan', [BarangController::class, 'kategoriPenjualanSelect2'])
+    ->name('barang.kategori-penjualan');
+
+Route::get('barang/satuan', [BarangController::class, 'satuanSelect2'])
+    ->name('barang.satuan');
+Route::get('barang/export-excel', [BarangController::class, 'exportExcel'])
+    ->name('barang.export-excel');
+Route::resource('barang',BarangController::class);
+// End of Barang Routes
+
+// Stok routes
+Route::resource('stok',StokController::class)->except(['create','store','show','edit','update','destroy']);
+
+Route::resource('pengelolaan_modal', PengelolaanModalController::class);
+
+Route::get('/kasir/modal/create', [PengelolaanModalController::class, 'kasirCreate'])->name('pengelolaan_modal.kasir_create');
+Route::post('/kasir/modal/store', [PengelolaanModalController::class, 'kasirStore'])->name('pengelolaan_modal.kasir_store');
+
