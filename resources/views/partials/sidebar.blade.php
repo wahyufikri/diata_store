@@ -38,6 +38,12 @@
                   <p>Dashboard</p>
                 </a>
               </li>
+                <li class="nav-item {{ request()->routeIs('dashboard') ? 'active' : '' }}">
+                    <a data-bs-toggle="collapse" href="#dashboard" class="collapsed" aria-expanded="false">
+                        <i class="fas fa-home"></i>
+                        <p>Dashboard</p>
+                    </a>
+                </li>
 
                 <li class="nav-section">
                     <span class="sidebar-mini-icon">
@@ -45,19 +51,25 @@
                     </span>
                     <h4 class="text-section">Master Data</h4>
                 </li>
-                <li class="nav-item nav-item @yield('barang')">
-                    <a href="#barang">
+                <li class="nav-item {{ request()->routeIs('barang.*') ? 'active' : '' }}">
+                    <a href="{{ route('barang.index') }}">
                         <i class="fas fa-layer-group"></i>
                         <p>Barang</p>
                     </a>
                 </li>
-                <li class="nav-item nav-item @yield('kategori_barang')">
+                <li class="nav-item {{ request()->routeIs('kategori-barang.*') ? 'active' : '' }}">
                     <a href="{{ route('kategori-barang.index') }}">
                         <i class="fas fa-list "></i>
                         <p>Kategori Barang</p>
                     </a>
                 </li>
-                <li class="nav-item nav-item @yield('satuan')">
+                <li class="nav-item {{ request()->routeIs('kategori-penjualan.*') ? 'active' : '' }}">
+                    <a href="{{ route('kategori-penjualan.index') }}">
+                        <i class="fas fa-list "></i>
+                        <p>Kategori Penjualan</p>
+                    </a>
+                </li>
+                <li class="nav-item {{ request()->routeIs('satuan.*') ? 'active' : '' }}">
                     <a href="{{ route('satuan.index') }}">
                         <i class="fas fa-list"></i>
                         <p>Satuan</p>
@@ -81,6 +93,24 @@
                   <p>Modal</p>
                 </a>
               </li>
+                <li class="nav-section">
+                    <span class="sidebar-mini-icon">
+                        <i class="fa fa-ellipsis-h"></i>
+                    </span>
+                    <h4 class="text-section">Stok & Inventori</h4>
+                </li>
+                <li class="nav-item {{ request()->routeIs('stok.*') ? 'active' : '' }}">
+                    <a href="{{ route('stok.index') }}">
+                        <i class="fas fa-layer-group"></i>
+                        <p>Stok Barang</p>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="#modal">
+                        <i class="fas fa-layer-group"></i>
+                        <p>Modal</p>
+                    </a>
+                </li>
 
               <li class="nav-section">
                 <span class="sidebar-mini-icon">

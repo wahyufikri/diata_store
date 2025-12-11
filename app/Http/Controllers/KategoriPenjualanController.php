@@ -7,7 +7,7 @@ use Illuminate\Http\Request;
 
 class KategoriPenjualanController extends Controller
 {
-    public function index() 
+    public function index()
     {
         $kategori = KategoriPenjualan::orderBy('id_ktg_penjualan', 'desc')->paginate(10);
 
@@ -63,7 +63,7 @@ class KategoriPenjualanController extends Controller
     public function destroy($id)
     {
         $kategori = KategoriPenjualan::findOrFail($id);
-        $kategori->delete(); 
+        $kategori->delete();
 
         return redirect()
             ->route('kategori-penjualan.index')

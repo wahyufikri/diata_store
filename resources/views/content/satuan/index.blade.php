@@ -1,7 +1,6 @@
 @extends('layouts.app')
 
 @section('title', 'Data Satuan Barang')
-@section('satuan', 'active')
 
 @section('content')
     <h1>Satuan Barang</h1>

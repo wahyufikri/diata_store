@@ -17,6 +17,8 @@ use App\Http\Controllers\BiayaLainnyaController;
 use App\Http\Controllers\DataMemberController;
 
 use App\Http\Controllers\KategoriBarangController;
+use App\Http\Controllers\BarangController;
+use App\Http\Controllers\StokController;
 
 use App\Http\Controllers\PermintaanKonsumenController;
 
@@ -94,4 +96,21 @@ Route::get('/setting', [SettingController::class, 'index'])->name('setting.index
 Route::post('/setting', [SettingController::class, 'store'])->name('setting.store');
 
 Route::resource('permintaan_konsumens', PermintaanKonsumenController::class);
+
+// Barang Routes
+Route::get('barang/kategori-barang', [BarangController::class, 'kategoriBarangSelect2'])
+    ->name('barang.kategori-barang');
+
+Route::get('barang/kategori-penjualan', [BarangController::class, 'kategoriPenjualanSelect2'])
+    ->name('barang.kategori-penjualan');
+
+Route::get('barang/satuan', [BarangController::class, 'satuanSelect2'])
+    ->name('barang.satuan');
+Route::get('barang/export-excel', [BarangController::class, 'exportExcel'])
+    ->name('barang.export-excel');
+Route::resource('barang',BarangController::class);
+// End of Barang Routes
+
+// Stok routes
+Route::resource('stok',StokController::class)->except(['create','store','show','edit','update','destroy']);
 
