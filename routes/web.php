@@ -23,6 +23,7 @@ use App\Http\Controllers\StokController;
 use App\Http\Controllers\PermintaanKonsumenController;
 
 use App\Http\Controllers\SatuanController;
+use App\Http\Controllers\PengelolaanModalController;
 
 use Illuminate\Support\Facades\Route;
 
@@ -114,4 +115,9 @@ Route::resource('barang',BarangController::class);
 
 // Stok routes
 Route::resource('stok',StokController::class)->except(['create','store','show','edit','update','destroy']);
+
+Route::resource('pengelolaan_modal', PengelolaanModalController::class);
+
+Route::get('/kasir/modal/create', [PengelolaanModalController::class, 'kasirCreate'])->name('pengelolaan_modal.kasir_create');
+Route::post('/kasir/modal/store', [PengelolaanModalController::class, 'kasirStore'])->name('pengelolaan_modal.kasir_store');
 

@@ -64,6 +64,7 @@
 
 
 
+
         {{-- Konten --}}
         <div class="container">
           <div class="page-inner">
@@ -80,6 +81,7 @@
         <div class="container-fluid">
             @include('partials.footer')
         </div>
+
 
 
 
@@ -119,8 +121,6 @@
     <script src="{{ asset('assets/js/plugin/jsvectormap/jsvectormap.min.js') }}"></script>
     <script src="{{ asset('assets/js/plugin/jsvectormap/world.js') }}"></script>
 
-    <!-- Sweetalert -->
-    <script src="{{ asset('assets/js/plugin/sweetalert/sweetalert.min.js') }}"></script>
 
     <!-- Sweetalert -->
     <script src="{{ asset('assets/js/plugin/sweetalert/sweetalert.min.js') }}"></script>

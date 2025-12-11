@@ -50,4 +50,9 @@ class User extends Authenticatable
     {
         return $this->hasOne(DetailUser::class, 'user_id', 'id');
     }
+
+    public function pengelolaanModals()
+    {
+        return $this->hasMany(PengelolaanModal::class, 'id_user', 'id');
+    }
 }
