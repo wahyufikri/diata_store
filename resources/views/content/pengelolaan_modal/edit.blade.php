@@ -18,23 +18,18 @@
 
                         <!-- User Selection -->
                         <div class="form-group">
-                            <label for="user_id">User</label>
-                            <select
-                                name="user_id"
-                                class="form-select form-control"
-                                id="user_id"
-                                disabled
-                            >
-                                {{-- <option value="">-- Pilih User --</option> --}}
+                            <label for="id_user">User</label>
+                            <select class="form-select form-control" disabled>
                                 @foreach($users as $user)
-                                    <option value="{{ $user->id }}"
-                                        {{ (old('user_id', $kelolaModal->user_id) == $user->id) ? 'selected' : '' }}>
+                                    <option {{ ($kelolaModal->id_user == $user->id) ? 'selected' : '' }}>
                                         {{ $user->name }} ({{ $user->email }})
                                     </option>
                                 @endforeach
                             </select>
-                            @error('user_id')
-                                <div class="invalid-feedback">
+                            <!-- Hidden input untuk mengirim data -->
+                            <input type="hidden" name="id_user" value="{{ $kelolaModal->id_user }}">
+                            @error('id_user')
+                                <div class="invalid-feedback d-block">
                                     {{ $message }}
                                 </div>
                             @enderror
@@ -50,7 +45,7 @@
                                 id="kode_modal"
                                 placeholder="Masukkan Kode Modal"
                                 value="{{ old('kode_modal', $kelolaModal->kode_modal) }}"
-                                disabled
+                                readonly
                             />
                             @error('kode_modal')
                                 <div class="invalid-feedback">
@@ -59,8 +54,8 @@
                             @enderror
                         </div>
 
-                        <!-- Date Picker -->
-                       <div class="form-group">
+                        <!-- Tanggal -->
+                        <div class="form-group">
                             <label for="tanggal">Tanggal</label>
                             <input
                                 type="date"
@@ -69,7 +64,7 @@
                                 id="tanggal"
                                 placeholder="Masukkan Tanggal"
                                 value="{{ old('tanggal', $kelolaModal->tanggal) }}"
-                                disabled
+                                readonly
                             />
                             @error('tanggal')
                                 <div class="invalid-feedback">
@@ -78,11 +73,12 @@
                             @enderror
                         </div>
 
-                        <!-- Nama Lengkap -->
+                        <!-- Jumlah Modal -->
                         <div class="form-group">
-                            <label for="nama_barang">Jumlah Modal</label>
+                            <label for="jumlah_modal">Jumlah Modal</label>
                             <input
-                                type="text"
+                                type="number"
+                                step="0.01"
                                 name="jumlah_modal"
                                 class="form-control @error('jumlah_modal') is-invalid @enderror"
                                 id="jumlah_modal"
@@ -96,7 +92,7 @@
                             @enderror
                         </div>
 
-                        <div class="form-group">
+                        <div class="form-group mt-3">
                             <button type="submit" class="btn btn-primary">Update</button>
                             <a href="{{ route('pengelolaan_modal.index') }}" class="btn btn-danger">Cancel</a>
                         </div>
