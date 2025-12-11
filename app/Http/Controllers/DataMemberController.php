@@ -48,7 +48,7 @@ class DataMemberController extends Controller
             ->with('success', 'Member berhasil diperbarui.');
     }
 
-    public function destroy($id)
+    public function destroy($id) 
     {
         $member = DataMember::findOrFail($id);
         $member->delete();

@@ -15,10 +15,7 @@
                     <a href="#"><i class="icon-home"></i></a>
                 </li>
                 <li class="separator"><i class="icon-arrow-right"></i></li>
-                <li class="nav-item">
-
-                    <a href="{{ route('supplier.index') }}">Data Supplier</a>
-                </li>
+                <li class="nav-item"><a href="{{ route('supplier.index') }}">Data Supplier</a></li>
                 <li class="separator"><i class="icon-arrow-right"></i></li>
                 <li class="nav-item"><a href="#">Tambah Data</a></li>
             </ul>
@@ -34,17 +31,6 @@
 
                     <div class="card-body">
 
-                        {{-- ERROR --}}
-                        @if ($errors->any())
-                            <div class="alert alert-danger">
-                                <strong>Terjadi kesalahan!</strong>
-                                <ul class="mt-2 mb-0">
-                                    @foreach ($errors->all() as $error)
-                                        <li>{{ $error }}</li>
-                                    @endforeach
-                                </ul>
-                            </div>
-                        @endif
 
                         {{-- FORM --}}
                         <form action="{{ route('supplier.store') }}" method="POST">
@@ -54,62 +40,83 @@
                                 <label for="nama_supplier">Nama Supplier</label>
                                 <input type="text"
                                        name="nama_supplier"
-                                       class="form-control"
-                                       placeholder="Masukkan nama supplier"
-                                       value="{{ old('nama_supplier') }}">
+                                       class="form-control @error('nama_supplier') is-invalid @enderror"
+                                       value="{{ old('nama_supplier') }}"
+                                       placeholder="Masukkan nama supplier">
+                                @error('nama_supplier')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
                             </div>
 
                             <div class="form-group mb-3">
                                 <label for="nama_sales">Nama Sales</label>
                                 <input type="text"
                                        name="nama_sales"
-                                       class="form-control"
-                                       placeholder="Masukkan nama sales"
-                                       value="{{ old('nama_sales') }}">
+                                       class="form-control @error('nama_sales') is-invalid @enderror"
+                                       value="{{ old('nama_sales') }}"
+                                       placeholder="Masukkan nama sales">
+                                @error('nama_sales')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
                             </div>
 
                             <div class="form-group mb-3">
                                 <label for="notelp_sales">No Telepon Sales</label>
                                 <input type="text"
                                        name="notelp_sales"
-                                       class="form-control"
-                                       placeholder="Masukkan no telepon sales"
-                                       value="{{ old('notelp_sales') }}">
+                                       class="form-control @error('notelp_sales') is-invalid @enderror"
+                                       value="{{ old('notelp_sales') }}"
+                                       placeholder="Masukkan no telepon sales">
+                                @error('notelp_sales')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
                             </div>
 
                             <div class="form-group mb-3">
                                 <label for="alamat">Alamat</label>
                                 <textarea name="alamat"
-                                          class="form-control"
+                                          class="form-control @error('alamat') is-invalid @enderror"
                                           rows="3"
                                           placeholder="Masukkan alamat supplier">{{ old('alamat') }}</textarea>
+                                @error('alamat')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
                             </div>
 
                             <div class="form-group mb-3">
                                 <label for="notelp_supplier">No Telepon Supplier</label>
                                 <input type="text"
                                        name="notelp_supplier"
-                                       class="form-control"
-                                       placeholder="Masukkan no telepon supplier"
-                                       value="{{ old('notelp_supplier') }}">
+                                       class="form-control @error('notelp_supplier') is-invalid @enderror"
+                                       value="{{ old('notelp_supplier') }}"
+                                       placeholder="Masukkan no telepon supplier">
+                                @error('notelp_supplier')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
                             </div>
 
                             <div class="form-group mb-3">
                                 <label for="noizin_pt">No Izin PT</label>
                                 <input type="text"
                                        name="noizin_pt"
-                                       class="form-control"
-                                       placeholder="Masukkan no izin PT"
-                                       value="{{ old('noizin_pt') }}">
+                                       class="form-control @error('noizin_pt') is-invalid @enderror"
+                                       value="{{ old('noizin_pt') }}"
+                                       placeholder="Masukkan no izin PT">
+                                @error('noizin_pt')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
                             </div>
 
                             <div class="form-group mb-4">
                                 <label for="npwp">NPWP</label>
                                 <input type="text"
                                        name="npwp"
-                                       class="form-control"
-                                       placeholder="Masukkan NPWP"
-                                       value="{{ old('npwp') }}">
+                                       class="form-control @error('npwp') is-invalid @enderror"
+                                       value="{{ old('npwp') }}"
+                                       placeholder="Masukkan NPWP">
+                                @error('npwp')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
                             </div>
 
                             <button type="submit" class="btn btn-primary">Simpan</button>

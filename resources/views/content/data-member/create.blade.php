@@ -31,8 +31,8 @@
                     </div>
 
                     <div class="card-body">
+{{-- 
 
-                        {{-- ERROR --}}
                         @if ($errors->any())
                             <div class="alert alert-danger">
                                 <strong>Terjadi kesalahan!</strong>
@@ -42,7 +42,7 @@
                                     @endforeach
                                 </ul>
                             </div>
-                        @endif
+                        @endif --}}
 
                         <form action="{{ route('data-member.store') }}" method="POST">
                             @csrf
@@ -51,32 +51,47 @@
                                 <label for="kode_member">Kode Member</label>
                                 <input type="text"
                                        name="kode_member"
-                                       class="form-control"
+                                       class="form-control @error('kode_member') is-invalid @enderror"
                                        value="{{ old('kode_member') }}"
                                        placeholder="Masukkan kode member">
+                                @error('kode_member')
+                                    <div class="invalid-feedback">
+                                        {{ $message }}
+                                    </div>
+                                @enderror
                             </div>
 
                             <div class="form-group mb-3">
                                 <label for="nama_lengkap">Nama Lengkap</label>
                                 <input type="text"
                                        name="nama_lengkap"
-                                       class="form-control"
+                                       class="form-control @error('nama_lengkap') is-invalid @enderror"
                                        value="{{ old('nama_lengkap') }}"
                                        placeholder="Masukkan nama lengkap">
+                                @error('nama_lengkap')
+                                    <div class="invalid-feedback">
+                                        {{ $message }}
+                                    </div>
+                                @enderror
                             </div>
 
                             <div class="form-group mb-3">
                                 <label for="no_telp">No Telepon</label>
                                 <input type="text"
                                        name="no_telp"
-                                       class="form-control"
+                                       class="form-control @error('no_telp') is-invalid @enderror"
                                        value="{{ old('no_telp') }}"
                                        placeholder="Masukkan no telepon">
+                                @error('no_telp')
+                                    <div class="invalid-feedback">
+                                        {{ $message }}
+                                    </div>
+                                @enderror
                             </div>
 
                             <div class="form-group mb-3">
                                 <label for="jenis_kelamin">Jenis Kelamin</label>
-                                <select name="jenis_kelamin" class="form-control">
+                                <select name="jenis_kelamin" class="form-control @error('jenis_kelamin') is-invalid @enderror">
                                     <option value="">-- Pilih --</option>
                                     <option value="L" {{ old('jenis_kelamin') == 'L' ? 'selected' : '' }}>
                                         Laki-laki
@@ -85,6 +100,11 @@
                                         Perempuan
                                     </option>
                                 </select>
+                                @error('jenis_kelamin')
+                                    <div class="invalid-feedback">
+                                        {{ $message }}
+                                    </div>
+                                @enderror
                             </div>
 
                             <div class="form-group mb-3">
@@ -101,9 +121,14 @@
                                 <label for="tanggal_daftar">Tanggal Daftar</label>
                                 <input type="date"
                                        name="tanggal_daftar"
-                                       class="form-control"
+                                       class="form-control @error('tanggal_daftar') is-invalid @enderror"
                                        value="{{ old('tanggal_daftar') }}">
-                            </div>
+                                @error('tanggal_daftar')
+                                    <div class="invalid-feedback">
+                                        {{ $message }}
+                                    </div>
+                                @enderror
+                            </div> 
 
                             <button type="submit" class="btn btn-primary">Simpan</button>
                             <a href="{{ route('data-member.index') }}" class="btn btn-danger">Batal</a>
