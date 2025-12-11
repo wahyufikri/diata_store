@@ -64,6 +64,19 @@
                         <p>Satuan</p>
                     </a>
                 </li>
+                <li class="nav-item {{ request()->routeIs('supplier.*') ? 'active' : '' }}">
+                    <a href="/supplier">
+                        <i class="fas fa-truck-loading"></i>
+                        <p>Supplier</p>
+                    </a>
+                </li>
+
+                <li class="nav-item {{ request()->routeIs('data-member.*') ? 'active' : '' }}">
+                    <a href="/data-member">
+                        <i class="fas fa-user-friends"></i>
+                        <p>Data Member</p>
+                    </a>
+                </li>
 
                 <li class="nav-section">
                     <span class="sidebar-mini-icon">
