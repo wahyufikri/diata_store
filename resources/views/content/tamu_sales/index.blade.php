@@ -57,7 +57,7 @@
 
 @endsection
 
-@push('scripts')
+@push('script')
 <script>
     $(document).ready(function () {
         // INIT DATATABLES UNTUK TABEL TAMU SALES

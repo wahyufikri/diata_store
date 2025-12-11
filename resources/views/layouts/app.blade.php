@@ -94,7 +94,7 @@
     <script src="{{ asset('assets/js/core/bootstrap.min.js') }}"></script>
 
     <!-- Sweet Alert -->
-    <script src="../assets/js/plugin/sweetalert/sweetalert.min.js"></script>
+    {{-- <script src="../assets/js/plugin/sweetalert/sweetalert.min.js"></script> --}}
 
     <!-- jQuery Scrollbar -->
     <script src="{{ asset('assets/js/plugin/jquery-scrollbar/jquery.scrollbar.min.js') }}"></script>
@@ -123,7 +123,7 @@
 
 
     <!-- Sweetalert -->
-    <script src="{{ asset('assets/js/plugin/sweetalert/sweetalert.min.js') }}"></script>
+    {{-- <script src="{{ asset('assets/js/plugin/sweetalert/sweetalert.min.js') }}"></script> --}}
 
     <!-- Kaiadmin JS -->
     <script src="{{ asset('assets/js/kaiadmin.min.js') }}"></script>
@@ -161,7 +161,7 @@
       });
     </script>
 
-    <script src="https://unpkg.com/sweetalert/dist/sweetalert.min.js"></script>
+    {{-- <script src="https://unpkg.com/sweetalert/dist/sweetalert.min.js"></script> --}}
 
 
     <!-- Kaiadmin DEMO methods, don't include it in your project! -->
@@ -222,7 +222,7 @@
       </script>
     @endif
 
-    @stack('scripts')
+    @stack('script')
 
     @stack('custom-js')
   </body>

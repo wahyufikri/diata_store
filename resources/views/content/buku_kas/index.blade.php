@@ -146,7 +146,7 @@
             </div>
         </div>
     </div>
-    @push('scripts')
+    @push('script')
         <script>
             $(document).ready(function () {
                 $('#basic-datatables').DataTable();

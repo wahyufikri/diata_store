@@ -102,7 +102,7 @@
 
 @endsection
 
-@push('scripts')
+@push('script')
 <script>
     $(document).ready(function () {
         // INIT DATATABLES (mirip contoh Kaiadmin)
