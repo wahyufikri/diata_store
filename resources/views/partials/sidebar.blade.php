@@ -92,7 +92,7 @@
                 </li>
                 <li class="nav-item">
                     <a href="#return-konsumen">
-                        <i class="fas fa-money-bill-wave"></i>
+                        <i class="fas fa-undo-alt"></i>
                         <p>Return Konsumen</p>
                     </a>
                 </li>
