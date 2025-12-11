@@ -4,8 +4,7 @@
 
 @section('content')
 
-    <link rel="stylesheet"
-          href="https://cdn.datatables.net/1.13.8/css/jquery.dataTables.min.css">
+
 
     <div class="container">
         <div class="page-inner">
@@ -29,26 +28,24 @@
                         <div class="card-header">
                             <div class="d-flex align-items-center">
                                 <h4 class="card-title">Daftar Member</h4>
-                                <a href="{{ route('data-member.create') }}"
-                                   class="btn btn-primary btn-round ms-auto">
-                                    <i class="fa fa-plus"></i>
-                                    Tambah Member
-                                </a>
-                                <a href="{{ route('data-member.export') }}"
-                                    class="btn btn-success btn-round ms-2">
-                                    <i class="fa fa-file-excel"></i>
-                                    Export Excel
-                                </a>
+
+                                <div class="ms-auto">
+                                    <a href="{{ route('data-member.create') }}"
+                                    class="btn btn-primary btn-sm me-2">
+                                        <i class="fa fa-plus"></i> Tambah Member
+                                    </a>
+
+                                    <a href="{{ route('data-member.export') }}"
+                                    class="btn btn-success btn-sm">
+                                        <i class="fa fa-file-excel"></i> Export Excel
+                                    </a>
+                                </div>
                             </div>
                         </div>
 
                         <div class="card-body">
 
-                            @if (session('success'))
-                                <div class="alert alert-success">
-                                    {{ session('success') }}
-                                </div>
-                            @endif
+
 
                             <div class="table-responsive">
                                 <table id="member-table"
@@ -62,7 +59,7 @@
                                             <th>Jenis Kelamin</th>
                                             <th>Poin</th>
                                             <th>Tanggal Daftar</th>
-                                            <th style="width: 10%">Aksi</th>
+                                            <th style="width: 15%">Aksi</th>
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -75,26 +72,27 @@
                                                 <td>{{ $row->jenis_kelamin == 'L' ? 'Laki-laki' : 'Perempuan' }}</td>
                                                 <td>{{ $row->poin ?? 0 }}</td>
                                                 <td>{{ $row->tanggal_daftar }}</td>
-                                                <td>
-                                                    <div class="form-button-action">
-                                                        <a href="{{ route('data-member.edit', $row->id_member) }}"
-                                                           class="btn btn-link btn-primary btn-lg">
-                                                            <i class="fa fa-edit"></i>
-                                                        </a>
+                                               <td>
+                                                    <a href="{{ route('data-member.edit', $row->id_member) }}"
+                                                    class="btn btn-warning btn-sm">
+                                                        <i class="fa fa-pencil-alt"></i>
+                                                    </a>
 
-                                                        <form action="{{ route('data-member.destroy', $row->id_member) }}"
-                                                              method="POST"
-                                                              style="display:inline-block"
-                                                              onsubmit="return confirm('Yakin ingin menghapus member ini?')">
-                                                            @csrf
-                                                            @method('DELETE')
-                                                            <button type="submit"
-                                                                    class="btn btn-link btn-danger">
-                                                                <i class="fa fa-times"></i>
-                                                            </button>
-                                                        </form>
-                                                    </div>
+                                                    <form action="{{ route('data-member.destroy', $row->id_member) }}"
+                                                        method="POST"
+                                                        style="display:inline-block"
+                                                        class="form-delete-member">
+                                                        @csrf
+                                                        @method('DELETE')
+
+                                                        <button type="submit"
+                                                                class="btn btn-danger btn-sm">
+                                                            <i class="fa fa-trash"></i>
+                                                        </button>
+                                                    </form>
+
                                                 </td>
+
                                             </tr>
                                         @endforeach
                                     </tbody>
@@ -117,9 +115,16 @@
     <script>
         $(document).ready(function () {
             $('#member-table').DataTable({
-                dom: 'lfrtip',              // Show entries + Search + table + info + pagination
+                dom: 'lfrtip',              
                 pageLength: 10,
                 lengthMenu: [5, 10, 25, 50, 100],
+                columnDefs: [
+                    {
+                        targets: [3, 4, 6, 7],
+                        searchable: false,
+                        orderable: false,
+                    }
+                ]
             });
         });
     </script>

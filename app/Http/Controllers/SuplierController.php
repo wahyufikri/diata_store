@@ -9,7 +9,7 @@ class SuplierController extends Controller
 {
     public function index()
     {
-        $suplier = Suplier::orderBy('id_supplier', 'desc')->paginate(10);
+        $suplier = Suplier::orderBy('id_supplier', 'desc')->get();
         return view('content.suplier.index', compact('suplier'));
     }
 
