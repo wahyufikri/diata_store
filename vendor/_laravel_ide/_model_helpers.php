@@ -975,13 +975,31 @@ namespace App\Models {
     }
 
     /**
-     * App\Models\DetailPembayaran
+     * App\Models\DetailPenjualan
      *
+     * @property \Illuminate\Support\Carbon|null $updated_at
+     * @property \Illuminate\Support\Carbon|null $created_at
+     * @property float $subtotal
+     * @property float|null $diskon
+     * @property float $harga_jual
+     * @property mixed $qty
+     * @property mixed $id_barang
+     * @property mixed $id_penjualan
+     * @property int $id_dtl_penjualan
      * @property-read \App\Models\Penjualan $penjualan
      * @property-read \App\Models\Barang $barang
-     * @method static \Illuminate\Database\Eloquent\Builder<DetailPembayaran>|DetailPembayaran newModelQuery()
-     * @method static \Illuminate\Database\Eloquent\Builder<DetailPembayaran>|DetailPembayaran newQuery()
-     * @method static \Illuminate\Database\Eloquent\Builder<DetailPembayaran>|DetailPembayaran query()
+     * @method static \Illuminate\Database\Eloquent\Builder<DetailPenjualan>|DetailPenjualan whereIdDtlPenjualan($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<DetailPenjualan>|DetailPenjualan whereIdPenjualan($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<DetailPenjualan>|DetailPenjualan whereIdBarang($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<DetailPenjualan>|DetailPenjualan whereQty($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<DetailPenjualan>|DetailPenjualan whereHargaJual($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<DetailPenjualan>|DetailPenjualan whereDiskon($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<DetailPenjualan>|DetailPenjualan whereSubtotal($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<DetailPenjualan>|DetailPenjualan whereCreatedAt($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<DetailPenjualan>|DetailPenjualan whereUpdatedAt($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<DetailPenjualan>|DetailPenjualan newModelQuery()
+     * @method static \Illuminate\Database\Eloquent\Builder<DetailPenjualan>|DetailPenjualan newQuery()
+     * @method static \Illuminate\Database\Eloquent\Builder<DetailPenjualan>|DetailPenjualan query()
      * @method static mixed select($columns)
      * @method static mixed selectSub($query, $as)
      * @method static mixed selectRaw($expression, array $bindings)
@@ -1274,7 +1292,7 @@ namespace App\Models {
      * @method static mixed macroCall($method, $parameters)
      * @mixin \Illuminate\Database\Query\Builder
      */
-    class DetailPembayaran extends \Illuminate\Database\Eloquent\Model
+    class DetailPenjualan extends \Illuminate\Database\Eloquent\Model
     {
         //
     }
