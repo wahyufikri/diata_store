@@ -4,7 +4,7 @@
 
 namespace Composer\Autoload;
 
-class ComposerStaticInit688bbdf50982a1bde98a512f7b783783
+class ComposerStaticInita674d2d1bb453cc18495bada80ce51a0
 {
     public static $files = array (
         '6e3fae29631ef280660b3cdad06f25a8' => __DIR__ . '/..' . '/symfony/deprecation-contracts/function.php',
@@ -427,8 +427,8 @@ class ComposerStaticInit688bbdf50982a1bde98a512f7b783783
         ),
         'League\\Uri\\' => 
         array (
-            0 => __DIR__ . '/..' . '/league/uri-interfaces',
-            1 => __DIR__ . '/..' . '/league/uri',
+            0 => __DIR__ . '/..' . '/league/uri',
+            1 => __DIR__ . '/..' . '/league/uri-interfaces',
         ),
         'League\\MimeTypeDetection\\' => 
         array (
@@ -7897,10 +7897,10 @@ class ComposerStaticInit688bbdf50982a1bde98a512f7b783783
     public static function getInitializer(ClassLoader $loader)
     {
         return \Closure::bind(function () use ($loader) {
-            $loader->prefixLengthsPsr4 = ComposerStaticInit688bbdf50982a1bde98a512f7b783783::$prefixLengthsPsr4;
-            $loader->prefixDirsPsr4 = ComposerStaticInit688bbdf50982a1bde98a512f7b783783::$prefixDirsPsr4;
-            $loader->prefixesPsr0 = ComposerStaticInit688bbdf50982a1bde98a512f7b783783::$prefixesPsr0;
-            $loader->classMap = ComposerStaticInit688bbdf50982a1bde98a512f7b783783::$classMap;
+            $loader->prefixLengthsPsr4 = ComposerStaticInita674d2d1bb453cc18495bada80ce51a0::$prefixLengthsPsr4;
+            $loader->prefixDirsPsr4 = ComposerStaticInita674d2d1bb453cc18495bada80ce51a0::$prefixDirsPsr4;
+            $loader->prefixesPsr0 = ComposerStaticInita674d2d1bb453cc18495bada80ce51a0::$prefixesPsr0;
+            $loader->classMap = ComposerStaticInita674d2d1bb453cc18495bada80ce51a0::$classMap;
 
         }, null, ClassLoader::class);
     }
