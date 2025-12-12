@@ -110,6 +110,7 @@ Route::get('barang/satuan', [BarangController::class, 'satuanSelect2'])
     ->name('barang.satuan');
 Route::get('barang/export-excel', [BarangController::class, 'exportExcel'])
     ->name('barang.export-excel');
+Route::post('/barang/import', [BarangController::class, 'import'])->name('barang.import');
 Route::resource('barang',BarangController::class);
 // End of Barang Routes
 
