@@ -50,16 +50,16 @@
                     <input type="number" id="qty" class="form-control" min="1">
                 </div>
 
-                <div class="col-md-2 mt-4">
-                    <button type="button" class="btn btn-primary btn-sm" id="btnTambah">
-                        Simpan Item
+                <div class="col-md-3 mt-4">
+                    <button type="button" class="btn btn-primary " id="btnTambah">
+                        Simpan
                     </button>
 
                     <a href="{{ route('return.clearItems') }}"
-                    class="btn btn-warning btn-sm">Batal Item</a>
+                    class="btn btn-warning ">Batal </a>
 
                     <a href="{{ route('return.clearItems') }}"
-                    class="btn btn-danger btn-sm">Hapus Semua</a>
+                    class="btn btn-danger ">Hapus </a>
                 </div>
             </div>
             <hr>
