@@ -4,10 +4,10 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 
-class DetailPembayaran extends Model
+class DetailPenjualan extends Model
 {
-    protected $table = 'detail_pembayaran';
-    protected $primaryKey = 'id_dtl_pembayaran';
+    protected $table = 'detail_penjualan';
+    protected $primaryKey = 'id_dtl_penjualan';
     protected $fillable = [
         'id_penjualan',
         'id_barang',
