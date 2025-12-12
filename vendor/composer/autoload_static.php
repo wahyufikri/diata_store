@@ -4,7 +4,7 @@
 
 namespace Composer\Autoload;
 
-class ComposerStaticInit688bbdf50982a1bde98a512f7b783783
+class ComposerStaticInita674d2d1bb453cc18495bada80ce51a0
 {
     public static $files = array (
         '6e3fae29631ef280660b3cdad06f25a8' => __DIR__ . '/..' . '/symfony/deprecation-contracts/function.php',
@@ -427,8 +427,8 @@ class ComposerStaticInit688bbdf50982a1bde98a512f7b783783
         ),
         'League\\Uri\\' => 
         array (
-            0 => __DIR__ . '/..' . '/league/uri-interfaces',
-            1 => __DIR__ . '/..' . '/league/uri',
+            0 => __DIR__ . '/..' . '/league/uri',
+            1 => __DIR__ . '/..' . '/league/uri-interfaces',
         ),
         'League\\MimeTypeDetection\\' => 
         array (
@@ -7618,7 +7618,6 @@ class ComposerStaticInit688bbdf50982a1bde98a512f7b783783
         'Symfony\\Component\\Translation\\StaticMessage' => __DIR__ . '/..' . '/symfony/translation/StaticMessage.php',
         'Symfony\\Component\\Translation\\Test\\AbstractProviderFactoryTestCase' => __DIR__ . '/..' . '/symfony/translation/Test/AbstractProviderFactoryTestCase.php',
         'Symfony\\Component\\Translation\\Test\\IncompleteDsnTestTrait' => __DIR__ . '/..' . '/symfony/translation/Test/IncompleteDsnTestTrait.php',
-        'Symfony\\Component\\Translation\\Test\\ProviderFactoryTestCase' => __DIR__ . '/..' . '/symfony/translation/Test/ProviderFactoryTestCase.php',
         'Symfony\\Component\\Translation\\Test\\ProviderTestCase' => __DIR__ . '/..' . '/symfony/translation/Test/ProviderTestCase.php',
         'Symfony\\Component\\Translation\\TranslatableMessage' => __DIR__ . '/..' . '/symfony/translation/TranslatableMessage.php',
         'Symfony\\Component\\Translation\\Translator' => __DIR__ . '/..' . '/symfony/translation/Translator.php',
@@ -7881,6 +7880,7 @@ class ComposerStaticInit688bbdf50982a1bde98a512f7b783783
         'ZipStream\\LocalFileHeader' => __DIR__ . '/..' . '/maennchen/zipstream-php/src/LocalFileHeader.php',
         'ZipStream\\OperationMode' => __DIR__ . '/..' . '/maennchen/zipstream-php/src/OperationMode.php',
         'ZipStream\\PackField' => __DIR__ . '/..' . '/maennchen/zipstream-php/src/PackField.php',
+        'ZipStream\\Stream\\CallbackStreamWrapper' => __DIR__ . '/..' . '/maennchen/zipstream-php/src/Stream/CallbackStreamWrapper.php',
         'ZipStream\\Time' => __DIR__ . '/..' . '/maennchen/zipstream-php/src/Time.php',
         'ZipStream\\Version' => __DIR__ . '/..' . '/maennchen/zipstream-php/src/Version.php',
         'ZipStream\\Zip64\\DataDescriptor' => __DIR__ . '/..' . '/maennchen/zipstream-php/src/Zip64/DataDescriptor.php',
@@ -7897,10 +7897,10 @@ class ComposerStaticInit688bbdf50982a1bde98a512f7b783783
     public static function getInitializer(ClassLoader $loader)
     {
         return \Closure::bind(function () use ($loader) {
-            $loader->prefixLengthsPsr4 = ComposerStaticInit688bbdf50982a1bde98a512f7b783783::$prefixLengthsPsr4;
-            $loader->prefixDirsPsr4 = ComposerStaticInit688bbdf50982a1bde98a512f7b783783::$prefixDirsPsr4;
-            $loader->prefixesPsr0 = ComposerStaticInit688bbdf50982a1bde98a512f7b783783::$prefixesPsr0;
-            $loader->classMap = ComposerStaticInit688bbdf50982a1bde98a512f7b783783::$classMap;
+            $loader->prefixLengthsPsr4 = ComposerStaticInita674d2d1bb453cc18495bada80ce51a0::$prefixLengthsPsr4;
+            $loader->prefixDirsPsr4 = ComposerStaticInita674d2d1bb453cc18495bada80ce51a0::$prefixDirsPsr4;
+            $loader->prefixesPsr0 = ComposerStaticInita674d2d1bb453cc18495bada80ce51a0::$prefixesPsr0;
+            $loader->classMap = ComposerStaticInita674d2d1bb453cc18495bada80ce51a0::$classMap;
 
         }, null, ClassLoader::class);
     }

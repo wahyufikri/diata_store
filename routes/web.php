@@ -117,6 +117,9 @@ Route::resource('barang',BarangController::class);
 Route::resource('stok',StokController::class)->except(['create','store','show','edit','update','destroy']);
 
 Route::resource('pengelolaan_modal', PengelolaanModalController::class);
+Route::get('pengelolaan-modal/get-user-list', [PengelolaanModalController::class, 'getUserList'])
+    ->name('pengelolaan_modal.get-user-list');
+
 
 Route::get('/kasir/modal/create', [PengelolaanModalController::class, 'kasirCreate'])->name('pengelolaan_modal.kasir_create');
 Route::post('/kasir/modal/store', [PengelolaanModalController::class, 'kasirStore'])->name('pengelolaan_modal.kasir_store');
