@@ -99,12 +99,12 @@
                     </span>
                     <h4 class="text-section">Transaksi</h4>
                 </li>
-                {{-- <li class="nav-item">
-                    <a href="#return-konsumen">
+                <li class="nav-item {{ request()->routeIs('return.*') ? 'active' : '' }}">
+                    <a href="{{ route('return.create') }}">
                         <i class="fas fa-undo-alt"></i>
-                        <p>Return Konsumen</p>
+                        <p>Return Customer</p>
                     </a>
-                </li> --}}
+                </li>
                 <li class="nav-item {{ request()->routeIs('buku-kas.*') ? 'active' : '' }}">
                     <a href="{{ route('buku-kas.index') }}">
                         <i class="fas fa-book-open"></i>

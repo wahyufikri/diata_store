@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\BukuKasRequest;
 use App\Models\KasKeluar;
 use App\Models\KasMasuk;
 use Illuminate\Http\Request;
@@ -9,7 +10,7 @@ use Illuminate\Support\Facades\DB;
 
 class BukuKasController extends Controller
 {
-    public function index(Request $request)
+    public function index(BukuKasRequest $request)
     {
         $tanggalDari = $request->input('tanggal_dari');
         $tanggalSampai = $request->input('tanggal_sampai');
@@ -56,7 +57,7 @@ class BukuKasController extends Controller
         return view('content.buku_kas.index', compact('data', 'saldo', 'tanggalDari', 'tanggalSampai'));
     }
 
-    public function cetak(Request $request)
+    public function cetak(BukuKasRequest $request)
     {
         $tanggalDari = $request->input('tanggal_dari');
         $tanggalSampai = $request->input('tanggal_sampai');
@@ -100,6 +101,14 @@ class BukuKasController extends Controller
             $item->saldo = $saldo;
         }
 
-        return view('content.buku_kas.cetak', compact('data', 'saldo', 'tanggalDari', 'tanggalSampai'));
+        $terbilang = $this->terbilang($saldo);
+
+        return view('content.buku_kas.cetak', compact('data', 'saldo', 'tanggalDari', 'tanggalSampai', 'terbilang'));
+    }
+
+    private function terbilang($angka)
+    {
+        $formatter = new \NumberFormatter('id', \NumberFormatter::SPELLOUT);
+        return ucwords($formatter->format($angka)) . " Rupiah";
     }
 }
