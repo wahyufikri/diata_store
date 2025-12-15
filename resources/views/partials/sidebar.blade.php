@@ -74,6 +74,14 @@
                     </a>
                 </li>
 
+                <li class="nav-item">
+                    <a href="{{ route('ktg-pembayaran.index') }}"
+                        class="{{ request()->routeIs('ktg-pembayaran.*') ? 'active' : '' }}">
+                        <i class="fas fa-money-check"></i>
+                        <p>Kategori Pembayaran</p>
+                    </a>
+                </li>
+
                 <li class="nav-section">
                     <span class="sidebar-mini-icon">
                         <i class="fa fa-ellipsis-h"></i>
