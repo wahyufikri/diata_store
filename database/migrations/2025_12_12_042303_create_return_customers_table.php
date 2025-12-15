@@ -16,6 +16,7 @@ return new class extends Migration
             $table->foreignId('id_user')->constrained('users')->references('id')->onUpdate('cascade')->onDelete('cascade');
             $table->string('no_nota')->unique();
             $table->date('tanggal');
+            $table->decimal('total_return', 15, 2)->default(0);
             $table->timestamps();
         });
     }

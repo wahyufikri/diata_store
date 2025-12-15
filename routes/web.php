@@ -126,9 +126,11 @@ Route::post('/kasir/modal/store', [PengelolaanModalController::class, 'kasirStor
 
 
 // Return Customer Routes
-Route::get('/return/create', [ReturnCustomerController::class, 'create'])->name('return.create');
-Route::post('/return/add-item', [ReturnCustomerController::class, 'addItem'])->name('return.addItem');
-Route::get('/return/remove-item/{index}', [ReturnCustomerController::class, 'removeItem'])->name('return.removeItem');
-Route::get('/return/clear-items', [ReturnCustomerController::class, 'clearItems'])->name('return.clearItems');
-Route::post('/return/store', [ReturnCustomerController::class, 'store'])->name('return.store');
-
+Route::middleware(['auth'])->group(function () {
+    Route::get('/return', [ReturnCustomerController::class, 'create'])->name('return.create');
+    Route::post('/return/get-barang', [ReturnCustomerController::class, 'getBarang'])->name('return.getBarang');
+    Route::post('/return/add-item', [ReturnCustomerController::class, 'addItem'])->name('return.addItem');
+    Route::get('/return/remove-item/{index}', [ReturnCustomerController::class, 'removeItem'])->name('return.removeItem');
+    Route::get('/return/clear-items', [ReturnCustomerController::class, 'clearItems'])->name('return.clearItems');
+    Route::post('/return/store', [ReturnCustomerController::class, 'store'])->name('return.store');
+});

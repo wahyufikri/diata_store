@@ -1,38 +1,34 @@
 @extends('layouts.app')
 
-@section('title', 'Return Customer')
-
 @section('content')
-
 <div class="card">
     <div class="card-header">
-        <h4>Return Customer ( {{ auth()->user()->name ?? 'admin' }} )</h4>
-    </div>
-
+            <h4 class="card-title">Return Customer</h4>
+        </div>
     <div class="card-body">
-        <form action="{{ route('return.store') }}" method="POST">
+        <form method="POST" action="{{ route('return.store') }}">
             @csrf
 
-            <div class="row mt-3">
+            <div class="row">
                 <div class="col-md-4">
                     <label>No Nota</label>
                     <input type="text" name="no_nota" class="form-control" required>
                 </div>
 
                 <div class="col-md-4">
-                    <label for="">Tanggal</label>
-                    <input type="date" name="tanggal" class="form-control" value="{{ date('Y-m-d') }}" required>
+                    <label>Tanggal</label>
+                    <input type="date" name="tanggal"
+                           value="{{ date('Y-m-d') }}"
+                           class="form-control">
                 </div>
             </div>
 
-            <hr class="my-5">
+            <hr class="my-4">
 
-            {{-- Form Tambah Item --}}
-            <div class="row">
-
+            <div class="row my-3">
                 <div class="col-md-3">
                     <label>Kode Barang</label>
-                    <input type="text" id="kode_barang" class="form-control" placeholder="Kode barang">
+                    <input type="text" id="kode_barang" class="form-control">
                 </div>
 
                 <div class="col-md-3">
@@ -40,7 +36,7 @@
                     <input type="text" id="nama_barang" class="form-control" readonly>
                 </div>
 
-                <div class="col-md-2">
+                <div class="col-md-1">
                     <label>Stok</label>
                     <input type="text" id="stok" class="form-control" readonly>
                 </div>
@@ -50,106 +46,92 @@
                     <input type="number" id="qty" class="form-control" min="1">
                 </div>
 
-                <div class="col-md-3 mt-4">
-                    <button type="button" class="btn btn-primary " id="btnTambah">
-                        Simpan
+                <div class="col-md-3 mt-4 d-flex gap-2">
+                    <button type="button" id="btnTambah" class="btn btn-secondary">
+                        Tambah Item
                     </button>
-
-                    <a href="{{ route('return.clearItems') }}"
-                    class="btn btn-warning ">Batal </a>
-
-                    <a href="{{ route('return.clearItems') }}"
-                    class="btn btn-danger ">Hapus </a>
+                    <button type="button"  id="btnHapus" class="btn btn-warning">
+                        Clear Item
+                    </button>
                 </div>
             </div>
-            <hr>
 
-            {{-- TABEL ITEM --}}
-            <table class="table table-bordered mt-3">
-                <thead class="bg-light">
+            <table class="table table-bordered">
+                <thead>
                     <tr>
                         <th>No</th>
-                        <th>Kode Barang</th>
-                        <th>Nama Barang</th>
+                        <th>Kode</th>
+                        <th>Nama</th>
                         <th>Qty</th>
-                        <th>Harga Satuan</th>
-                        <th>Harga Akhir</th>
-                        <th>Opsi</th>
+                        <th>Harga</th>
+                        <th>Subtotal</th>
+                        <th>Aksi</th>
                     </tr>
                 </thead>
-
                 <tbody>
-                    @php $subtotal = 0; @endphp
-
+                    @php $total_return = 0; @endphp
                     @foreach(session('return_items', []) as $i => $item)
-                    @php
-                        $subtotal += $item['subtotal'];
-                    @endphp
-                    <tr>
-                        <td>{{ $i + 1 }}</td>
-                        <td>{{ $item['kode_barang'] }}</td>
-                        <td>{{ $item['nama_barang'] }}</td>
-                        <td>{{ $item['quantity'] }}</td>
-                        <td>Rp {{ number_format($item['harga']) }}</td>
-                        <td>Rp {{ number_format($item['subtotal']) }}</td>
-                        <td>
-                            <a href="{{ route('return.removeItem', $i) }}"
-                            class="btn btn-danger btn-sm">Hapus</a>
-                        </td>
-                    </tr>
+                        @php $total_return += $item['subtotal']; @endphp
+                        <tr>
+                            <td>{{ $i+1 }}</td>
+                            <td>{{ $item['kode_barang'] }}</td>
+                            <td>{{ $item['nama_barang'] }}</td>
+                            <td>{{ $item['quantity'] }}</td>
+                            <td>{{ number_format($item['harga']) }}</td>
+                            <td>{{ number_format($item['subtotal']) }}</td>
+                            <td>
+                                <a href="{{ route('return.removeItem', $i) }}"
+                                class="btn btn-danger btn-sm"
+                                onclick="confirmDeleteItem(event, this)">
+                                    <i class="fa fa-trash"></i>
+                                </a>
+                            </td>
+                        </tr>
                     @endforeach
                 </tbody>
             </table>
 
-            {{-- SUBTOTAL --}}
-            <div class="row mt-3">
-                <div class="col-md-3">
-                    <label>Sub Total :</label>
-                    <input type="text" class="form-control" value="{{ $subtotal }}" readonly>
-                </div>
+            <h5>Total : Rp {{ number_format($total_return) }}</h5>
+
+            <div class="col-md-2 mt-4 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary">Simpan</button>
+                    <a href="{{ route('return.clearItems') }}"
+                        class="btn btn-danger"
+                        onclick="confirmCancel(event, '{{ route('return.clearItems') }}')">
+                        Cancel
+                    </a>
             </div>
-
-            <br>
-
-            <button type="submit" class="btn btn-primary">Simpan</button>
-            <a href="#" class="btn btn-danger">Cancel</a>
-
         </form>
     </div>
 </div>
 
-{{-- SCRIPT AJAX AMBIL DATA BARANG --}}
 <script>
 document.getElementById('kode_barang').addEventListener('change', function () {
 
-    let kode = this.value;
-
-    if (kode.length === 0) return;
-
-    fetch('/api/barang/by-kode/' + kode)
-        .then(res => res.json())
-        .then(data => {
-            if (data.status === 'ok') {
-                document.getElementById('nama_barang').value = data.barang.nama_barang;
-                document.getElementById('stok').value = data.barang.stok;
-                document.getElementById('qty').focus();
-            } else {
-                alert("Barang tidak ditemukan");
-            }
-        });
+    fetch("{{ route('return.getBarang') }}", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+            "X-CSRF-TOKEN": "{{ csrf_token() }}"
+        },
+        body: JSON.stringify({
+            kode_barang: this.value
+        })
+    })
+    .then(res => res.json())
+    .then(res => {
+        if (res.status === 'ok') {
+            document.getElementById('nama_barang').value = res.nama_barang;
+            document.getElementById('stok').value = res.stok;
+            document.getElementById('qty').focus();
+        } else {
+            alert(res.message);
+        }
+    });
 });
 
 document.getElementById('btnTambah').addEventListener('click', function () {
 
-    let kode = document.getElementById('kode_barang').value;
-    let qty = document.getElementById('qty').value;
-
-    if (kode === '' || qty === '') {
-        alert("Lengkapi data item");
-        return;
-    }
-
-    // Kirim post ke route add item
     fetch("{{ route('return.addItem') }}", {
         method: "POST",
         headers: {
@@ -157,13 +139,73 @@ document.getElementById('btnTambah').addEventListener('click', function () {
             "X-CSRF-TOKEN": "{{ csrf_token() }}"
         },
         body: JSON.stringify({
-            id_barang: kode,
-            quantity: qty
+            kode_barang: document.getElementById('kode_barang').value,
+            quantity: document.getElementById('qty').value
         })
-    }).then(() => {
-        location.reload();
-    });
+    }).then(() => location.reload());
 });
-</script>
 
+document.getElementById('btnHapus').addEventListener('click', function () {
+    document.getElementById('kode_barang').value = '';
+    document.getElementById('nama_barang').value = '';
+    document.getElementById('stok').value = '';
+    document.getElementById('qty').value = '';
+
+    document.getElementById('kode_barang').focus();
+});
+
+function confirmCancel(event, url) {
+    event.preventDefault();
+
+    swal({
+        title: "Batalkan transaksi?",
+        text: "Semua item return akan dihapus",
+        icon: "warning",
+        buttons: {
+            cancel: {
+                text: "Tidak",
+                visible: true,
+                className: "btn btn-secondary"
+            },
+            confirm: {
+                text: "Ya, batalkan",
+                className: "btn btn-danger"
+            }
+        },
+        dangerMode: true,
+    }).then((willDelete) => {
+        if (willDelete) {
+            window.location.href = url;
+        }
+    });
+}
+
+function confirmDeleteItem(event, el) {
+    event.preventDefault();
+
+    let url = el.getAttribute('href');
+
+    swal({
+        title: "Yakin hapus item?",
+        text: "Item ini akan dihapus dari daftar return",
+        icon: "warning",
+        buttons: {
+            cancel: {
+                text: "Batal",
+                visible: true,
+                className: "btn btn-secondary"
+            },
+            confirm: {
+                text: "Ya, hapus",
+                className: "btn btn-danger"
+            }
+        },
+        dangerMode: true,
+    }).then((willDelete) => {
+        if (willDelete) {
+            window.location.href = url;
+        }
+    });
+}
+</script>
 @endsection
