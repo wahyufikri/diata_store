@@ -23,6 +23,8 @@ namespace App\Models {
      * @property-read \App\Models\KategoriBarang $kategoriBarang
      * @property-read \App\Models\Satuan $satuan
      * @property-read \App\Models\KategoriPenjualan $kategoriPenjualan
+     * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\DetailPembelian> $detailPembelians
+     * @property-read int|null $detailPembelians_count
      * @method static \Illuminate\Database\Eloquent\Builder<Barang>|Barang whereIdBarang($value)
      * @method static \Illuminate\Database\Eloquent\Builder<Barang>|Barang whereKodeBarang($value)
      * @method static \Illuminate\Database\Eloquent\Builder<Barang>|Barang whereNamaBarang($value)
@@ -975,6 +977,31 @@ namespace App\Models {
     }
 
     /**
+     * App\Models\DetailPembelian
+     *
+     * @property \Illuminate\Support\Carbon|null $updated_at
+     * @property \Illuminate\Support\Carbon|null $created_at
+     * @property float $sub_total
+     * @property float $diskon
+     * @property float $harga_beli
+     * @property mixed $qty
+     * @property mixed $id_barang
+     * @property mixed $id_pembelian
+     * @property int $id_dtl_pembelian
+     * @property-read \App\Models\Pembelian $pembelian
+     * @property-read \App\Models\Barang $barang
+     * @method static \Illuminate\Database\Eloquent\Builder<DetailPembelian>|DetailPembelian whereIdDtlPembelian($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<DetailPembelian>|DetailPembelian whereIdPembelian($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<DetailPembelian>|DetailPembelian whereIdBarang($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<DetailPembelian>|DetailPembelian whereQty($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<DetailPembelian>|DetailPembelian whereHargaBeli($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<DetailPembelian>|DetailPembelian whereDiskon($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<DetailPembelian>|DetailPembelian whereSubTotal($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<DetailPembelian>|DetailPembelian whereCreatedAt($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<DetailPembelian>|DetailPembelian whereUpdatedAt($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<DetailPembelian>|DetailPembelian newModelQuery()
+     * @method static \Illuminate\Database\Eloquent\Builder<DetailPembelian>|DetailPembelian newQuery()
+     * @method static \Illuminate\Database\Eloquent\Builder<DetailPembelian>|DetailPembelian query()
      * App\Models\DetailPenjualan
      *
      * @property \Illuminate\Support\Carbon|null $updated_at
@@ -1292,6 +1319,7 @@ namespace App\Models {
      * @method static mixed macroCall($method, $parameters)
      * @mixin \Illuminate\Database\Query\Builder
      */
+    class DetailPembelian extends \Illuminate\Database\Eloquent\Model
     class DetailPenjualan extends \Illuminate\Database\Eloquent\Model
     {
         //
@@ -2574,6 +2602,8 @@ namespace App\Models {
      * @property mixed $minimum_stok
      * @property string $nama_ktg_penjualan
      * @property int $id_ktg_penjualan
+     * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Barang> $produk
+     * @property-read int|null $produk_count
      * @method static \Illuminate\Database\Eloquent\Builder<KategoriPenjualan>|KategoriPenjualan whereIdKtgPenjualan($value)
      * @method static \Illuminate\Database\Eloquent\Builder<KategoriPenjualan>|KategoriPenjualan whereNamaKtgPenjualan($value)
      * @method static \Illuminate\Database\Eloquent\Builder<KategoriPenjualan>|KategoriPenjualan whereMinimumStok($value)
@@ -2882,6 +2912,33 @@ namespace App\Models {
     }
 
     /**
+     * App\Models\Pembelian
+     *
+     * @property \Illuminate\Support\Carbon|null $updated_at
+     * @property \Illuminate\Support\Carbon|null $created_at
+     * @property float $ppn
+     * @property float $diskon
+     * @property mixed $id_supplier
+     * @property string $tanggal
+     * @property string $no_nota
+     * @property mixed $id_user
+     * @property int $id_pembelian
+     * @property-read \App\Models\Suplier $supplier
+     * @property-read \App\Models\User $user
+     * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\DetailPembelian> $details
+     * @property-read int|null $details_count
+     * @method static \Illuminate\Database\Eloquent\Builder<Pembelian>|Pembelian whereIdPembelian($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<Pembelian>|Pembelian whereIdUser($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<Pembelian>|Pembelian whereNoNota($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<Pembelian>|Pembelian whereTanggal($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<Pembelian>|Pembelian whereIdSupplier($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<Pembelian>|Pembelian whereDiskon($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<Pembelian>|Pembelian wherePpn($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<Pembelian>|Pembelian whereCreatedAt($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<Pembelian>|Pembelian whereUpdatedAt($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<Pembelian>|Pembelian newModelQuery()
+     * @method static \Illuminate\Database\Eloquent\Builder<Pembelian>|Pembelian newQuery()
+     * @method static \Illuminate\Database\Eloquent\Builder<Pembelian>|Pembelian query()
      * App\Models\KtgPembayaran
      *
      * @property \Illuminate\Support\Carbon|null $updated_at
@@ -3189,6 +3246,7 @@ namespace App\Models {
      * @method static mixed macroCall($method, $parameters)
      * @mixin \Illuminate\Database\Query\Builder
      */
+    class Pembelian extends \Illuminate\Database\Eloquent\Model
     class KtgPembayaran extends \Illuminate\Database\Eloquent\Model
     {
         //
@@ -5420,6 +5478,8 @@ namespace App\Models {
      * @property string $nama_sales
      * @property string $nama_supplier
      * @property int $id_supplier
+     * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Pembelian> $pembelians
+     * @property-read int|null $pembelians_count
      * @method static \Illuminate\Database\Eloquent\Builder<Suplier>|Suplier whereIdSupplier($value)
      * @method static \Illuminate\Database\Eloquent\Builder<Suplier>|Suplier whereNamaSupplier($value)
      * @method static \Illuminate\Database\Eloquent\Builder<Suplier>|Suplier whereNamaSales($value)
@@ -6063,6 +6123,8 @@ namespace App\Models {
      * @property-read \App\Models\DetailUser $detailUser
      * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\PengelolaanModal> $pengelolaanModals
      * @property-read int|null $pengelolaanModals_count
+     * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Pembelian> $pembelians
+     * @property-read int|null $pembelians_count
      * @property-read \Illuminate\Database\Eloquent\Collection<int, \Illuminate\Notifications\DatabaseNotification> $notifications
      * @property-read int|null $notifications_count
      * @method static \Illuminate\Database\Eloquent\Builder<User>|User whereId($value)
