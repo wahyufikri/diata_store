@@ -24,7 +24,7 @@ use App\Http\Controllers\PermintaanKonsumenController;
 
 use App\Http\Controllers\SatuanController;
 use App\Http\Controllers\PengelolaanModalController;
-
+use App\Http\Controllers\ReturnCustomerController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -110,6 +110,7 @@ Route::get('barang/satuan', [BarangController::class, 'satuanSelect2'])
     ->name('barang.satuan');
 Route::get('barang/export-excel', [BarangController::class, 'exportExcel'])
     ->name('barang.export-excel');
+Route::post('/barang/import', [BarangController::class, 'import'])->name('barang.import');
 Route::resource('barang',BarangController::class);
 // End of Barang Routes
 
@@ -120,4 +121,12 @@ Route::resource('pengelolaan_modal', PengelolaanModalController::class);
 
 Route::get('/kasir/modal/create', [PengelolaanModalController::class, 'kasirCreate'])->name('pengelolaan_modal.kasir_create');
 Route::post('/kasir/modal/store', [PengelolaanModalController::class, 'kasirStore'])->name('pengelolaan_modal.kasir_store');
+
+
+// Return Customer Routes
+Route::get('/return/create', [ReturnCustomerController::class, 'create'])->name('return.create');
+Route::post('/return/add-item', [ReturnCustomerController::class, 'addItem'])->name('return.addItem');
+Route::get('/return/remove-item/{index}', [ReturnCustomerController::class, 'removeItem'])->name('return.removeItem');
+Route::get('/return/clear-items', [ReturnCustomerController::class, 'clearItems'])->name('return.clearItems');
+Route::post('/return/store', [ReturnCustomerController::class, 'store'])->name('return.store');
 

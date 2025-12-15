@@ -6,17 +6,6 @@
 
     <h2>KAS</h2>
 
-    @if (session('success'))
-        <div class="alert alert-success " role="alert">
-            {{ session('success') }}
-        </div>
-    @endif
-    @if (session('error'))
-        <div class="alert alert-danger " role="alert">
-            {{ session('error') }}
-        </div>
-    @endif
-
     <div class="card">
         <div class="card-header">
             <h4 class="card-title">Data Kas</h4>
@@ -44,22 +33,39 @@
                             <form action="{{ route('buku-kas.index') }}" method="GET" class="form-inline">
                                 <div class="row align-items-end">
                                     <div class="col-md-3">
-                                        <label for="tanggal_dari" class="form-label">Dari Tanggal</label>
-                                        <input type="date"
-                                            class="form-control"
-                                            id="tanggal_dari"
-                                            name="tanggal_dari"
-                                            value="{{ $tanggalDari ?? '' }}">
+                                        <div class="form-group-relative mb-4">
+                                            <label for="tanggal_dari" class="form-label">Dari Tanggal</label>
+                                            <input type="date"
+                                                class="form-control @error('tanggal_dari') is-invalid @enderror"
+                                                id="tanggal_dari"
+                                                name="tanggal_dari"
+                                                value="{{ $tanggalDari ?? '' }}">
+
+                                            @error('tanggal_dari')
+                                                <div class="invalid-feedback d-block position-absolute error-absolute">
+                                                    {{ $message }}
+                                                </div>
+                                            @enderror
+                                        </div>
                                     </div>
+
                                     <div class="col-md-3">
-                                        <label for="tanggal_sampai" class="form-label">Sampai Tanggal</label>
-                                        <input type="date"
-                                            class="form-control"
-                                            id="tanggal_sampai"
-                                            name="tanggal_sampai"
-                                            value="{{ $tanggalSampai ?? '' }}">
+                                        <div class="form-group-relative mb-4">
+                                            <label for="tanggal_sampai" class="form-label">Sampai Tanggal</label>
+                                            <input type="date"
+                                                class="form-control @error('tanggal_sampai') is-invalid @enderror"
+                                                id="tanggal_sampai"
+                                                name="tanggal_sampai"
+                                                value="{{ $tanggalSampai ?? '' }}">
+
+                                            @error('tanggal_sampai')
+                                                <div class="invalid-feedback d-block position-absolute error-absolute">
+                                                    {{ $message }}
+                                                </div>
+                                            @enderror
+                                        </div>
                                     </div>
-                                    <div class="col-md-3">
+                                    <div class="col-md-3 mb-4">
                                         <button type="submit" class="btn btn-danger">
                                             <i class="fa fa-search"></i> Filter
                                         </button>
@@ -73,7 +79,7 @@
                     </div>
                 </div>
                 {{-- TABLE --}}
-                <table id="basic-datatables" class="display table table-striped table-hover">
+                <table id="kas-datatables" class="display table table-striped table-hover">
                     <thead>
                         <tr>
                             <th style="width: 8px">No</th>
@@ -149,7 +155,7 @@
     @push('script')
         <script>
             $(document).ready(function () {
-                $('#basic-datatables').DataTable();
+                $('#kas-datatables').DataTable();
             });
 
             function confirmDelete(button) {
@@ -158,10 +164,16 @@
                 swal({
                     title: "Are you sure?",
                     text: "You won't be able to revert this!",
+                    icon: "warning",
                     buttons: {
+                        cancel: {
+                            visible: true,
+                            text: "Batal",
+                            className: "btn btn-secondary",
+                        },
                         confirm: {
                             text: "Yes, delete it!",
-                            className: "btn btn-success"
+                            className: "btn btn-danger"
                         },
 
                     },

@@ -197,10 +197,29 @@
         </tbody>
         <tfoot>
             <tr>
+                <th colspan="6"></th>
+            </tr>
+            {{-- <tr>
                 <th colspan="3" class="center">TOTAL</th>
                 <th class="number">Rp {{ number_format($data->sum('pemasukan'), 0, ',', '.') }}</th>
                 <th class="number">Rp {{ number_format($data->sum('pengeluaran'), 0, ',', '.') }}</th>
                 <th class="number">Rp {{ number_format($saldo, 0, ',', '.') }}</th>
+            </tr> --}}
+            <tr>
+                <th colspan="3">Total Pemasukan</th>
+                <th class="number" colspan="3">Rp {{ number_format($data->sum('pemasukan'), 0, ',', '.') }}</th>
+            </tr>
+            <tr>
+                <th colspan="3">Total Pengeluaran</th>
+                <th class="number" colspan="3">Rp {{ number_format($data->sum('pengeluaran'), 0, ',', '.') }}</th>
+            </tr>
+            <tr>
+                <th colspan="3">Sisa Saldo</th>
+                <th class="number" colspan="3">Rp {{ number_format($saldo, 0, ',', '.') }}</th>
+            </tr>
+            <tr>
+                <th colspan="3">Terbilang</th>
+                <th colspan="3">{{ $terbilang  }}</th>
             </tr>
         </tfoot>
     </table>

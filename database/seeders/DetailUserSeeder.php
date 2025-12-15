@@ -2,7 +2,7 @@
 
 namespace Database\Seeders;
 
-use App\Models\DetailUsers;
+use App\Models\DetailUser;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
@@ -13,6 +13,6 @@ class DetailUserSeeder extends Seeder
      */
     public function run(): void
     {
-        DetailUsers::factory()->count(15)->create();
+        DetailUser::factory()->count(15)->create();
     }
 }
