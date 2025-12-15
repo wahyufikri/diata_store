@@ -13,6 +13,7 @@ return new class extends Migration
     {
         Schema::create('return_customers', function (Blueprint $table) {
             $table->id('id_return_customer');
+            $table->foreignId('id_user')->constrained('users')->references('id')->onUpdate('cascade')->onDelete('cascade');
             $table->string('no_nota')->unique();
             $table->date('tanggal');
             $table->timestamps();
