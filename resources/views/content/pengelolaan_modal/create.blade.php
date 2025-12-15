@@ -70,7 +70,7 @@
                     </div>
 
                     <!-- Jumlah Modal -->
-                    <div class="form-group">
+                    {{-- <div class="form-group">
                         <label for="jumlah_modal">Jumlah Modal</label>
                         <input
                             type="number"
@@ -83,7 +83,28 @@
                         @error('jumlah_modal')
                             <div class="invalid-feedback">{{ $message }}</div>
                         @enderror
+                    </div> --}}
+
+                    <div class="form-group">
+                        <label for="jumlah_modal">Jumlah Modal</label>
+                        <div class="input-group">
+                            <span class="input-group-text">Rp</span>
+                            <input
+                                type="text"
+                                name="jumlah_modal"
+                                id="jumlah_modal"
+                                class="form-control @error('jumlah_modal') is-invalid @enderror"
+                                placeholder="Masukkan Jumlah Modal"
+                                value="{{ old('jumlah_modal') }}"
+                            >
+                        </div>
+                        @error('jumlah_modal')
+                            <div class="invalid-feedback d-block">
+                                {{ $message }}
+                            </div>
+                        @enderror
                     </div>
+
 
                     <!-- Buttons -->
                     <div class="form-group mt-3">
@@ -97,5 +118,27 @@
         </div>
     </div>
 </div>
+
+@push('script')
+<script>
+    const jumlahModalInput = document.getElementById('jumlah_modal');
+
+    jumlahModalInput.addEventListener('input', function (e) {
+        let value = e.target.value.replace(/[^,\d]/g, '');
+        let split = value.split(',');
+        let sisa = split[0].length % 3;
+        let rupiah = split[0].substr(0, sisa);
+        let ribuan = split[0].substr(sisa).match(/\d{3}/gi);
+
+        if (ribuan) {
+            let separator = sisa ? '.' : '';
+            rupiah += separator + ribuan.join('.');
+        }
+
+        e.target.value = rupiah;
+    });
+</script>
+
+@endpush
 
 @endsection
