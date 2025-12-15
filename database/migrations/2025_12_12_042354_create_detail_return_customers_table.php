@@ -14,6 +14,7 @@ return new class extends Migration
         Schema::create('detail_return_customers', function (Blueprint $table) {
             $table->id();
             $table->foreignId('id_return_customer')->constrained('return_customers')->references('id_return_customer')->onUpdate('cascade')->onDelete('cascade');
+            $table->foreignId('id_barang')->constrained('barang')->references('id_barang')->onUpdate('cascade')->onDelete('cascade');
             $table->integer('quantity');
             $table->decimal('harga', 15, 2);
             $table->decimal('subtotal', 15, 2);
