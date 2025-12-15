@@ -234,6 +234,7 @@ class BarangController extends Controller
     {
         $barang = Barang::findOrFail($id);
         if ($barang) {
+            Stok::where('id_barang', $id)->delete();
             $barang->delete();
             return redirect()->route('barang.index')->with('success', 'Data barang berhasil dihapus.');
         } else {
@@ -253,6 +254,8 @@ class BarangController extends Controller
                 $q->where('id_kategori_barang', $kategoriId);
             }
         })->count();
+
+
 
         // Jika tidak ada data → kembalikan error
         if ($jumlahData === 0) {
