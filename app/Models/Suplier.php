@@ -20,9 +20,4 @@ class Suplier extends Model
         'noizin_pt',
         'npwp'
     ];
-
-    public function pembelians()
-    {
-        return $this->hasMany(Pembelian::class, 'id_supplier', 'id_supplier');
-    }
 }

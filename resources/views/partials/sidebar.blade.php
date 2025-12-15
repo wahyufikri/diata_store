@@ -103,12 +103,12 @@
                 </span>
                 <h4 class="text-section">Transaksi</h4>
                 </li>
-                {{-- <li class="nav-item">
+                <li class="nav-item">
                     <a href="#return-konsumen">
                         <i class="fas fa-undo-alt"></i>
                         <p>Return Konsumen</p>
                     </a>
-                </li> --}}
+                </li>
                 <li class="nav-item {{ request()->routeIs('buku-kas.*') ? 'active' : '' }}">
                 <a href="{{ route('buku-kas.index') }}">
                     <i class="fas fa-book-open"></i>
@@ -140,12 +140,12 @@
                     <p>Catatan Pengembangan</p>
                 </a>
             </li>
-            {{-- <li class="nav-item">
+            <li class="nav-item">
                 <a href="#kritik-saran">
                     <i class="fas fa-comments"></i>
                     <p>Kritik &amp; Saran</p>
                 </a>
-            </li> --}}
+            </li>
             <li class="nav-item {{ request()->routeIs('permintaan_konsumens.*') ? 'active' : '' }}">
                 <a href="{{ route('permintaan_konsumens.index') }}">
                     <i class="fas fa-clipboard-list"></i>
@@ -165,12 +165,12 @@
                     <p>User</p>
                 </a>
             </li>
-            {{-- <li class="nav-item">
+            <li class="nav-item">
                 <a href="#backup-data">
                     <i class="fas fa-database"></i>
                     <p>Backup Data</p>
                 </a>
-            </li> --}}
+            </li>
             <li class="nav-item {{ request()->routeIs('setting.*') ? 'active' : '' }}">
                 <a href="{{ route('setting.index') }}">
                     <i class="fas fa-cog"></i>

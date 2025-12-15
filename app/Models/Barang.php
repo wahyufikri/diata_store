@@ -3,11 +3,9 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Barang extends Model
 {
-    use SoftDeletes;
     protected $table = 'barang';
     protected $primaryKey = 'id_barang';
     protected $fillable = [
@@ -36,11 +34,6 @@ class Barang extends Model
     public function kategoriPenjualan()
     {
         return $this->belongsTo(KategoriPenjualan::class, 'id_kategori_penjualan', 'id_ktg_penjualan');
-    }
-
-    public function detailPembelians()
-    {
-        return $this->hasMany(DetailPembelian::class, 'id_barang', 'id_barang');
     }
 
 }
