@@ -93,7 +93,7 @@
                         </div> --}}
 
                         <div class="form-group">
-                            <label for="jumlah_modal">Jumlah Modal</label>
+                            <label for="jumlah_modal">Jumlah Modal <span class="text-danger">*</label>
                             <div class="input-group">
                                 <span class="input-group-text">Rp</span>
                                 <input

@@ -19,7 +19,7 @@
 
                     <!-- User Selection -->
                     <div class="form-group">
-                        <label for="id_user">User</label>
+                        <label for="id_user">User <span class="text-danger">*</label>
                         <select
                             name="id_user"
                             class="form-select form-control @error('id_user') is-invalid @enderror"
@@ -40,7 +40,7 @@
 
                     <!-- Kode Modal -->
                     <div class="form-group">
-                        <label for="kode_modal">Kode Modal</label>
+                        <label for="kode_modal">Kode Modal <span class="text-danger">*</label>
                         <input
                             type="text"
                             name="kode_modal"
@@ -56,7 +56,7 @@
 
                     <!-- Date Picker -->
                     <div class="form-group">
-                        <label for="tanggal">Tanggal</label>
+                        <label for="tanggal">Tanggal <span class="text-danger">*</label>
                         <input
                             type="date"
                             name="tanggal"
@@ -86,7 +86,7 @@
                     </div> --}}
 
                     <div class="form-group">
-                        <label for="jumlah_modal">Jumlah Modal</label>
+                        <label for="jumlah_modal">Jumlah Modal <span class="text-danger">*</label>
                         <div class="input-group">
                             <span class="input-group-text">Rp</span>
                             <input
