@@ -24,13 +24,18 @@
     {{-- TABLE --}}
     <div class="card">
         <div class="card-header d-flex justify-content-between align-items-center">
-            <div class="card-title">Data Pembelian</div>
-            {{-- <div class="card-tools">
-                <a href="{{ route('pembelian.create') }}" class="btn btn-primary btn-sm">
-                    <i class="fas fa-plus"></i> Tambah Pembelian
-                </a>
-            </div> --}}
-        </div>
+    <div class="card-title fw-bold">
+        Data Pembelian
+    </div>
+
+    <div class="card-tools">
+        <a href=""
+           class="btn btn-primary btn-sm">
+            <i class="fas fa-plus"></i> Tambah Pembelian
+        </a>
+    </div>
+</div>
+
         <div class="card-body">
             <div class="table-responsive">
                 <table class="table table-bordered" id="table-pembelian">
