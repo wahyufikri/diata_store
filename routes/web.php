@@ -19,6 +19,7 @@ use App\Http\Controllers\DataMemberController;
 use App\Http\Controllers\KategoriBarangController;
 use App\Http\Controllers\BarangController;
 use App\Http\Controllers\DataPembelianController;
+use App\Http\Controllers\KtgPembayaranController;
 use App\Http\Controllers\StokController;
 
 use App\Http\Controllers\PermintaanKonsumenController;
@@ -130,6 +131,10 @@ Route::post('/return/add-item', [ReturnCustomerController::class, 'addItem'])->n
 Route::get('/return/remove-item/{index}', [ReturnCustomerController::class, 'removeItem'])->name('return.removeItem');
 Route::get('/return/clear-items', [ReturnCustomerController::class, 'clearItems'])->name('return.clearItems');
 Route::post('/return/store', [ReturnCustomerController::class, 'store'])->name('return.store');
+
+// kategori pembayaran routes
+Route::resource('ktg-pembayaran',KtgPembayaranController::class);
+//end kategori pembayaran routes
 
 
 Route::get('/data-pembelian', [DataPembelianController::class, 'index'])->name('pembelian.index');
