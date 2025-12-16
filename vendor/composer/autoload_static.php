@@ -4,7 +4,7 @@
 
 namespace Composer\Autoload;
 
-class ComposerStaticInit688bbdf50982a1bde98a512f7b783783
+class ComposerStaticInita674d2d1bb453cc18495bada80ce51a0
 {
     public static $files = array (
         '6e3fae29631ef280660b3cdad06f25a8' => __DIR__ . '/..' . '/symfony/deprecation-contracts/function.php',
@@ -596,15 +596,20 @@ class ComposerStaticInit688bbdf50982a1bde98a512f7b783783
         'App\\Http\\Controllers\\BukuKasController' => __DIR__ . '/../..' . '/app/Http/Controllers/BukuKasController.php',
         'App\\Http\\Controllers\\Controller' => __DIR__ . '/../..' . '/app/Http/Controllers/Controller.php',
         'App\\Http\\Controllers\\DataMemberController' => __DIR__ . '/../..' . '/app/Http/Controllers/DataMemberController.php',
+        'App\\Http\\Controllers\\DataTransPenjualanController' => __DIR__ . '/../..' . '/app/Http/Controllers/DataTransPenjualanController.php',
+        'App\\Http\\Controllers\\DetailPembelianController' => __DIR__ . '/../..' . '/app/Http/Controllers/DetailPembelianController.php',
         'App\\Http\\Controllers\\DetailUserController' => __DIR__ . '/../..' . '/app/Http/Controllers/DetailUserController.php',
         'App\\Http\\Controllers\\KasKeluarController' => __DIR__ . '/../..' . '/app/Http/Controllers/KasKeluarController.php',
         'App\\Http\\Controllers\\KasMasukController' => __DIR__ . '/../..' . '/app/Http/Controllers/KasMasukController.php',
         'App\\Http\\Controllers\\KategoriBarangController' => __DIR__ . '/../..' . '/app/Http/Controllers/KategoriBarangController.php',
         'App\\Http\\Controllers\\KategoriPenjualanController' => __DIR__ . '/../..' . '/app/Http/Controllers/KategoriPenjualanController.php',
+        'App\\Http\\Controllers\\KtgPembayaranController' => __DIR__ . '/../..' . '/app/Http/Controllers/KtgPembayaranController.php',
         'App\\Http\\Controllers\\LoginController' => __DIR__ . '/../..' . '/app/Http/Controllers/LoginController.php',
+        'App\\Http\\Controllers\\PembelianController' => __DIR__ . '/../..' . '/app/Http/Controllers/PembelianController.php',
         'App\\Http\\Controllers\\PengelolaanModalController' => __DIR__ . '/../..' . '/app/Http/Controllers/PengelolaanModalController.php',
         'App\\Http\\Controllers\\PengembanganUsahaController' => __DIR__ . '/../..' . '/app/Http/Controllers/PengembanganUsahaController.php',
         'App\\Http\\Controllers\\PermintaanKonsumenController' => __DIR__ . '/../..' . '/app/Http/Controllers/PermintaanKonsumenController.php',
+        'App\\Http\\Controllers\\ReturnCustomerController' => __DIR__ . '/../..' . '/app/Http/Controllers/ReturnCustomerController.php',
         'App\\Http\\Controllers\\SatuanController' => __DIR__ . '/../..' . '/app/Http/Controllers/SatuanController.php',
         'App\\Http\\Controllers\\SettingController' => __DIR__ . '/../..' . '/app/Http/Controllers/SettingController.php',
         'App\\Http\\Controllers\\StokController' => __DIR__ . '/../..' . '/app/Http/Controllers/StokController.php',
@@ -612,10 +617,12 @@ class ComposerStaticInit688bbdf50982a1bde98a512f7b783783
         'App\\Http\\Controllers\\TamuSalesController' => __DIR__ . '/../..' . '/app/Http/Controllers/TamuSalesController.php',
         'App\\Http\\Controllers\\UserController' => __DIR__ . '/../..' . '/app/Http/Controllers/UserController.php',
         'App\\Http\\Requests\\BarangRequest' => __DIR__ . '/../..' . '/app/Http/Requests/BarangRequest.php',
+        'App\\Http\\Requests\\BukuKasRequest' => __DIR__ . '/../..' . '/app/Http/Requests/BukuKasRequest.php',
         'App\\Http\\Requests\\DetailUserRequest' => __DIR__ . '/../..' . '/app/Http/Requests/DetailUserRequest.php',
         'App\\Http\\Requests\\KasKeluarRequest' => __DIR__ . '/../..' . '/app/Http/Requests/KasKeluarRequest.php',
         'App\\Http\\Requests\\KasMasukRequest' => __DIR__ . '/../..' . '/app/Http/Requests/KasMasukRequest.php',
         'App\\Http\\Requests\\KategoriBarangRequest' => __DIR__ . '/../..' . '/app/Http/Requests/KategoriBarangRequest.php',
+        'App\\Http\\Requests\\KtgPembayaranRequest' => __DIR__ . '/../..' . '/app/Http/Requests/KtgPembayaranRequest.php',
         'App\\Http\\Requests\\PengelolaanModalRequest' => __DIR__ . '/../..' . '/app/Http/Requests/PengelolaanModalRequest.php',
         'App\\Http\\Requests\\PermintaanKonsumenRequest' => __DIR__ . '/../..' . '/app/Http/Requests/PermintaanKonsumenRequest.php',
         'App\\Http\\Requests\\SatuanRequest' => __DIR__ . '/../..' . '/app/Http/Requests/SatuanRequest.php',
@@ -625,18 +632,23 @@ class ComposerStaticInit688bbdf50982a1bde98a512f7b783783
         'App\\Imports\\BarangImport' => __DIR__ . '/../..' . '/app/Imports/BarangImport.php',
         'App\\Models\\Barang' => __DIR__ . '/../..' . '/app/Models/Barang.php',
         'App\\Models\\BiayaLainnya' => __DIR__ . '/../..' . '/app/Models/BiayaLainnya.php',
+        'App\\Models\\CicilanPembayaran' => __DIR__ . '/../..' . '/app/Models/CicilanPembayaran.php',
         'App\\Models\\DataMember' => __DIR__ . '/../..' . '/app/Models/DataMember.php',
-        'App\\Models\\DetailPembayaran' => __DIR__ . '/../..' . '/app/Models/DetailPembayaran.php',
+        'App\\Models\\DetailPembelian' => __DIR__ . '/../..' . '/app/Models/DetailPembelian.php',
+        'App\\Models\\DetailPenjualan' => __DIR__ . '/../..' . '/app/Models/DetailPenjualan.php',
+        'App\\Models\\DetailReturnCustomer' => __DIR__ . '/../..' . '/app/Models/DetailReturnCustomer.php',
         'App\\Models\\DetailUser' => __DIR__ . '/../..' . '/app/Models/DetailUser.php',
         'App\\Models\\KasKeluar' => __DIR__ . '/../..' . '/app/Models/KasKeluar.php',
         'App\\Models\\KasMasuk' => __DIR__ . '/../..' . '/app/Models/KasMasuk.php',
         'App\\Models\\KategoriBarang' => __DIR__ . '/../..' . '/app/Models/KategoriBarang.php',
         'App\\Models\\KategoriPenjualan' => __DIR__ . '/../..' . '/app/Models/KategoriPenjualan.php',
         'App\\Models\\KtgPembayaran' => __DIR__ . '/../..' . '/app/Models/KtgPembayaran.php',
+        'App\\Models\\Pembelian' => __DIR__ . '/../..' . '/app/Models/Pembelian.php',
         'App\\Models\\PengelolaanModal' => __DIR__ . '/../..' . '/app/Models/PengelolaanModal.php',
         'App\\Models\\PengembanganUsaha' => __DIR__ . '/../..' . '/app/Models/PengembanganUsaha.php',
         'App\\Models\\Penjualan' => __DIR__ . '/../..' . '/app/Models/Penjualan.php',
         'App\\Models\\PermintaanKonsumen' => __DIR__ . '/../..' . '/app/Models/PermintaanKonsumen.php',
+        'App\\Models\\ReturnCustomer' => __DIR__ . '/../..' . '/app/Models/ReturnCustomer.php',
         'App\\Models\\Satuan' => __DIR__ . '/../..' . '/app/Models/Satuan.php',
         'App\\Models\\Setting' => __DIR__ . '/../..' . '/app/Models/Setting.php',
         'App\\Models\\Stok' => __DIR__ . '/../..' . '/app/Models/Stok.php',
@@ -7901,10 +7913,10 @@ class ComposerStaticInit688bbdf50982a1bde98a512f7b783783
     public static function getInitializer(ClassLoader $loader)
     {
         return \Closure::bind(function () use ($loader) {
-            $loader->prefixLengthsPsr4 = ComposerStaticInit688bbdf50982a1bde98a512f7b783783::$prefixLengthsPsr4;
-            $loader->prefixDirsPsr4 = ComposerStaticInit688bbdf50982a1bde98a512f7b783783::$prefixDirsPsr4;
-            $loader->prefixesPsr0 = ComposerStaticInit688bbdf50982a1bde98a512f7b783783::$prefixesPsr0;
-            $loader->classMap = ComposerStaticInit688bbdf50982a1bde98a512f7b783783::$classMap;
+            $loader->prefixLengthsPsr4 = ComposerStaticInita674d2d1bb453cc18495bada80ce51a0::$prefixLengthsPsr4;
+            $loader->prefixDirsPsr4 = ComposerStaticInita674d2d1bb453cc18495bada80ce51a0::$prefixDirsPsr4;
+            $loader->prefixesPsr0 = ComposerStaticInita674d2d1bb453cc18495bada80ce51a0::$prefixesPsr0;
+            $loader->classMap = ComposerStaticInita674d2d1bb453cc18495bada80ce51a0::$classMap;
 
         }, null, ClassLoader::class);
     }

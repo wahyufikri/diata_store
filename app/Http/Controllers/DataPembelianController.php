@@ -31,12 +31,21 @@ class DataPembelianController extends Controller
             })
 
             ->addColumn('action', function ($row) {
+
                 return '
+                    <!-- DETAIL -->
                     <a href="' . route('pembelian.detail', $row->id_pembelian) . '"
-                       class="btn btn-info btn-sm">
+                       class="btn btn-info btn-sm" title="Detail">
                         <i class="fas fa-eye"></i>
                     </a>
 
+                    <!-- CICILAN -->
+                    <a href="' . route('pembelian.cicilan', $row->id_pembelian) . '"
+                       class="btn btn-warning btn-sm" title="Cicilan">
+                        <i class="fas fa-credit-card"></i>
+                    </a>
+
+                    <!-- HAPUS -->
                     <form action="' . route('pembelian.destroy', $row->id_pembelian) . '"
                           method="POST"
                           style="display:inline-block;"
@@ -45,7 +54,7 @@ class DataPembelianController extends Controller
                         ' . csrf_field() . '
                         ' . method_field('DELETE') . '
 
-                        <button type="submit" class="btn btn-danger btn-sm">
+                        <button type="submit" class="btn btn-danger btn-sm" title="Hapus">
                             <i class="fas fa-trash"></i>
                         </button>
                     </form>
@@ -58,6 +67,7 @@ class DataPembelianController extends Controller
 
     return view('content.data_transaksi_pembelian.index');
 }
+
 
 
 
