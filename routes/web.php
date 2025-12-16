@@ -129,13 +129,30 @@ Route::post('/kasir/modal/store', [PengelolaanModalController::class, 'kasirStor
 
 
 
-Route::middleware('auth')->prefix('pembelian')->name('pembelian.')->group(function () {
-    Route::get('/create', [PembelianController::class, 'create'])->name('create');
-    Route::post('/cart/add', [PembelianController::class, 'cartAdd'])->name('cart.add');
-    Route::post('/cart/remove', [PembelianController::class, 'cartRemove'])->name('cart.remove');
-    Route::post('/cart/clear', [PembelianController::class, 'cartClear'])->name('cart.clear');
-    Route::post('/store', [PembelianController::class, 'store'])->name('store');
-});
+
+Route::middleware('auth')
+    ->prefix('pembelian')
+    ->name('pembelian.')
+    ->group(function () {
+
+        Route::get('/', [PembelianController::class, 'index'])->name('index');
+        Route::get('/create', [PembelianController::class, 'create'])->name('create');
+
+        Route::post('/cart/add', [PembelianController::class, 'cartAdd'])->name('cart.add');
+        Route::post('/cart/remove', [PembelianController::class, 'cartRemove'])->name('cart.remove');
+        Route::post('/cart/clear', [PembelianController::class, 'cartClear'])->name('cart.clear');
+
+        Route::post('/store', [PembelianController::class, 'store'])->name('store');
+
+        // ✅ INI ROUTE SHOW YANG KAMU BUTUH
+        Route::get('/{id}', [PembelianController::class, 'show'])->name('show');
+    });
+
+
+Route::middleware('auth')->get('/ajax/barang/lookup', [PembelianController::class, 'ajaxBarangLookup'])
+    ->name('ajax.barang.lookup');
+Route::middleware('auth')->get('/ajax/barang/search', [PembelianController::class, 'ajaxBarangSearch'])
+    ->name('ajax.barang.search');
 
 
 

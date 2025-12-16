@@ -2899,7 +2899,7 @@ namespace App\Models {
      * @property string $no_nota
      * @property mixed $id_user
      * @property int $id_pembelian
-     * @property-read \App\Models\Suplier $supplier
+     * @property-read \App\Models\Suplier $suplier
      * @property-read \App\Models\User $user
      * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\DetailPembelian> $details
      * @property-read int|null $details_count
