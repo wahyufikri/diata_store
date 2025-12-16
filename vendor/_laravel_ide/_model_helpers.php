@@ -4803,7 +4803,6 @@ namespace App\Models {
      * @property float|null $diskon
      * @property mixed $id_ktg_pembayaran
      * @property mixed $id_member
-     * @property mixed $id_barang
      * @property string $tanggal
      * @property string $no_nota
      * @property mixed $id_user
@@ -4816,7 +4815,6 @@ namespace App\Models {
      * @method static \Illuminate\Database\Eloquent\Builder<Penjualan>|Penjualan whereIdUser($value)
      * @method static \Illuminate\Database\Eloquent\Builder<Penjualan>|Penjualan whereNoNota($value)
      * @method static \Illuminate\Database\Eloquent\Builder<Penjualan>|Penjualan whereTanggal($value)
-     * @method static \Illuminate\Database\Eloquent\Builder<Penjualan>|Penjualan whereIdBarang($value)
      * @method static \Illuminate\Database\Eloquent\Builder<Penjualan>|Penjualan whereIdMember($value)
      * @method static \Illuminate\Database\Eloquent\Builder<Penjualan>|Penjualan whereIdKtgPembayaran($value)
      * @method static \Illuminate\Database\Eloquent\Builder<Penjualan>|Penjualan whereDiskon($value)

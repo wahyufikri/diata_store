@@ -12,7 +12,6 @@ class Penjualan extends Model
         'id_user',
         'no_nota',
         'tanggal',
-        'id_barang',
         'id_member',
         'id_ktg_pembayaran',
         'diskon',
