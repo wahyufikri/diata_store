@@ -40,7 +40,7 @@ class DataPembelianController extends Controller
                     </a>
 
                     <!-- CICILAN -->
-                    <a href="' . route('pembelian.cicilan', $row->id_pembelian) . '"
+                    <a href="' . route('pembayaran.detail', $row->id_pembelian) . '"
                        class="btn btn-warning btn-sm" title="Cicilan">
                         <i class="fas fa-credit-card"></i>
                     </a>
@@ -122,6 +122,15 @@ class DataPembelianController extends Controller
 
     return view('content.data_transaksi_pembelian.detail', compact('id'));
 }
+
+public function detailPembayaran($id)
+{
+    $pembelian = Pembelian::with(['supplier', 'cicilan'])
+        ->findOrFail($id);
+
+    return view('content.data_transaksi_pembelian.cicilan', compact('pembelian'));
+}
+
 
 public function destroy($id)
 {

@@ -18,6 +18,7 @@ use App\Http\Controllers\DataMemberController;
 
 use App\Http\Controllers\KategoriBarangController;
 use App\Http\Controllers\BarangController;
+use App\Http\Controllers\CicilanController;
 use App\Http\Controllers\DataTransPenjualanController;
 use App\Http\Controllers\DataPembelianController;
 use App\Http\Controllers\KtgPembayaranController;
@@ -149,9 +150,16 @@ Route::resource('ktg-pembayaran',KtgPembayaranController::class);
 
 
 
+
 Route::get('/data-pembelian', [DataPembelianController::class, 'index'])->name('pembelian.index');
 Route::get('/detail-pembelian/{id}', [DataPembelianController::class, 'detail'])->name('pembelian.detail');
 Route::delete('/pembelian/{id}', [DataPembelianController::class, 'destroy'])->name('pembelian.destroy');
+Route::get('/detail-pembayaran/{id}', [DataPembelianController::class, 'detailPembayaran'])->name('pembayaran.detail');
+
+
+Route::resource('pembelian.cicilan', CicilanController::class)->only(['create', 'store', 'destroy']);
+
+
 
 
 
