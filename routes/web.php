@@ -130,4 +130,5 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/return/remove-item/{index}', [ReturnCustomerController::class, 'removeItem'])->name('return.removeItem');
     Route::get('/return/clear-items', [ReturnCustomerController::class, 'clearItems'])->name('return.clearItems');
     Route::post('/return/store', [ReturnCustomerController::class, 'store'])->name('return.store');
+    Route::get('/return/search-barang', [ReturnCustomerController::class, 'searchBarang'])->name('return.searchBarang');
 });
