@@ -166,6 +166,12 @@
                         <p>Catatan Pengembangan</p>
                     </a>
                 </li>
+                <li class="nav-item">
+                    <a href="#">
+                        <i class="fas fa-shopping-cart"></i>
+                        <p>Penjualan</p>
+                    </a>
+                </li>
                 {{-- <li class="nav-item">
                 <a href="#kritik-saran">
                     <i class="fas fa-comments"></i>

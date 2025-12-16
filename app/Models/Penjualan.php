@@ -12,7 +12,6 @@ class Penjualan extends Model
         'id_user',
         'no_nota',
         'tanggal',
-        'id_barang',
         'id_member',
         'id_ktg_pembayaran',
         'diskon',
@@ -33,6 +32,10 @@ class Penjualan extends Model
     public function ktgPembayaran()
     {
         return $this->belongsTo(KtgPembayaran::class, 'id_ktg_pembayaran','id_ktg_pembayaran');
+    }
+    public function returnCustomers()
+    {
+        return $this->hasMany(ReturnCustomer::class, 'id_penjualan', 'id_penjualan');
     }
 
     public function detailPenjualan()

@@ -11,6 +11,7 @@ class DetailReturnCustomer extends Model
     protected $table = 'detail_return_customers';
     protected $fillable = [
         'id_return_customer',
+        'id_barang',
         'quantity',
         'harga',
         'subtotal',
@@ -19,5 +20,10 @@ class DetailReturnCustomer extends Model
     public function returnCustomer()
     {
         return $this->belongsTo(ReturnCustomer::class, 'id_return_customer', 'id_return_customer');
+    }
+
+        public function barang()
+    {
+        return $this->belongsTo(Barang::class, 'id_barang', 'id_barang');
     }
 }

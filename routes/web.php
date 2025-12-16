@@ -128,19 +128,31 @@ Route::post('/kasir/modal/store', [PengelolaanModalController::class, 'kasirStor
 Route::resource('data-penjualan', DataTransPenjualanController::class);
 
 // Return Customer Routes
-Route::get('/return/create', [ReturnCustomerController::class, 'create'])->name('return.create');
-Route::post('/return/add-item', [ReturnCustomerController::class, 'addItem'])->name('return.addItem');
-Route::get('/return/remove-item/{index}', [ReturnCustomerController::class, 'removeItem'])->name('return.removeItem');
-Route::get('/return/clear-items', [ReturnCustomerController::class, 'clearItems'])->name('return.clearItems');
-Route::post('/return/store', [ReturnCustomerController::class, 'store'])->name('return.store');
+Route::middleware(['auth'])->group(function () {
+    Route::get('/return', [ReturnCustomerController::class, 'create'])->name('return.create');
+    Route::post('/return/get-barang', [ReturnCustomerController::class, 'getBarang'])->name('return.getBarang');
+    Route::post('/return/add-item', [ReturnCustomerController::class, 'addItem'])->name('return.addItem');
+    Route::get('/return/remove-item/{index}', [ReturnCustomerController::class, 'removeItem'])->name('return.removeItem');
+    Route::get('/return/clear-items', [ReturnCustomerController::class, 'clearItems'])->name('return.clearItems');
+    Route::post('/return/store', [ReturnCustomerController::class, 'store'])->name('return.store');
+    Route::get('/return/search-barang', [ReturnCustomerController::class, 'searchBarang'])->name('return.searchBarang');
+    Route::get('/return/search-nota', [ReturnCustomerController::class, 'searchNota'])->name('return.searchNota');
+    Route::post('/return/set-penjualan', [ReturnCustomerController::class, 'setPenjualan'])->name('return.setPenjualan');
+    Route::get('/return/search-barang-penjualan', [ReturnCustomerController::class, 'searchBarangFromPenjualan'])->name('return.searchBarangFromPenjualan');
+    Route::post('/return/get-barang-penjualan', [ReturnCustomerController::class, 'getBarangFromPenjualan'])->name('return.getBarangFromPenjualan');
+});
 
 // kategori pembayaran routes
 Route::resource('ktg-pembayaran',KtgPembayaranController::class);
 //end kategori pembayaran routes
 
 
+
+
 Route::get('/data-pembelian', [DataPembelianController::class, 'index'])->name('pembelian.index');
 Route::get('/detail-pembelian/{id}', [DataPembelianController::class, 'detail'])->name('pembelian.detail');
 Route::delete('/pembelian/{id}', [DataPembelianController::class, 'destroy'])->name('pembelian.destroy');
+
+
 
 
