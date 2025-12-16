@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\KtgPembayaran;
 use App\Models\Penjualan;
 use Illuminate\Http\Request;
 
@@ -64,16 +65,37 @@ class DataTransPenjualanController extends Controller
      */
     public function edit(string $id)
     {
-        //
+         $penjualan = Penjualan::with(['user', 'member', 'ktgPembayaran'])
+            ->findOrFail($id);
+
+        $totalBelanja = $penjualan->detailPenjualan()->sum('subtotal');
+        $metodePembayaran = KtgPembayaran::all();
+
+        return view('content.data-transaksi-penjualan.edit', compact(
+            'penjualan',
+            'metodePembayaran',
+            'totalBelanja'
+        ));
     }
 
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, string $id)
-    {
-        //
-    }
+    public function update(Request $request, Penjualan $data_penjualan)
+{
+    $request->validate([
+        'ktg_pembayaran_id' => 'required|exists:ktg_pembayaran,id_ktg_pembayaran'
+    ]);
+
+    $data_penjualan->update([
+        'id_ktg_pembayaran' => $request->ktg_pembayaran_id
+    ]);
+
+    return redirect()
+        ->route('data-penjualan.index')
+        ->with('success', 'Metode pembayaran berhasil diubah');
+}
+
 
     /**
      * Remove the specified resource from storage.

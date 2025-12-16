@@ -82,7 +82,7 @@
                                     </a>
 
 
-                                    <a href="#" class="btn btn-warning btn-sm">
+                                    <a href="{{ route('data-penjualan.edit', $item) }}" class="btn btn-warning btn-sm">
                                         <i class="fa fa-pencil-alt"></i>
                                     </a>
                                 </div>
