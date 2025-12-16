@@ -86,6 +86,20 @@
                     <span class="sidebar-mini-icon">
                         <i class="fa fa-ellipsis-h"></i>
                     </span>
+                    <h4 class="text-section">Data Transaksi</h4>
+                </li>
+
+                <li class="nav-item {{ request()->routeIs('data-penjualan.*') ? 'active' : '' }}">
+                    <a href="/data-penjualan">
+                        <i class="fas fa-file-invoice"></i>
+                        <p>Data Penjualan</p>
+                    </a>
+                </li>
+
+                <li class="nav-section">
+                    <span class="sidebar-mini-icon">
+                        <i class="fa fa-ellipsis-h"></i>
+                    </span>
                     <h4 class="text-section">Stok & Inventori</h4>
                 </li>
                 <li class="nav-item {{ request()->routeIs('stok.*') ? 'active' : '' }}">

@@ -34,4 +34,10 @@ class Penjualan extends Model
     {
         return $this->belongsTo(KtgPembayaran::class, 'id_ktg_pembayaran','id_ktg_pembayaran');
     }
+
+    public function detailPenjualan()
+    {
+        return $this->hasMany(DetailPenjualan::class, 'id_penjualan', 'id_penjualan');
+    }
+
 }
