@@ -37,4 +37,10 @@ class Penjualan extends Model
     {
         return $this->hasMany(ReturnCustomer::class, 'id_penjualan', 'id_penjualan');
     }
+
+    public function detailPenjualan()
+    {
+        return $this->hasMany(DetailPenjualan::class, 'id_penjualan', 'id_penjualan');
+    }
+
 }
