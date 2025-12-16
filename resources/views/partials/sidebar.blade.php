@@ -158,6 +158,12 @@
                         <p>Catatan Pengembangan</p>
                     </a>
                 </li>
+                <li class="nav-item {{ request()->routeIs('info-rokok.index.*') ? 'active' : '' }}">
+                    <a href="{{ route('info-rokok.index') }}">
+                        <i class="fas fa-smoking"></i>
+                        <p>Info Rokok</p>
+                    </a>
+                </li>
                 <li class="nav-item">
                     <a href="#">
                         <i class="fas fa-shopping-cart"></i>

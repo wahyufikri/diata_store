@@ -19,6 +19,7 @@ use App\Http\Controllers\DataMemberController;
 use App\Http\Controllers\KategoriBarangController;
 use App\Http\Controllers\BarangController;
 use App\Http\Controllers\DataTransPenjualanController;
+use App\Http\Controllers\InfoRokokController;
 use App\Http\Controllers\KtgPembayaranController;
 use App\Http\Controllers\StokController;
 
@@ -144,3 +145,8 @@ Route::middleware(['auth'])->group(function () {
 // kategori pembayaran routes
 Route::resource('ktg-pembayaran',KtgPembayaranController::class);
 //end kategori pembayaran routes
+
+// Informasi Rokok Route
+Route::get('/informasi-rokok', [InfoRokokController::class, 'index'])->name('info-rokok.index');
+Route::get('/info-rokok/export-excel', [InfoRokokController::class, 'exportExcel'])->name('info-rokok.excel');
+Route::get('/info-rokok/cetak-pdf', [InfoRokokController::class, 'print'])->name('info-rokok.print');
