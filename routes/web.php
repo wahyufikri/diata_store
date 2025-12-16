@@ -18,6 +18,7 @@ use App\Http\Controllers\DataMemberController;
 
 use App\Http\Controllers\KategoriBarangController;
 use App\Http\Controllers\BarangController;
+use App\Http\Controllers\DataPembelianController;
 use App\Http\Controllers\StokController;
 
 use App\Http\Controllers\PermintaanKonsumenController;
@@ -129,4 +130,10 @@ Route::post('/return/add-item', [ReturnCustomerController::class, 'addItem'])->n
 Route::get('/return/remove-item/{index}', [ReturnCustomerController::class, 'removeItem'])->name('return.removeItem');
 Route::get('/return/clear-items', [ReturnCustomerController::class, 'clearItems'])->name('return.clearItems');
 Route::post('/return/store', [ReturnCustomerController::class, 'store'])->name('return.store');
+
+
+Route::get('/data-pembelian', [DataPembelianController::class, 'index'])->name('pembelian.index');
+Route::get('/detail-pembelian/{id}', [DataPembelianController::class, 'detail'])->name('pembelian.detail');
+Route::delete('/pembelian/{id}', [DataPembelianController::class, 'destroy'])->name('pembelian.destroy');
+
 

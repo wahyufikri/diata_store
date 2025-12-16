@@ -118,6 +118,13 @@
                     </a>
                 </li>
 
+                <li class="nav-item {{ request()->routeIs('data-pembelian.*') ? 'active' : '' }}">
+                    <a href="{{ url('/data-pembelian') }}">
+                        <i class="fas fa-coins"></i>
+                        <p>Data Pembelian</p>
+                    </a>
+                </li>
+
                 <li class="nav-section">
                     <span class="sidebar-mini-icon">
                         <i class="fa fa-ellipsis-h"></i>
