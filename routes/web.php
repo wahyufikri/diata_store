@@ -19,13 +19,14 @@ use App\Http\Controllers\DataMemberController;
 use App\Http\Controllers\KategoriBarangController;
 use App\Http\Controllers\BarangController;
 use App\Http\Controllers\DataTransPenjualanController;
+use App\Http\Controllers\KtgPembayaranController;
 use App\Http\Controllers\StokController;
 
 use App\Http\Controllers\PermintaanKonsumenController;
 
 use App\Http\Controllers\SatuanController;
 use App\Http\Controllers\PengelolaanModalController;
-
+use App\Http\Controllers\ReturnCustomerController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -124,4 +125,15 @@ Route::get('/kasir/modal/create', [PengelolaanModalController::class, 'kasirCrea
 Route::post('/kasir/modal/store', [PengelolaanModalController::class, 'kasirStore'])->name('pengelolaan_modal.kasir_store');
 
 Route::resource('data-penjualan', DataTransPenjualanController::class);
+
+// Return Customer Routes
+Route::get('/return/create', [ReturnCustomerController::class, 'create'])->name('return.create');
+Route::post('/return/add-item', [ReturnCustomerController::class, 'addItem'])->name('return.addItem');
+Route::get('/return/remove-item/{index}', [ReturnCustomerController::class, 'removeItem'])->name('return.removeItem');
+Route::get('/return/clear-items', [ReturnCustomerController::class, 'clearItems'])->name('return.clearItems');
+Route::post('/return/store', [ReturnCustomerController::class, 'store'])->name('return.store');
+
+// kategori pembayaran routes
+Route::resource('ktg-pembayaran',KtgPembayaranController::class);
+//end kategori pembayaran routes
 
