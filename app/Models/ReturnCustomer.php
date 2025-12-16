@@ -13,6 +13,7 @@ class ReturnCustomer extends Model
     protected $fillable = [
         'no_nota',
         'id_user',
+        'id_penjualan',
         'tanggal',
         'total_return',
     ];
@@ -25,5 +26,10 @@ class ReturnCustomer extends Model
     public function user()
     {
         return $this->belongsTo(User::class, 'id_user', 'id');
+    }
+
+    public function penjualan()
+    {
+        return $this->belongsTo(Penjualan::class, 'id_penjualan', 'id_penjualan');
     }
 }

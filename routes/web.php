@@ -18,6 +18,7 @@ use App\Http\Controllers\DataMemberController;
 
 use App\Http\Controllers\KategoriBarangController;
 use App\Http\Controllers\BarangController;
+use App\Http\Controllers\KtgPembayaranController;
 use App\Http\Controllers\StokController;
 
 use App\Http\Controllers\PermintaanKonsumenController;
@@ -110,6 +111,7 @@ Route::get('barang/satuan', [BarangController::class, 'satuanSelect2'])
     ->name('barang.satuan');
 Route::get('barang/export-excel', [BarangController::class, 'exportExcel'])
     ->name('barang.export-excel');
+Route::post('/barang/import', [BarangController::class, 'import'])->name('barang.import');
 Route::resource('barang',BarangController::class);
 // End of Barang Routes
 
@@ -131,4 +133,12 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/return/clear-items', [ReturnCustomerController::class, 'clearItems'])->name('return.clearItems');
     Route::post('/return/store', [ReturnCustomerController::class, 'store'])->name('return.store');
     Route::get('/return/search-barang', [ReturnCustomerController::class, 'searchBarang'])->name('return.searchBarang');
+    Route::get('/return/search-nota', [ReturnCustomerController::class, 'searchNota'])->name('return.searchNota');
+    Route::post('/return/set-penjualan', [ReturnCustomerController::class, 'setPenjualan'])->name('return.setPenjualan');
+    Route::get('/return/search-barang-penjualan', [ReturnCustomerController::class, 'searchBarangFromPenjualan'])->name('return.searchBarangFromPenjualan');
+    Route::post('/return/get-barang-penjualan', [ReturnCustomerController::class, 'getBarangFromPenjualan'])->name('return.getBarangFromPenjualan');
 });
+
+// kategori pembayaran routes
+Route::resource('ktg-pembayaran',KtgPembayaranController::class);
+//end kategori pembayaran routes

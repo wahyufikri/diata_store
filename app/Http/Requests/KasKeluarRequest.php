@@ -39,6 +39,7 @@ class KasKeluarRequest extends FormRequest
             'jumlah_pengeluaran.min'      => 'Jumlah pengeluaran minimal 0.',
 
             'keterangan.string'      => 'Keterangan harus berupa teks.',
+            'keterangan.required'      => 'Keterangan wajib diisi.',
         ];
     }
 }
