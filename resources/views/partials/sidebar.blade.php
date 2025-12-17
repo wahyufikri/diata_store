@@ -146,6 +146,12 @@
                         <p>Return Customer</p>
                     </a>
                 </li>
+                <li class="nav-item {{ request()->routeIs('return_supplier.*') ? 'active' : '' }}">
+                    <a href="{{ route('return_supplier.index') }}">
+                        <i class="fas fa-undo-alt"></i>
+                        <p>Return Supplier</p>
+                    </a>
+                </li>
                 <li class="nav-item {{ request()->routeIs('buku-kas.*') ? 'active' : '' }}">
                     <a href="{{ route('buku-kas.index') }}">
                         <i class="fas fa-book-open"></i>
