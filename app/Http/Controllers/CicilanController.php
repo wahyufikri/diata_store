@@ -40,10 +40,10 @@ class CicilanController extends Controller
             'keterangan'    => 'required|string'
         ]);
 
-        $pembelian = Pembelian::with('cicilan')->findOrFail($id);
+        $pembelian = Pembelian::with('cicilan', 'details')->findOrFail($id);
 
         $totalDibayar = $pembelian->cicilan->sum('jumlah_bayar');
-        $sisaBayar    = $pembelian->total_pembelian - $totalDibayar;
+        $sisaBayar    = $pembelian->details->sum('sub_total') - $totalDibayar;
 
         if ($request->jumlah_bayar > $sisaBayar) {
             return back()
@@ -59,7 +59,7 @@ class CicilanController extends Controller
         ]);
 
         return redirect()
-            ->route('cicilan.index', $pembelian->id_pembelian)
+            ->route('pembayaran.detail', $pembelian->id_pembelian)
             ->with('success', 'Pembayaran berhasil disimpan');
     }
 

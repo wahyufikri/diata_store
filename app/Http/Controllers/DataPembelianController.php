@@ -125,7 +125,7 @@ class DataPembelianController extends Controller
 
 public function detailPembayaran($id)
 {
-    $pembelian = Pembelian::with(['supplier', 'cicilan'])
+    $pembelian = Pembelian::with(['supplier', 'cicilan', 'details'])
         ->findOrFail($id);
 
     return view('content.data_transaksi_pembelian.cicilan', compact('pembelian'));

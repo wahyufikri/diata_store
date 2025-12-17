@@ -39,7 +39,7 @@
                         <td>
                             :
                             Rp
-                            {{ number_format($pembelian->total_pembelian - $pembelian->cicilan->sum('jumlah_bayar'), 0, ',', '.') }}
+                            {{ number_format($pembelian->details->sum('sub_total') - $pembelian->cicilan->sum('jumlah_bayar'), 0, ',', '.') }}
                         </td>
                     </tr>
                 </table>
