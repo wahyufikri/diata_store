@@ -12,7 +12,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('pembelian', function (Blueprint $table) {
-            $table->id('id_pembelian');
+            $table->id('id_pembelian', 50);
             $table->unsignedBigInteger('id_user');
             $table->string('no_nota')->unique();
             $table->date('tanggal');
@@ -23,6 +23,7 @@ return new class extends Migration
 
             $table->foreign('id_user')->references('id')->on('users');
             $table->foreign('id_supplier')->references('id_supplier')->on('supliers');
+
         });
 
     }

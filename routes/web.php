@@ -18,6 +18,10 @@ use App\Http\Controllers\DataMemberController;
 
 use App\Http\Controllers\KategoriBarangController;
 use App\Http\Controllers\BarangController;
+use App\Http\Controllers\CicilanController;
+use App\Http\Controllers\DataTransPenjualanController;
+use App\Http\Controllers\InfoRokokController;
+use App\Http\Controllers\DataPembelianController;
 use App\Http\Controllers\KtgPembayaranController;
 use App\Http\Controllers\StokController;
 
@@ -26,6 +30,9 @@ use App\Http\Controllers\PermintaanKonsumenController;
 use App\Http\Controllers\SatuanController;
 use App\Http\Controllers\PengelolaanModalController;
 use App\Http\Controllers\PenjualanController;
+
+use App\Http\Controllers\PembelianController;
+
 use App\Http\Controllers\ReturnCustomerController;
 use Illuminate\Support\Facades\Route;
 
@@ -124,13 +131,56 @@ Route::resource('pengelolaan_modal', PengelolaanModalController::class);
 Route::get('/kasir/modal/create', [PengelolaanModalController::class, 'kasirCreate'])->name('pengelolaan_modal.kasir_create');
 Route::post('/kasir/modal/store', [PengelolaanModalController::class, 'kasirStore'])->name('pengelolaan_modal.kasir_store');
 
+// pembelian
+
+
+
+
+
+Route::middleware('auth')
+    ->prefix('pembelian')
+    ->name('pembelian.')
+    ->group(function () {
+
+        Route::get('/data-pembelian', [DataPembelianController::class, 'index'])->name('index');
+        Route::get('/create', [PembelianController::class, 'create'])->name('create');
+
+        Route::post('/cart/add', [PembelianController::class, 'cartAdd'])->name('cart.add');
+        Route::post('/cart/remove', [PembelianController::class, 'cartRemove'])->name('cart.remove');
+        Route::post('/cart/clear', [PembelianController::class, 'cartClear'])->name('cart.clear');
+
+        Route::post('/store', [PembelianController::class, 'store'])->name('store');
+
+        Route::get('/{id}', [PembelianController::class, 'show'])->name('show');
+        Route::post('/session/supplier', [PembelianController::class, 'setSupplierSession'])
+                ->name('session.supplier');
+
+    });
+
+
+Route::middleware('auth')->get('/ajax/barang/lookup', [PembelianController::class, 'ajaxBarangLookup'])
+    ->name('ajax.barang.lookup');
+Route::middleware('auth')->get('/ajax/barang/search', [PembelianController::class, 'ajaxBarangSearch'])
+    ->name('ajax.barang.search');
+
+
+
+Route::resource('data-penjualan', DataTransPenjualanController::class);
 
 // Return Customer Routes
-Route::get('/return/create', [ReturnCustomerController::class, 'create'])->name('return.create');
-Route::post('/return/add-item', [ReturnCustomerController::class, 'addItem'])->name('return.addItem');
-Route::get('/return/remove-item/{index}', [ReturnCustomerController::class, 'removeItem'])->name('return.removeItem');
-Route::get('/return/clear-items', [ReturnCustomerController::class, 'clearItems'])->name('return.clearItems');
-Route::post('/return/store', [ReturnCustomerController::class, 'store'])->name('return.store');
+Route::middleware(['auth'])->group(function () {
+    Route::get('/return', [ReturnCustomerController::class, 'create'])->name('return.create');
+    Route::post('/return/get-barang', [ReturnCustomerController::class, 'getBarang'])->name('return.getBarang');
+    Route::post('/return/add-item', [ReturnCustomerController::class, 'addItem'])->name('return.addItem');
+    Route::get('/return/remove-item/{index}', [ReturnCustomerController::class, 'removeItem'])->name('return.removeItem');
+    Route::get('/return/clear-items', [ReturnCustomerController::class, 'clearItems'])->name('return.clearItems');
+    Route::post('/return/store', [ReturnCustomerController::class, 'store'])->name('return.store');
+    Route::get('/return/search-barang', [ReturnCustomerController::class, 'searchBarang'])->name('return.searchBarang');
+    Route::get('/return/search-nota', [ReturnCustomerController::class, 'searchNota'])->name('return.searchNota');
+    Route::post('/return/set-penjualan', [ReturnCustomerController::class, 'setPenjualan'])->name('return.setPenjualan');
+    Route::get('/return/search-barang-penjualan', [ReturnCustomerController::class, 'searchBarangFromPenjualan'])->name('return.searchBarangFromPenjualan');
+    Route::post('/return/get-barang-penjualan', [ReturnCustomerController::class, 'getBarangFromPenjualan'])->name('return.getBarangFromPenjualan');
+});
 
 // kategori pembayaran routes
 Route::resource('ktg-pembayaran',KtgPembayaranController::class);
@@ -139,4 +189,24 @@ Route::resource('ktg-pembayaran',KtgPembayaranController::class);
 //penjualan routes
 Route::resource('penjualan', PenjualanController::class);
 //end penjualan routes
+// Informasi Rokok Route
+Route::get('/informasi-rokok', [InfoRokokController::class, 'index'])->name('info-rokok.index');
+Route::get('/info-rokok/export-excel', [InfoRokokController::class, 'exportExcel'])->name('info-rokok.excel');
+Route::get('/info-rokok/cetak-pdf', [InfoRokokController::class, 'print'])->name('info-rokok.print');
+
+
+
+
+Route::get('/data-pembelian', [DataPembelianController::class, 'index'])->name('index');
+Route::get('/detail-pembelian/{id}', [DataPembelianController::class, 'detail'])->name('pembelian.detail');
+Route::delete('/pembelian/{id}', [DataPembelianController::class, 'destroy'])->name('pembelian.destroy');
+Route::get('/detail-pembayaran/{id}', [DataPembelianController::class, 'detailPembayaran'])->name('pembayaran.detail');
+
+
+Route::resource('pembelian.cicilan', CicilanController::class)->only(['create', 'store', 'destroy']);
+
+
+
+
+
 

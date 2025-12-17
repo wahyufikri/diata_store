@@ -42,5 +42,9 @@ class Barang extends Model
     {
         return $this->hasMany(DetailPembelian::class, 'id_barang', 'id_barang');
     }
+    public function stok()
+    {
+        return $this->hasMany(Stok::class, 'id_barang', 'id_barang');
+    }
 
 }
