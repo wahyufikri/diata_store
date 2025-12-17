@@ -4800,7 +4800,12 @@ namespace App\Models {
      *
      * @property \Illuminate\Support\Carbon|null $updated_at
      * @property \Illuminate\Support\Carbon|null $created_at
-     * @property float|null $diskon
+     * @property float $kembalian
+     * @property float $jumlah_bayar
+     * @property float $total_pembayaran
+     * @property float|null $diskon_rupiah
+     * @property float $sub_total_pembayaran
+     * @property float|null $diskon_persen
      * @property mixed $id_ktg_pembayaran
      * @property mixed $id_member
      * @property string $tanggal
@@ -4817,7 +4822,12 @@ namespace App\Models {
      * @method static \Illuminate\Database\Eloquent\Builder<Penjualan>|Penjualan whereTanggal($value)
      * @method static \Illuminate\Database\Eloquent\Builder<Penjualan>|Penjualan whereIdMember($value)
      * @method static \Illuminate\Database\Eloquent\Builder<Penjualan>|Penjualan whereIdKtgPembayaran($value)
-     * @method static \Illuminate\Database\Eloquent\Builder<Penjualan>|Penjualan whereDiskon($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<Penjualan>|Penjualan whereDiskonPersen($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<Penjualan>|Penjualan whereSubTotalPembayaran($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<Penjualan>|Penjualan whereDiskonRupiah($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<Penjualan>|Penjualan whereTotalPembayaran($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<Penjualan>|Penjualan whereJumlahBayar($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<Penjualan>|Penjualan whereKembalian($value)
      * @method static \Illuminate\Database\Eloquent\Builder<Penjualan>|Penjualan whereCreatedAt($value)
      * @method static \Illuminate\Database\Eloquent\Builder<Penjualan>|Penjualan whereUpdatedAt($value)
      * @method static \Illuminate\Database\Eloquent\Builder<Penjualan>|Penjualan newModelQuery()

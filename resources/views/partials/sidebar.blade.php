@@ -107,6 +107,12 @@
                     </span>
                     <h4 class="text-section">Transaksi</h4>
                 </li>
+                <li class="nav-item {{ request()->routeIs('penjualan.create') ? 'active' : '' }}">
+                    <a href="{{ route('penjualan.create') }}">
+                        <i class="fas fa-shopping-cart"></i>
+                        <p>Penjualan</p>
+                    </a>
+                </li>
                 <li class="nav-item {{ request()->routeIs('return.*') ? 'active' : '' }}">
                     <a href="{{ route('return.create') }}">
                         <i class="fas fa-undo-alt"></i>
@@ -142,12 +148,6 @@
                     <a href="{{ route('pengembangan_usaha.index') }}">
                         <i class="fas fa-chart-line"></i>
                         <p>Catatan Pengembangan</p>
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a href="#">
-                        <i class="fas fa-shopping-cart"></i>
-                        <p>Penjualan</p>
                     </a>
                 </li>
                 {{-- <li class="nav-item">

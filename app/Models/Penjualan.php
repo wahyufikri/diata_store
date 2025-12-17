@@ -14,7 +14,12 @@ class Penjualan extends Model
         'tanggal',
         'id_member',
         'id_ktg_pembayaran',
-        'diskon',
+        'diskon_persen',
+        'sub_total_pembayaran',
+        'diskon_rupiah',
+        'total_pembayaran',
+        'jumlah_bayar',
+        'kembalian',
     ];
     public $timestamps = true;
     public function user()

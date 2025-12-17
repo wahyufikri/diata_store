@@ -25,6 +25,7 @@ use App\Http\Controllers\PermintaanKonsumenController;
 
 use App\Http\Controllers\SatuanController;
 use App\Http\Controllers\PengelolaanModalController;
+use App\Http\Controllers\PenjualanController;
 use App\Http\Controllers\ReturnCustomerController;
 use Illuminate\Support\Facades\Route;
 
@@ -50,7 +51,7 @@ Route::resource('pengembangan_usaha', PengembanganUsahaController::class);
 Route::resource('kategori-penjualan', KategoriPenjualanController::class);
 
 Route::get('/form',function () {
-    return view('input-form');
+    return view('template');
 });
 Route::get('/table', function () {
     return view('table');
@@ -134,4 +135,8 @@ Route::post('/return/store', [ReturnCustomerController::class, 'store'])->name('
 // kategori pembayaran routes
 Route::resource('ktg-pembayaran',KtgPembayaranController::class);
 //end kategori pembayaran routes
+
+//penjualan routes
+Route::resource('penjualan', PenjualanController::class);
+//end penjualan routes
 
