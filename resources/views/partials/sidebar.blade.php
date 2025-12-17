@@ -102,6 +102,13 @@
                     </a>
                 </li>
 
+                <li class="nav-item {{ request()->routeIs('data_return_customer.*') ? 'active' : '' }}">
+                    <a href="/data_return_customer">
+                        <i class="fas fa-file-invoice"></i>
+                        <p>Data Return Customer</p>
+                    </a>
+                </li>
+
                 <li class="nav-section">
                     <span class="sidebar-mini-icon">
                         <i class="fa fa-ellipsis-h"></i>

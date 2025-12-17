@@ -17,6 +17,7 @@ class DetailPenjualan extends Model
         'subtotal',
     ];
     public $timestamps = true;
+    
     public function penjualan()
     {
         return $this->belongsTo(Penjualan::class, 'id_penjualan', 'id_penjualan');
