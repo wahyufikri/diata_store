@@ -660,47 +660,10 @@ namespace App\Models {
     /**
      * App\Models\CicilanPembayaran
      *
-     * @property \Illuminate\Support\Carbon|null $updated_at
-     * @property \Illuminate\Support\Carbon|null $created_at
-     * @property string|null $keterangan
-     * @property float $jumlah_bayar
-     * @property string $tanggal_bayar
-     * @property mixed $id_pembelian
-     * @property int $id_cicilan
      * @property-read \App\Models\Pembelian $pembelian
-     * @method static \Illuminate\Database\Eloquent\Builder<CicilanPembayaran>|CicilanPembayaran whereIdCicilan($value)
-     * @method static \Illuminate\Database\Eloquent\Builder<CicilanPembayaran>|CicilanPembayaran whereIdPembelian($value)
-     * @method static \Illuminate\Database\Eloquent\Builder<CicilanPembayaran>|CicilanPembayaran whereTanggalBayar($value)
-     * @method static \Illuminate\Database\Eloquent\Builder<CicilanPembayaran>|CicilanPembayaran whereJumlahBayar($value)
-     * @method static \Illuminate\Database\Eloquent\Builder<CicilanPembayaran>|CicilanPembayaran whereKeterangan($value)
-     * @method static \Illuminate\Database\Eloquent\Builder<CicilanPembayaran>|CicilanPembayaran whereCreatedAt($value)
-     * @method static \Illuminate\Database\Eloquent\Builder<CicilanPembayaran>|CicilanPembayaran whereUpdatedAt($value)
      * @method static \Illuminate\Database\Eloquent\Builder<CicilanPembayaran>|CicilanPembayaran newModelQuery()
      * @method static \Illuminate\Database\Eloquent\Builder<CicilanPembayaran>|CicilanPembayaran newQuery()
      * @method static \Illuminate\Database\Eloquent\Builder<CicilanPembayaran>|CicilanPembayaran query()
-     * App\Models\DataMember
-     *
-     * @property \Illuminate\Support\Carbon|null $updated_at
-     * @property \Illuminate\Support\Carbon|null $created_at
-     * @property string $tanggal_daftar
-     * @property mixed $poin
-     * @property mixed $jenis_kelamin
-     * @property string $no_telp
-     * @property string $nama_lengkap
-     * @property string $kode_member
-     * @property int $id_member
-     * @method static \Illuminate\Database\Eloquent\Builder<DataMember>|DataMember whereIdMember($value)
-     * @method static \Illuminate\Database\Eloquent\Builder<DataMember>|DataMember whereKodeMember($value)
-     * @method static \Illuminate\Database\Eloquent\Builder<DataMember>|DataMember whereNamaLengkap($value)
-     * @method static \Illuminate\Database\Eloquent\Builder<DataMember>|DataMember whereNoTelp($value)
-     * @method static \Illuminate\Database\Eloquent\Builder<DataMember>|DataMember whereJenisKelamin($value)
-     * @method static \Illuminate\Database\Eloquent\Builder<DataMember>|DataMember wherePoin($value)
-     * @method static \Illuminate\Database\Eloquent\Builder<DataMember>|DataMember whereTanggalDaftar($value)
-     * @method static \Illuminate\Database\Eloquent\Builder<DataMember>|DataMember whereCreatedAt($value)
-     * @method static \Illuminate\Database\Eloquent\Builder<DataMember>|DataMember whereUpdatedAt($value)
-     * @method static \Illuminate\Database\Eloquent\Builder<DataMember>|DataMember newModelQuery()
-     * @method static \Illuminate\Database\Eloquent\Builder<DataMember>|DataMember newQuery()
-     * @method static \Illuminate\Database\Eloquent\Builder<DataMember>|DataMember query()
      * @method static mixed select($columns)
      * @method static mixed selectSub($query, $as)
      * @method static mixed selectRaw($expression, array $bindings)
@@ -1022,37 +985,6 @@ namespace App\Models {
      * @method static \Illuminate\Database\Eloquent\Builder<DataMember>|DataMember newModelQuery()
      * @method static \Illuminate\Database\Eloquent\Builder<DataMember>|DataMember newQuery()
      * @method static \Illuminate\Database\Eloquent\Builder<DataMember>|DataMember query()
-    class DataMember extends \Illuminate\Database\Eloquent\Model
-    {
-        //
-    }
-
-    /**
-     * App\Models\DetailPembelian
-     *
-     * @property \Illuminate\Support\Carbon|null $updated_at
-     * @property \Illuminate\Support\Carbon|null $created_at
-     * @property float $sub_total
-     * @property float $diskon
-     * @property float $harga_beli
-     * @property mixed $qty
-     * @property mixed $id_barang
-     * @property mixed $id_pembelian
-     * @property int $id_dtl_pembelian
-     * @property-read \App\Models\Pembelian $pembelian
-     * @property-read \App\Models\Barang $barang
-     * @method static \Illuminate\Database\Eloquent\Builder<DetailPembelian>|DetailPembelian whereIdDtlPembelian($value)
-     * @method static \Illuminate\Database\Eloquent\Builder<DetailPembelian>|DetailPembelian whereIdPembelian($value)
-     * @method static \Illuminate\Database\Eloquent\Builder<DetailPembelian>|DetailPembelian whereIdBarang($value)
-     * @method static \Illuminate\Database\Eloquent\Builder<DetailPembelian>|DetailPembelian whereQty($value)
-     * @method static \Illuminate\Database\Eloquent\Builder<DetailPembelian>|DetailPembelian whereHargaBeli($value)
-     * @method static \Illuminate\Database\Eloquent\Builder<DetailPembelian>|DetailPembelian whereDiskon($value)
-     * @method static \Illuminate\Database\Eloquent\Builder<DetailPembelian>|DetailPembelian whereSubTotal($value)
-     * @method static \Illuminate\Database\Eloquent\Builder<DetailPembelian>|DetailPembelian whereCreatedAt($value)
-     * @method static \Illuminate\Database\Eloquent\Builder<DetailPembelian>|DetailPembelian whereUpdatedAt($value)
-     * @method static \Illuminate\Database\Eloquent\Builder<DetailPembelian>|DetailPembelian newModelQuery()
-     * @method static \Illuminate\Database\Eloquent\Builder<DetailPembelian>|DetailPembelian newQuery()
-     * @method static \Illuminate\Database\Eloquent\Builder<DetailPembelian>|DetailPembelian query()
      * @method static mixed select($columns)
      * @method static mixed selectSub($query, $as)
      * @method static mixed selectRaw($expression, array $bindings)
@@ -1376,6 +1308,298 @@ namespace App\Models {
      * @method static \Illuminate\Database\Eloquent\Builder<DetailPembelian>|DetailPembelian newModelQuery()
      * @method static \Illuminate\Database\Eloquent\Builder<DetailPembelian>|DetailPembelian newQuery()
      * @method static \Illuminate\Database\Eloquent\Builder<DetailPembelian>|DetailPembelian query()
+     * @method static mixed select($columns)
+     * @method static mixed selectSub($query, $as)
+     * @method static mixed selectRaw($expression, array $bindings)
+     * @method static mixed fromSub($query, $as)
+     * @method static mixed fromRaw($expression, $bindings)
+     * @method static mixed createSub($query)
+     * @method static mixed parseSub($query)
+     * @method static mixed prependDatabaseNameIfCrossDatabaseQuery($query)
+     * @method static mixed addSelect($column)
+     * @method static mixed distinct()
+     * @method static mixed from($table, $as)
+     * @method static mixed useIndex($index)
+     * @method static mixed forceIndex($index)
+     * @method static mixed ignoreIndex($index)
+     * @method static mixed join($table, $first, $operator, $second, $type, $where)
+     * @method static mixed joinWhere($table, $first, $operator, $second, $type)
+     * @method static mixed joinSub($query, $as, $first, $operator, $second, $type, $where)
+     * @method static mixed joinLateral($query, string $as, string $type)
+     * @method static mixed leftJoinLateral($query, string $as)
+     * @method static mixed leftJoin($table, $first, $operator, $second)
+     * @method static mixed leftJoinWhere($table, $first, $operator, $second)
+     * @method static mixed leftJoinSub($query, $as, $first, $operator, $second)
+     * @method static mixed rightJoin($table, $first, $operator, $second)
+     * @method static mixed rightJoinWhere($table, $first, $operator, $second)
+     * @method static mixed rightJoinSub($query, $as, $first, $operator, $second)
+     * @method static mixed crossJoin($table, $first, $operator, $second)
+     * @method static mixed crossJoinSub($query, $as)
+     * @method static mixed newJoinClause(self $parentQuery, $type, $table)
+     * @method static mixed newJoinLateralClause(self $parentQuery, $type, $table)
+     * @method static mixed mergeWheres($wheres, $bindings)
+     * @method static mixed where($column, $operator, $value, $boolean)
+     * @method static mixed addArrayOfWheres($column, $boolean, $method)
+     * @method static mixed prepareValueAndOperator($value, $operator, $useDefault)
+     * @method static mixed invalidOperatorAndValue($operator, $value)
+     * @method static mixed invalidOperator($operator)
+     * @method static mixed isBitwiseOperator($operator)
+     * @method static mixed orWhere($column, $operator, $value)
+     * @method static mixed whereNot($column, $operator, $value, $boolean)
+     * @method static mixed orWhereNot($column, $operator, $value)
+     * @method static mixed whereColumn($first, $operator, $second, $boolean)
+     * @method static mixed orWhereColumn($first, $operator, $second)
+     * @method static mixed whereRaw($sql, $bindings, $boolean)
+     * @method static mixed orWhereRaw($sql, $bindings)
+     * @method static mixed whereLike($column, $value, $caseSensitive, $boolean, $not)
+     * @method static mixed orWhereLike($column, $value, $caseSensitive)
+     * @method static mixed whereNotLike($column, $value, $caseSensitive, $boolean)
+     * @method static mixed orWhereNotLike($column, $value, $caseSensitive)
+     * @method static mixed whereIn($column, $values, $boolean, $not)
+     * @method static mixed orWhereIn($column, $values)
+     * @method static mixed whereNotIn($column, $values, $boolean)
+     * @method static mixed orWhereNotIn($column, $values)
+     * @method static mixed whereIntegerInRaw($column, $values, $boolean, $not)
+     * @method static mixed orWhereIntegerInRaw($column, $values)
+     * @method static mixed whereIntegerNotInRaw($column, $values, $boolean)
+     * @method static mixed orWhereIntegerNotInRaw($column, $values)
+     * @method static mixed whereNull($columns, $boolean, $not)
+     * @method static mixed orWhereNull($column)
+     * @method static mixed whereNotNull($columns, $boolean)
+     * @method static mixed whereBetween($column, iterable $values, $boolean, $not)
+     * @method static mixed whereBetweenColumns($column, array $values, $boolean, $not)
+     * @method static mixed orWhereBetween($column, iterable $values)
+     * @method static mixed orWhereBetweenColumns($column, array $values)
+     * @method static mixed whereNotBetween($column, iterable $values, $boolean)
+     * @method static mixed whereNotBetweenColumns($column, array $values, $boolean)
+     * @method static mixed orWhereNotBetween($column, iterable $values)
+     * @method static mixed orWhereNotBetweenColumns($column, array $values)
+     * @method static mixed whereValueBetween($value, array $columns, $boolean, $not)
+     * @method static mixed orWhereValueBetween($value, array $columns)
+     * @method static mixed whereValueNotBetween($value, array $columns, $boolean)
+     * @method static mixed orWhereValueNotBetween($value, array $columns)
+     * @method static mixed orWhereNotNull($column)
+     * @method static mixed whereDate($column, $operator, $value, $boolean)
+     * @method static mixed orWhereDate($column, $operator, $value)
+     * @method static mixed whereTime($column, $operator, $value, $boolean)
+     * @method static mixed orWhereTime($column, $operator, $value)
+     * @method static mixed whereDay($column, $operator, $value, $boolean)
+     * @method static mixed orWhereDay($column, $operator, $value)
+     * @method static mixed whereMonth($column, $operator, $value, $boolean)
+     * @method static mixed orWhereMonth($column, $operator, $value)
+     * @method static mixed whereYear($column, $operator, $value, $boolean)
+     * @method static mixed orWhereYear($column, $operator, $value)
+     * @method static mixed addDateBasedWhere($type, $column, $operator, $value, $boolean)
+     * @method static mixed whereNested(Closure $callback, $boolean)
+     * @method static mixed forNestedWhere()
+     * @method static mixed addNestedWhereQuery($query, $boolean)
+     * @method static mixed whereSub($column, $operator, $callback, $boolean)
+     * @method static mixed whereExists($callback, $boolean, $not)
+     * @method static mixed orWhereExists($callback, $not)
+     * @method static mixed whereNotExists($callback, $boolean)
+     * @method static mixed orWhereNotExists($callback)
+     * @method static mixed addWhereExistsQuery(self $query, $boolean, $not)
+     * @method static mixed whereRowValues($columns, $operator, $values, $boolean)
+     * @method static mixed orWhereRowValues($columns, $operator, $values)
+     * @method static mixed whereJsonContains($column, $value, $boolean, $not)
+     * @method static mixed orWhereJsonContains($column, $value)
+     * @method static mixed whereJsonDoesntContain($column, $value, $boolean)
+     * @method static mixed orWhereJsonDoesntContain($column, $value)
+     * @method static mixed whereJsonOverlaps($column, $value, $boolean, $not)
+     * @method static mixed orWhereJsonOverlaps($column, $value)
+     * @method static mixed whereJsonDoesntOverlap($column, $value, $boolean)
+     * @method static mixed orWhereJsonDoesntOverlap($column, $value)
+     * @method static mixed whereJsonContainsKey($column, $boolean, $not)
+     * @method static mixed orWhereJsonContainsKey($column)
+     * @method static mixed whereJsonDoesntContainKey($column, $boolean)
+     * @method static mixed orWhereJsonDoesntContainKey($column)
+     * @method static mixed whereJsonLength($column, $operator, $value, $boolean)
+     * @method static mixed orWhereJsonLength($column, $operator, $value)
+     * @method static mixed dynamicWhere($method, $parameters)
+     * @method static mixed addDynamic($segment, $connector, $parameters, $index)
+     * @method static mixed whereFullText($columns, $value, array $options, $boolean)
+     * @method static mixed orWhereFullText($columns, $value, array $options)
+     * @method static mixed whereAll($columns, $operator, $value, $boolean)
+     * @method static mixed orWhereAll($columns, $operator, $value)
+     * @method static mixed whereAny($columns, $operator, $value, $boolean)
+     * @method static mixed orWhereAny($columns, $operator, $value)
+     * @method static mixed whereNone($columns, $operator, $value, $boolean)
+     * @method static mixed orWhereNone($columns, $operator, $value)
+     * @method static mixed groupBy($groups)
+     * @method static mixed groupByRaw($sql, array $bindings)
+     * @method static mixed having($column, $operator, $value, $boolean)
+     * @method static mixed orHaving($column, $operator, $value)
+     * @method static mixed havingNested(Closure $callback, $boolean)
+     * @method static mixed addNestedHavingQuery($query, $boolean)
+     * @method static mixed havingNull($columns, $boolean, $not)
+     * @method static mixed orHavingNull($column)
+     * @method static mixed havingNotNull($columns, $boolean)
+     * @method static mixed orHavingNotNull($column)
+     * @method static mixed havingBetween($column, iterable $values, $boolean, $not)
+     * @method static mixed havingRaw($sql, array $bindings, $boolean)
+     * @method static mixed orHavingRaw($sql, array $bindings)
+     * @method static mixed orderBy($column, $direction)
+     * @method static mixed orderByDesc($column)
+     * @method static mixed latest($column)
+     * @method static mixed oldest($column)
+     * @method static mixed inRandomOrder($seed)
+     * @method static mixed orderByRaw($sql, $bindings)
+     * @method static mixed skip($value)
+     * @method static mixed offset($value)
+     * @method static mixed take($value)
+     * @method static mixed limit($value)
+     * @method static mixed groupLimit($value, $column)
+     * @method static mixed forPage($page, $perPage)
+     * @method static mixed forPageBeforeId($perPage, $lastId, $column)
+     * @method static mixed forPageAfterId($perPage, $lastId, $column)
+     * @method static mixed reorder($column, $direction)
+     * @method static mixed reorderDesc($column)
+     * @method static mixed removeExistingOrdersFor($column)
+     * @method static mixed union($query, $all)
+     * @method static mixed unionAll($query)
+     * @method static mixed lock($value)
+     * @method static mixed lockForUpdate()
+     * @method static mixed sharedLock()
+     * @method static mixed beforeQuery(callable $callback)
+     * @method static mixed applyBeforeQueryCallbacks()
+     * @method static mixed afterQuery(Closure $callback)
+     * @method static mixed applyAfterQueryCallbacks($result)
+     * @method static mixed toSql()
+     * @method static mixed toRawSql()
+     * @method static mixed find($id, $columns)
+     * @method static mixed findOr($id, $columns, Closure $callback)
+     * @method static mixed value($column)
+     * @method static mixed rawValue(string $expression, array $bindings)
+     * @method static mixed soleValue($column)
+     * @method static mixed get($columns)
+     * @method static mixed runSelect()
+     * @method static mixed withoutGroupLimitKeys($items)
+     * @method static mixed paginate($perPage, $columns, $pageName, $page, $total)
+     * @method static mixed simplePaginate($perPage, $columns, $pageName, $page)
+     * @method static mixed cursorPaginate($perPage, $columns, $cursorName, $cursor)
+     * @method static mixed ensureOrderForCursorPagination($shouldReverse)
+     * @method static mixed getCountForPagination($columns)
+     * @method static mixed runPaginationCountQuery($columns)
+     * @method static mixed cloneForPaginationCount()
+     * @method static mixed withoutSelectAliases(array $columns)
+     * @method static mixed cursor()
+     * @method static mixed enforceOrderBy()
+     * @method static mixed pluck($column, $key)
+     * @method static mixed stripTableForPluck($column)
+     * @method static mixed pluckFromObjectColumn($queryResult, $column, $key)
+     * @method static mixed pluckFromArrayColumn($queryResult, $column, $key)
+     * @method static mixed implode($column, $glue)
+     * @method static mixed exists()
+     * @method static mixed doesntExist()
+     * @method static mixed existsOr(Closure $callback)
+     * @method static mixed doesntExistOr(Closure $callback)
+     * @method static mixed count($columns)
+     * @method static mixed min($column)
+     * @method static mixed max($column)
+     * @method static mixed sum($column)
+     * @method static mixed avg($column)
+     * @method static mixed average($column)
+     * @method static mixed aggregate($function, $columns)
+     * @method static mixed numericAggregate($function, $columns)
+     * @method static mixed setAggregate($function, $columns)
+     * @method static mixed onceWithColumns($columns, $callback)
+     * @method static mixed insert(array $values)
+     * @method static mixed insertOrIgnore(array $values)
+     * @method static mixed insertGetId(array $values, $sequence)
+     * @method static mixed insertUsing(array $columns, $query)
+     * @method static mixed insertOrIgnoreUsing(array $columns, $query)
+     * @method static mixed update(array $values)
+     * @method static mixed updateFrom(array $values)
+     * @method static mixed updateOrInsert(array $attributes, callable|array $values)
+     * @method static mixed upsert(array $values, array|string $uniqueBy, array $update)
+     * @method static mixed increment($column, $amount, array $extra)
+     * @method static mixed incrementEach(array $columns, array $extra)
+     * @method static mixed decrement($column, $amount, array $extra)
+     * @method static mixed decrementEach(array $columns, array $extra)
+     * @method static mixed delete($id)
+     * @method static mixed truncate()
+     * @method static mixed newQuery()
+     * @method static mixed forSubQuery()
+     * @method static mixed getColumns()
+     * @method static mixed raw($value)
+     * @method static mixed getUnionBuilders()
+     * @method static mixed getLimit()
+     * @method static mixed getOffset()
+     * @method static mixed getBindings()
+     * @method static mixed getRawBindings()
+     * @method static mixed setBindings(array $bindings, $type)
+     * @method static mixed addBinding($value, $type)
+     * @method static mixed castBinding($value)
+     * @method static mixed mergeBindings(self $query)
+     * @method static mixed cleanBindings(array $bindings)
+     * @method static mixed flattenValue($value)
+     * @method static mixed defaultKeyName()
+     * @method static mixed getConnection()
+     * @method static mixed getProcessor()
+     * @method static mixed getGrammar()
+     * @method static mixed useWritePdo()
+     * @method static mixed isQueryable($value)
+     * @method static mixed clone()
+     * @method static mixed cloneWithout(array $properties)
+     * @method static mixed cloneWithoutBindings(array $except)
+     * @method static mixed dump($args)
+     * @method static mixed dumpRawSql()
+     * @method static mixed dd()
+     * @method static mixed ddRawSql()
+     * @method static mixed wherePast($columns)
+     * @method static mixed whereNowOrPast($columns)
+     * @method static mixed orWherePast($columns)
+     * @method static mixed orWhereNowOrPast($columns)
+     * @method static mixed whereFuture($columns)
+     * @method static mixed whereNowOrFuture($columns)
+     * @method static mixed orWhereFuture($columns)
+     * @method static mixed orWhereNowOrFuture($columns)
+     * @method static mixed wherePastOrFuture($columns, $operator, $boolean)
+     * @method static mixed whereToday($columns, $boolean)
+     * @method static mixed whereBeforeToday($columns)
+     * @method static mixed whereTodayOrBefore($columns)
+     * @method static mixed whereAfterToday($columns)
+     * @method static mixed whereTodayOrAfter($columns)
+     * @method static mixed orWhereToday($columns)
+     * @method static mixed orWhereBeforeToday($columns)
+     * @method static mixed orWhereTodayOrBefore($columns)
+     * @method static mixed orWhereAfterToday($columns)
+     * @method static mixed orWhereTodayOrAfter($columns)
+     * @method static mixed whereTodayBeforeOrAfter($columns, $operator, $boolean)
+     * @method static mixed chunk($count, callable $callback)
+     * @method static mixed chunkMap(callable $callback, $count)
+     * @method static mixed each(callable $callback, $count)
+     * @method static mixed chunkById($count, callable $callback, $column, $alias)
+     * @method static mixed chunkByIdDesc($count, callable $callback, $column, $alias)
+     * @method static mixed orderedChunkById($count, callable $callback, $column, $alias, $descending)
+     * @method static mixed eachById(callable $callback, $count, $column, $alias)
+     * @method static mixed lazy($chunkSize)
+     * @method static mixed lazyById($chunkSize, $column, $alias)
+     * @method static mixed lazyByIdDesc($chunkSize, $column, $alias)
+     * @method static mixed orderedLazyById($chunkSize, $column, $alias, $descending)
+     * @method static mixed first($columns)
+     * @method static mixed firstOrFail($columns, $message)
+     * @method static mixed sole($columns)
+     * @method static mixed paginateUsingCursor($perPage, $columns, $cursorName, $cursor)
+     * @method static mixed getOriginalColumnNameForCursorPagination($builder, string $parameter)
+     * @method static mixed paginator($items, $total, $perPage, $currentPage, $options)
+     * @method static mixed simplePaginator($items, $perPage, $currentPage, $options)
+     * @method static mixed cursorPaginator($items, $perPage, $cursor, $options)
+     * @method static mixed tap($callback)
+     * @method static mixed pipe($callback)
+     * @method static mixed when($value, callable $callback, callable $default)
+     * @method static mixed unless($value, callable $callback, callable $default)
+     * @method static mixed explain()
+     * @method static mixed forwardCallTo($object, $method, $parameters)
+     * @method static mixed forwardDecoratedCallTo($object, $method, $parameters)
+     * @method static mixed throwBadMethodCallException($method)
+     * @method static mixed macro($name, $macro)
+     * @method static mixed mixin($mixin, $replace)
+     * @method static mixed hasMacro($name)
+     * @method static mixed flushMacros()
+     * @method static mixed macroCall($method, $parameters)
+     * @mixin \Illuminate\Database\Query\Builder
+     */
     class DetailPembelian extends \Illuminate\Database\Eloquent\Model
     {
         //
@@ -1715,6 +1939,7 @@ namespace App\Models {
      * @property mixed $id_return_customer
      * @property int $id
      * @property-read \App\Models\ReturnCustomer $returnCustomer
+     * @property-read \App\Models\Barang $barang
      * @method static \Illuminate\Database\Eloquent\Builder<DetailReturnCustomer>|DetailReturnCustomer whereId($value)
      * @method static \Illuminate\Database\Eloquent\Builder<DetailReturnCustomer>|DetailReturnCustomer whereIdReturnCustomer($value)
      * @method static \Illuminate\Database\Eloquent\Builder<DetailReturnCustomer>|DetailReturnCustomer whereQuantity($value)
@@ -2969,36 +3194,6 @@ namespace App\Models {
      * @method static mixed macroCall($method, $parameters)
      * @mixin \Illuminate\Database\Query\Builder
      */
-    class DetailPembelian extends \Illuminate\Database\Eloquent\Model
-    {
-        //
-    }
-
-    /**
-     * App\Models\DetailUser
-     *
-     * @property \Illuminate\Support\Carbon|null $updated_at
-     * @property \Illuminate\Support\Carbon|null $created_at
-     * @property string $alamat
-     * @property string|null $no_telp
-     * @property mixed $jenis_kelamin
-     * @property mixed $role
-     * @property string $nama_lengkap
-     * @property mixed $user_id
-     * @property int $id_detail
-     * @property-read \App\Models\User $user
-     * @method static \Illuminate\Database\Eloquent\Builder<DetailUser>|DetailUser whereIdDetail($value)
-     * @method static \Illuminate\Database\Eloquent\Builder<DetailUser>|DetailUser whereUserId($value)
-     * @method static \Illuminate\Database\Eloquent\Builder<DetailUser>|DetailUser whereNamaLengkap($value)
-     * @method static \Illuminate\Database\Eloquent\Builder<DetailUser>|DetailUser whereRole($value)
-     * @method static \Illuminate\Database\Eloquent\Builder<DetailUser>|DetailUser whereJenisKelamin($value)
-     * @method static \Illuminate\Database\Eloquent\Builder<DetailUser>|DetailUser whereNoTelp($value)
-     * @method static \Illuminate\Database\Eloquent\Builder<DetailUser>|DetailUser whereAlamat($value)
-     * @method static \Illuminate\Database\Eloquent\Builder<DetailUser>|DetailUser whereCreatedAt($value)
-     * @method static \Illuminate\Database\Eloquent\Builder<DetailUser>|DetailUser whereUpdatedAt($value)
-     * @method static \Illuminate\Database\Eloquent\Builder<DetailUser>|DetailUser newModelQuery()
-     * @method static \Illuminate\Database\Eloquent\Builder<DetailUser>|DetailUser newQuery()
-     * @method static \Illuminate\Database\Eloquent\Builder<DetailUser>|DetailUser query()
     class KasMasuk extends \Illuminate\Database\Eloquent\Model
     {
         //
@@ -3314,13 +3509,6 @@ namespace App\Models {
      * @method static mixed macroCall($method, $parameters)
      * @mixin \Illuminate\Database\Query\Builder
      */
-    class DetailUser extends \Illuminate\Database\Eloquent\Model
-    {
-        //
-    }
-
-    /**
-     * App\Models\KasKeluar
     class KategoriBarang extends \Illuminate\Database\Eloquent\Model
     {
         //
@@ -3332,18 +3520,6 @@ namespace App\Models {
      * @property \Illuminate\Support\Carbon|null $updated_at
      * @property \Illuminate\Support\Carbon|null $created_at
      * @property string|null $keterangan
-     * @property float $jumlah_pengeluaran
-     * @property string $tanggal
-     * @property int $id
-     * @method static \Illuminate\Database\Eloquent\Builder<KasKeluar>|KasKeluar whereId($value)
-     * @method static \Illuminate\Database\Eloquent\Builder<KasKeluar>|KasKeluar whereTanggal($value)
-     * @method static \Illuminate\Database\Eloquent\Builder<KasKeluar>|KasKeluar whereJumlahPengeluaran($value)
-     * @method static \Illuminate\Database\Eloquent\Builder<KasKeluar>|KasKeluar whereKeterangan($value)
-     * @method static \Illuminate\Database\Eloquent\Builder<KasKeluar>|KasKeluar whereCreatedAt($value)
-     * @method static \Illuminate\Database\Eloquent\Builder<KasKeluar>|KasKeluar whereUpdatedAt($value)
-     * @method static \Illuminate\Database\Eloquent\Builder<KasKeluar>|KasKeluar newModelQuery()
-     * @method static \Illuminate\Database\Eloquent\Builder<KasKeluar>|KasKeluar newQuery()
-     * @method static \Illuminate\Database\Eloquent\Builder<KasKeluar>|KasKeluar query()
      * @property mixed $stok_wajib
      * @property mixed $minimum_stok
      * @property string $nama_ktg_penjualan
@@ -3650,13 +3826,6 @@ namespace App\Models {
      * @method static mixed macroCall($method, $parameters)
      * @mixin \Illuminate\Database\Query\Builder
      */
-    class KasKeluar extends \Illuminate\Database\Eloquent\Model
-    {
-        //
-    }
-
-    /**
-     * App\Models\KasMasuk
     class KategoriPenjualan extends \Illuminate\Database\Eloquent\Model
     {
         //
@@ -3668,18 +3837,6 @@ namespace App\Models {
      * @property \Illuminate\Support\Carbon|null $updated_at
      * @property \Illuminate\Support\Carbon|null $created_at
      * @property string|null $keterangan
-     * @property float $jumlah_penerimaan
-     * @property string $tanggal
-     * @property int $id
-     * @method static \Illuminate\Database\Eloquent\Builder<KasMasuk>|KasMasuk whereId($value)
-     * @method static \Illuminate\Database\Eloquent\Builder<KasMasuk>|KasMasuk whereTanggal($value)
-     * @method static \Illuminate\Database\Eloquent\Builder<KasMasuk>|KasMasuk whereJumlahPenerimaan($value)
-     * @method static \Illuminate\Database\Eloquent\Builder<KasMasuk>|KasMasuk whereKeterangan($value)
-     * @method static \Illuminate\Database\Eloquent\Builder<KasMasuk>|KasMasuk whereCreatedAt($value)
-     * @method static \Illuminate\Database\Eloquent\Builder<KasMasuk>|KasMasuk whereUpdatedAt($value)
-     * @method static \Illuminate\Database\Eloquent\Builder<KasMasuk>|KasMasuk newModelQuery()
-     * @method static \Illuminate\Database\Eloquent\Builder<KasMasuk>|KasMasuk newQuery()
-     * @method static \Illuminate\Database\Eloquent\Builder<KasMasuk>|KasMasuk query()
      * @property string $nama_pembayaran
      * @property int $id_ktg_pembayaran
      * @method static \Illuminate\Database\Eloquent\Builder<KtgPembayaran>|KtgPembayaran whereIdKtgPembayaran($value)
@@ -3982,29 +4139,6 @@ namespace App\Models {
      * @method static mixed macroCall($method, $parameters)
      * @mixin \Illuminate\Database\Query\Builder
      */
-    class KasMasuk extends \Illuminate\Database\Eloquent\Model
-    {
-        //
-    }
-
-    /**
-     * App\Models\KategoriBarang
-     *
-     * @property \Illuminate\Support\Carbon|null $updated_at
-     * @property \Illuminate\Support\Carbon|null $created_at
-     * @property string|null $keterangan
-     * @property string $nama_kategori_barang
-     * @property string $kode_kategori_barang
-     * @property int $id_kategori_barang
-     * @method static \Illuminate\Database\Eloquent\Builder<KategoriBarang>|KategoriBarang whereIdKategoriBarang($value)
-     * @method static \Illuminate\Database\Eloquent\Builder<KategoriBarang>|KategoriBarang whereKodeKategoriBarang($value)
-     * @method static \Illuminate\Database\Eloquent\Builder<KategoriBarang>|KategoriBarang whereNamaKategoriBarang($value)
-     * @method static \Illuminate\Database\Eloquent\Builder<KategoriBarang>|KategoriBarang whereKeterangan($value)
-     * @method static \Illuminate\Database\Eloquent\Builder<KategoriBarang>|KategoriBarang whereCreatedAt($value)
-     * @method static \Illuminate\Database\Eloquent\Builder<KategoriBarang>|KategoriBarang whereUpdatedAt($value)
-     * @method static \Illuminate\Database\Eloquent\Builder<KategoriBarang>|KategoriBarang newModelQuery()
-     * @method static \Illuminate\Database\Eloquent\Builder<KategoriBarang>|KategoriBarang newQuery()
-     * @method static \Illuminate\Database\Eloquent\Builder<KategoriBarang>|KategoriBarang query()
     class KtgPembayaran extends \Illuminate\Database\Eloquent\Model
     {
         //
@@ -4026,6 +4160,8 @@ namespace App\Models {
      * @property-read \App\Models\User $user
      * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\DetailPembelian> $details
      * @property-read int|null $details_count
+     * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\CicilanPembayaran> $cicilan
+     * @property-read int|null $cicilan_count
      * @method static \Illuminate\Database\Eloquent\Builder<Pembelian>|Pembelian whereIdPembelian($value)
      * @method static \Illuminate\Database\Eloquent\Builder<Pembelian>|Pembelian whereIdUser($value)
      * @method static \Illuminate\Database\Eloquent\Builder<Pembelian>|Pembelian whereNoNota($value)
@@ -4330,33 +4466,6 @@ namespace App\Models {
      * @method static mixed macroCall($method, $parameters)
      * @mixin \Illuminate\Database\Query\Builder
      */
-    class KategoriBarang extends \Illuminate\Database\Eloquent\Model
-    {
-        //
-    }
-
-    /**
-     * App\Models\KategoriPenjualan
-     *
-     * @property \Illuminate\Support\Carbon|null $updated_at
-     * @property \Illuminate\Support\Carbon|null $created_at
-     * @property string|null $keterangan
-     * @property mixed $stok_wajib
-     * @property mixed $minimum_stok
-     * @property string $nama_ktg_penjualan
-     * @property int $id_ktg_penjualan
-     * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Barang> $produk
-     * @property-read int|null $produk_count
-     * @method static \Illuminate\Database\Eloquent\Builder<KategoriPenjualan>|KategoriPenjualan whereIdKtgPenjualan($value)
-     * @method static \Illuminate\Database\Eloquent\Builder<KategoriPenjualan>|KategoriPenjualan whereNamaKtgPenjualan($value)
-     * @method static \Illuminate\Database\Eloquent\Builder<KategoriPenjualan>|KategoriPenjualan whereMinimumStok($value)
-     * @method static \Illuminate\Database\Eloquent\Builder<KategoriPenjualan>|KategoriPenjualan whereStokWajib($value)
-     * @method static \Illuminate\Database\Eloquent\Builder<KategoriPenjualan>|KategoriPenjualan whereKeterangan($value)
-     * @method static \Illuminate\Database\Eloquent\Builder<KategoriPenjualan>|KategoriPenjualan whereCreatedAt($value)
-     * @method static \Illuminate\Database\Eloquent\Builder<KategoriPenjualan>|KategoriPenjualan whereUpdatedAt($value)
-     * @method static \Illuminate\Database\Eloquent\Builder<KategoriPenjualan>|KategoriPenjualan newModelQuery()
-     * @method static \Illuminate\Database\Eloquent\Builder<KategoriPenjualan>|KategoriPenjualan newQuery()
-     * @method static \Illuminate\Database\Eloquent\Builder<KategoriPenjualan>|KategoriPenjualan query()
     class Pembelian extends \Illuminate\Database\Eloquent\Model
     {
         //
@@ -4675,41 +4784,6 @@ namespace App\Models {
      * @method static mixed macroCall($method, $parameters)
      * @mixin \Illuminate\Database\Query\Builder
      */
-    class KategoriPenjualan extends \Illuminate\Database\Eloquent\Model
-    {
-        //
-    }
-
-    /**
-     * App\Models\Pembelian
-     *
-     * @property \Illuminate\Support\Carbon|null $updated_at
-     * @property \Illuminate\Support\Carbon|null $created_at
-     * @property float $ppn
-     * @property float $diskon
-     * @property mixed $id_supplier
-     * @property string $tanggal
-     * @property string $no_nota
-     * @property mixed $id_user
-     * @property int $id_pembelian
-     * @property-read \App\Models\Suplier $suplier
-     * @property-read \App\Models\User $user
-     * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\DetailPembelian> $details
-     * @property-read int|null $details_count
-     * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\CicilanPembayaran> $cicilan
-     * @property-read int|null $cicilan_count
-     * @method static \Illuminate\Database\Eloquent\Builder<Pembelian>|Pembelian whereIdPembelian($value)
-     * @method static \Illuminate\Database\Eloquent\Builder<Pembelian>|Pembelian whereIdUser($value)
-     * @method static \Illuminate\Database\Eloquent\Builder<Pembelian>|Pembelian whereNoNota($value)
-     * @method static \Illuminate\Database\Eloquent\Builder<Pembelian>|Pembelian whereTanggal($value)
-     * @method static \Illuminate\Database\Eloquent\Builder<Pembelian>|Pembelian whereIdSupplier($value)
-     * @method static \Illuminate\Database\Eloquent\Builder<Pembelian>|Pembelian whereDiskon($value)
-     * @method static \Illuminate\Database\Eloquent\Builder<Pembelian>|Pembelian wherePpn($value)
-     * @method static \Illuminate\Database\Eloquent\Builder<Pembelian>|Pembelian whereCreatedAt($value)
-     * @method static \Illuminate\Database\Eloquent\Builder<Pembelian>|Pembelian whereUpdatedAt($value)
-     * @method static \Illuminate\Database\Eloquent\Builder<Pembelian>|Pembelian newModelQuery()
-     * @method static \Illuminate\Database\Eloquent\Builder<Pembelian>|Pembelian newQuery()
-     * @method static \Illuminate\Database\Eloquent\Builder<Pembelian>|Pembelian query()
     class PengelolaanModal extends \Illuminate\Database\Eloquent\Model
     {
         //
@@ -5025,32 +5099,6 @@ namespace App\Models {
      * @method static mixed macroCall($method, $parameters)
      * @mixin \Illuminate\Database\Query\Builder
      */
-    class Pembelian extends \Illuminate\Database\Eloquent\Model
-    {
-        //
-    }
-
-    /**
-     * App\Models\PengelolaanModal
-     *
-     * @property \Illuminate\Support\Carbon|null $updated_at
-     * @property \Illuminate\Support\Carbon|null $created_at
-     * @property float $jumlah_modal
-     * @property string $tanggal
-     * @property mixed $id_user
-     * @property string $kode_modal
-     * @property int $id_modal
-     * @property-read \App\Models\User $user
-     * @method static \Illuminate\Database\Eloquent\Builder<PengelolaanModal>|PengelolaanModal whereIdModal($value)
-     * @method static \Illuminate\Database\Eloquent\Builder<PengelolaanModal>|PengelolaanModal whereKodeModal($value)
-     * @method static \Illuminate\Database\Eloquent\Builder<PengelolaanModal>|PengelolaanModal whereIdUser($value)
-     * @method static \Illuminate\Database\Eloquent\Builder<PengelolaanModal>|PengelolaanModal whereTanggal($value)
-     * @method static \Illuminate\Database\Eloquent\Builder<PengelolaanModal>|PengelolaanModal whereJumlahModal($value)
-     * @method static \Illuminate\Database\Eloquent\Builder<PengelolaanModal>|PengelolaanModal whereCreatedAt($value)
-     * @method static \Illuminate\Database\Eloquent\Builder<PengelolaanModal>|PengelolaanModal whereUpdatedAt($value)
-     * @method static \Illuminate\Database\Eloquent\Builder<PengelolaanModal>|PengelolaanModal newModelQuery()
-     * @method static \Illuminate\Database\Eloquent\Builder<PengelolaanModal>|PengelolaanModal newQuery()
-     * @method static \Illuminate\Database\Eloquent\Builder<PengelolaanModal>|PengelolaanModal query()
     class PengembanganUsaha extends \Illuminate\Database\Eloquent\Model
     {
         //
@@ -5077,6 +5125,10 @@ namespace App\Models {
      * @property-read \App\Models\Barang $barang
      * @property-read \App\Models\DataMember $member
      * @property-read \App\Models\KtgPembayaran $ktgPembayaran
+     * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\ReturnCustomer> $returnCustomers
+     * @property-read int|null $returnCustomers_count
+     * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\DetailPenjualan> $detailPenjualan
+     * @property-read int|null $detailPenjualan_count
      * @method static \Illuminate\Database\Eloquent\Builder<Penjualan>|Penjualan whereIdPenjualan($value)
      * @method static \Illuminate\Database\Eloquent\Builder<Penjualan>|Penjualan whereIdUser($value)
      * @method static \Illuminate\Database\Eloquent\Builder<Penjualan>|Penjualan whereNoNota($value)
@@ -5386,29 +5438,6 @@ namespace App\Models {
      * @method static mixed macroCall($method, $parameters)
      * @mixin \Illuminate\Database\Query\Builder
      */
-    class PengelolaanModal extends \Illuminate\Database\Eloquent\Model
-    {
-        //
-    }
-
-    /**
-     * App\Models\PengembanganUsaha
-     *
-     * @property \Illuminate\Support\Carbon|null $updated_at
-     * @property \Illuminate\Support\Carbon|null $created_at
-     * @property float $jumlah
-     * @property string $keterangan
-     * @property string $tanggal
-     * @property int $id_ctt
-     * @method static \Illuminate\Database\Eloquent\Builder<PengembanganUsaha>|PengembanganUsaha whereIdCtt($value)
-     * @method static \Illuminate\Database\Eloquent\Builder<PengembanganUsaha>|PengembanganUsaha whereTanggal($value)
-     * @method static \Illuminate\Database\Eloquent\Builder<PengembanganUsaha>|PengembanganUsaha whereKeterangan($value)
-     * @method static \Illuminate\Database\Eloquent\Builder<PengembanganUsaha>|PengembanganUsaha whereJumlah($value)
-     * @method static \Illuminate\Database\Eloquent\Builder<PengembanganUsaha>|PengembanganUsaha whereCreatedAt($value)
-     * @method static \Illuminate\Database\Eloquent\Builder<PengembanganUsaha>|PengembanganUsaha whereUpdatedAt($value)
-     * @method static \Illuminate\Database\Eloquent\Builder<PengembanganUsaha>|PengembanganUsaha newModelQuery()
-     * @method static \Illuminate\Database\Eloquent\Builder<PengembanganUsaha>|PengembanganUsaha newQuery()
-     * @method static \Illuminate\Database\Eloquent\Builder<PengembanganUsaha>|PengembanganUsaha query()
     class Penjualan extends \Illuminate\Database\Eloquent\Model
     {
         //
@@ -5722,27 +5751,6 @@ namespace App\Models {
      * @method static mixed macroCall($method, $parameters)
      * @mixin \Illuminate\Database\Query\Builder
      */
-    class PengembanganUsaha extends \Illuminate\Database\Eloquent\Model
-    {
-        //
-    }
-
-    /**
-     * App\Models\PermintaanKonsumen
-     *
-     * @property \Illuminate\Support\Carbon|null $updated_at
-     * @property \Illuminate\Support\Carbon|null $created_at
-     * @property string $nama_barang
-     * @property string $tanggal
-     * @property int $id_permintaan
-     * @method static \Illuminate\Database\Eloquent\Builder<PermintaanKonsumen>|PermintaanKonsumen whereIdPermintaan($value)
-     * @method static \Illuminate\Database\Eloquent\Builder<PermintaanKonsumen>|PermintaanKonsumen whereTanggal($value)
-     * @method static \Illuminate\Database\Eloquent\Builder<PermintaanKonsumen>|PermintaanKonsumen whereNamaBarang($value)
-     * @method static \Illuminate\Database\Eloquent\Builder<PermintaanKonsumen>|PermintaanKonsumen whereCreatedAt($value)
-     * @method static \Illuminate\Database\Eloquent\Builder<PermintaanKonsumen>|PermintaanKonsumen whereUpdatedAt($value)
-     * @method static \Illuminate\Database\Eloquent\Builder<PermintaanKonsumen>|PermintaanKonsumen newModelQuery()
-     * @method static \Illuminate\Database\Eloquent\Builder<PermintaanKonsumen>|PermintaanKonsumen newQuery()
-     * @method static \Illuminate\Database\Eloquent\Builder<PermintaanKonsumen>|PermintaanKonsumen query()
     class PermintaanKonsumen extends \Illuminate\Database\Eloquent\Model
     {
         //
@@ -5757,9 +5765,10 @@ namespace App\Models {
      * @property mixed $id_barang
      * @property string $no_nota
      * @property int $id_return_customer
-     * @property-read \App\Models\Barang $barang
      * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\DetailReturnCustomer> $detailReturnCustomers
      * @property-read int|null $detailReturnCustomers_count
+     * @property-read \App\Models\User $user
+     * @property-read \App\Models\Penjualan $penjualan
      * @method static \Illuminate\Database\Eloquent\Builder<ReturnCustomer>|ReturnCustomer whereIdReturnCustomer($value)
      * @method static \Illuminate\Database\Eloquent\Builder<ReturnCustomer>|ReturnCustomer whereNoNota($value)
      * @method static \Illuminate\Database\Eloquent\Builder<ReturnCustomer>|ReturnCustomer whereIdBarang($value)
@@ -6061,7 +6070,6 @@ namespace App\Models {
      * @method static mixed macroCall($method, $parameters)
      * @mixin \Illuminate\Database\Query\Builder
      */
-    class PermintaanKonsumen extends \Illuminate\Database\Eloquent\Model
     class ReturnCustomer extends \Illuminate\Database\Eloquent\Model
     {
         //
@@ -8301,5 +8309,4 @@ namespace App\Models {
         //
     }
 
-}
 }
