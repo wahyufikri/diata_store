@@ -96,9 +96,14 @@
                             {{-- <td class="text-end">
                                 Rp {{ number_format($penjualan->total_harga, 0, ',', '.') }}
                             </td> --}}
+                            @php
+                                $totalReturn = $penjualan->returnCustomers->first()->total_return ?? 0;
+                            @endphp
+
                             <td class="text-end">
-                                Rp {{ number_format($grandTotalReturn, 0, ',', '.') }}
+                                Rp {{ number_format($totalReturn, 0, ',', '.') }}
                             </td>
+
                             {{-- <td class="text-end">
                                 {{ number_format($penjualan->diskon, 0, ',', '.') }} %
                             </td> --}}
@@ -121,7 +126,7 @@
                                 Rp {{ number_format($penjualan->total_bayar, 0, ',', '.') }}
                             </td> --}}
                             <td class="text-end">
-                                Rp {{ number_format($grandTotalReturn, 0, ',', '.') }}
+                                Rp {{ number_format($totalReturn, 0, ',', '.') }}
                             </td>
                             {{-- <td class="text-center">
                                 <button type="button" class="btn btn-info btn-icon btn-icon-sm">
