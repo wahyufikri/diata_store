@@ -626,8 +626,11 @@ class ComposerStaticInita674d2d1bb453cc18495bada80ce51a0
         'App\\Http\\Controllers\\BukuKasController' => __DIR__ . '/../..' . '/app/Http/Controllers/BukuKasController.php',
         'App\\Http\\Controllers\\Controller' => __DIR__ . '/../..' . '/app/Http/Controllers/Controller.php',
         'App\\Http\\Controllers\\DataMemberController' => __DIR__ . '/../..' . '/app/Http/Controllers/DataMemberController.php',
+<<<<<<< HEAD
         'App\\Http\\Controllers\\DataReturnCustomerController' => __DIR__ . '/../..' . '/app/Http/Controllers/DataReturnCustomerController.php',
         'App\\Http\\Controllers\\DataTransPenjualanController' => __DIR__ . '/../..' . '/app/Http/Controllers/DataTransPenjualanController.php',
+=======
+>>>>>>> 8d1ec08e62233481cc1e24119a75e66389a6a463
         'App\\Http\\Controllers\\DetailPembelianController' => __DIR__ . '/../..' . '/app/Http/Controllers/DetailPembelianController.php',
         'App\\Http\\Controllers\\DetailUserController' => __DIR__ . '/../..' . '/app/Http/Controllers/DetailUserController.php',
         'App\\Http\\Controllers\\KasKeluarController' => __DIR__ . '/../..' . '/app/Http/Controllers/KasKeluarController.php',
@@ -667,7 +670,10 @@ class ComposerStaticInita674d2d1bb453cc18495bada80ce51a0
         'App\\Models\\BiayaLainnya' => __DIR__ . '/../..' . '/app/Models/BiayaLainnya.php',
         'App\\Models\\CicilanPembayaran' => __DIR__ . '/../..' . '/app/Models/CicilanPembayaran.php',
         'App\\Models\\DataMember' => __DIR__ . '/../..' . '/app/Models/DataMember.php',
+<<<<<<< HEAD
         'App\\Models\\DataReturnCustomers' => __DIR__ . '/../..' . '/app/Models/DataReturnCustomers.php',
+=======
+>>>>>>> 8d1ec08e62233481cc1e24119a75e66389a6a463
         'App\\Models\\DetailPembelian' => __DIR__ . '/../..' . '/app/Models/DetailPembelian.php',
         'App\\Models\\DetailPenjualan' => __DIR__ . '/../..' . '/app/Models/DetailPenjualan.php',
         'App\\Models\\DetailReturnCustomer' => __DIR__ . '/../..' . '/app/Models/DetailReturnCustomer.php',

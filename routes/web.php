@@ -28,6 +28,11 @@ use App\Http\Controllers\PermintaanKonsumenController;
 use App\Http\Controllers\SatuanController;
 use App\Http\Controllers\PengelolaanModalController;
 use App\Http\Controllers\ReturnCustomerController;
+use App\Http\Controllers\ReturnSupplierController;
+
+use App\Http\Controllers\PembelianController;
+
+
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -133,21 +138,71 @@ Route::resource('data_return_customer', DataReturnCustomerController::class);
 Route::get('/data-return-customer/print', [DataReturnCustomerController::class, 'print'])->name('data_return_customer.print');
 
 // Return Customer Routes
-Route::middleware(['auth'])->group(function () {
-    Route::get('/return', [ReturnCustomerController::class, 'create'])->name('return.create');
-    Route::post('/return/get-barang', [ReturnCustomerController::class, 'getBarang'])->name('return.getBarang');
-    Route::post('/return/add-item', [ReturnCustomerController::class, 'addItem'])->name('return.addItem');
-    Route::get('/return/remove-item/{index}', [ReturnCustomerController::class, 'removeItem'])->name('return.removeItem');
-    Route::get('/return/clear-items', [ReturnCustomerController::class, 'clearItems'])->name('return.clearItems');
-    Route::post('/return/store', [ReturnCustomerController::class, 'store'])->name('return.store');
-    Route::get('/return/search-barang', [ReturnCustomerController::class, 'searchBarang'])->name('return.searchBarang');
-    Route::get('/return/search-nota', [ReturnCustomerController::class, 'searchNota'])->name('return.searchNota');
-    Route::post('/return/set-penjualan', [ReturnCustomerController::class, 'setPenjualan'])->name('return.setPenjualan');
-    Route::get('/return/search-barang-penjualan', [ReturnCustomerController::class, 'searchBarangFromPenjualan'])->name('return.searchBarangFromPenjualan');
-    Route::post('/return/get-barang-penjualan', [ReturnCustomerController::class, 'getBarangFromPenjualan'])->name('return.getBarangFromPenjualan');
+Route::get('/return/create', [ReturnCustomerController::class, 'create'])->name('return.create');
+Route::post('/return/add-item', [ReturnCustomerController::class, 'addItem'])->name('return.addItem');
+Route::get('/return/remove-item/{index}', [ReturnCustomerController::class, 'removeItem'])->name('return.removeItem');
+Route::get('/return/clear-items', [ReturnCustomerController::class, 'clearItems'])->name('return.clearItems');
+Route::post('/return/store', [ReturnCustomerController::class, 'store'])->name('return.store');
 
+// Return Supplier
+Route::prefix('return-supplier')->name('return_supplier.')->group(function () {
+    Route::get('/', [ReturnSupplierController::class, 'index'])->name('index');
+    Route::get('/create', [ReturnSupplierController::class, 'create'])->name('create');
+    Route::get('/{id}', [ReturnSupplierController::class, 'show'])->name('show');
+    Route::get('/pembelian/search', [ReturnSupplierController::class, 'searchPembelian'])->name('pembelian.search');
+    Route::get('/pembelian/info', [ReturnSupplierController::class, 'pembelianInfo'])->name('pembelian.info');
+    Route::get('/pembelian/by-nota', [ReturnSupplierController::class, 'getPembelianByNota'])->name('pembelian.by_nota');
+    Route::get('/pembelian/barang', [ReturnSupplierController::class, 'listBarangByPembelian'])->name('pembelian.barang');
+    Route::get('/barang/search', [ReturnSupplierController::class, 'searchBarangByPembelian'])->name('barang.search');
+    Route::post('/cart/add', [ReturnSupplierController::class, 'cartAdd'])->name('cart.add');
+    Route::post('/cart/remove', [ReturnSupplierController::class, 'cartRemove'])->name('cart.remove');
+    Route::post('/cart/clear', [ReturnSupplierController::class, 'cartClear'])->name('cart.clear');
+    Route::post('/store', [ReturnSupplierController::class, 'store'])->name('store');
+    Route::post('/cancel', [ReturnSupplierController::class, 'cancel'])->name('cancel');
 });
+// pembelian
 
-// kategori pembayaran routes
-Route::resource('ktg-pembayaran',KtgPembayaranController::class);
-//end kategori pembayaran routes
+
+
+
+
+Route::middleware('auth')
+    ->prefix('pembelian')
+    ->name('pembelian.')
+    ->group(function () {
+
+        Route::get('/', [PembelianController::class, 'index'])->name('index');
+        Route::get('/create', [PembelianController::class, 'create'])->name('create');
+
+        Route::post('/cart/add', [PembelianController::class, 'cartAdd'])->name('cart.add');
+        Route::post('/cart/remove', [PembelianController::class, 'cartRemove'])->name('cart.remove');
+        Route::post('/cart/clear', [PembelianController::class, 'cartClear'])->name('cart.clear');
+
+        Route::post('/store', [PembelianController::class, 'store'])->name('store');
+
+        // ✅ INI ROUTE SHOW YANG KAMU BUTUH
+        Route::get('/{id}', [PembelianController::class, 'show'])->name('show');
+    });
+
+
+Route::middleware('auth')->get('/ajax/barang/lookup', [PembelianController::class, 'ajaxBarangLookup'])
+    ->name('ajax.barang.lookup');
+Route::middleware('auth')->get('/ajax/barang/search', [PembelianController::class, 'ajaxBarangSearch'])
+    ->name('ajax.barang.search');
+
+
+
+
+// Route::prefix('pembelian')->name('pembelian.')->group(function () {
+//     Route::get('/create', [PembelianController::class, 'create'])->name('create');
+
+//     Route::post('/cart/add', [PembelianController::class, 'cartAdd'])->name('cart.add');
+//     Route::post('/cart/remove', [PembelianController::class, 'cartRemove'])->name('cart.remove');
+//     Route::post('/cart/clear', [PembelianController::class, 'cartClear'])->name('cart.clear');
+
+//     Route::post('/store', [PembelianController::class, 'store'])->name('store');
+
+//     // nanti untuk data transaksi pembelian
+//     Route::get('/', [PembelianController::class, 'index'])->name('index');
+//     Route::get('/{id}', [PembelianController::class, 'show'])->name('show');
+// });

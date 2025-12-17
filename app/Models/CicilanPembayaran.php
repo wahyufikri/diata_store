@@ -9,9 +9,15 @@ class CicilanPembayaran extends Model
     protected $table = 'cicilan_pembayaran';
     protected $primaryKey = 'id_cicilan';
 
+    protected $fillable = [
+        'id_pembelian',
+        'tanggal_bayar',
+        'jumlah_bayar',
+        'keterangan',
+    ];
+
     public function pembelian()
     {
-        return $this->belongsTo(Pembelian::class, 'id_pembelian');
+        return $this->belongsTo(\App\Models\Pembelian::class, 'id_pembelian', 'id_pembelian');
     }
 }
-

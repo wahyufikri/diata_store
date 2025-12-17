@@ -13,8 +13,11 @@ return array(
     'App\\Http\\Controllers\\BukuKasController' => $baseDir . '/app/Http/Controllers/BukuKasController.php',
     'App\\Http\\Controllers\\Controller' => $baseDir . '/app/Http/Controllers/Controller.php',
     'App\\Http\\Controllers\\DataMemberController' => $baseDir . '/app/Http/Controllers/DataMemberController.php',
+<<<<<<< HEAD
     'App\\Http\\Controllers\\DataReturnCustomerController' => $baseDir . '/app/Http/Controllers/DataReturnCustomerController.php',
     'App\\Http\\Controllers\\DataTransPenjualanController' => $baseDir . '/app/Http/Controllers/DataTransPenjualanController.php',
+=======
+>>>>>>> 8d1ec08e62233481cc1e24119a75e66389a6a463
     'App\\Http\\Controllers\\DetailPembelianController' => $baseDir . '/app/Http/Controllers/DetailPembelianController.php',
     'App\\Http\\Controllers\\DetailUserController' => $baseDir . '/app/Http/Controllers/DetailUserController.php',
     'App\\Http\\Controllers\\KasKeluarController' => $baseDir . '/app/Http/Controllers/KasKeluarController.php',
@@ -54,7 +57,10 @@ return array(
     'App\\Models\\BiayaLainnya' => $baseDir . '/app/Models/BiayaLainnya.php',
     'App\\Models\\CicilanPembayaran' => $baseDir . '/app/Models/CicilanPembayaran.php',
     'App\\Models\\DataMember' => $baseDir . '/app/Models/DataMember.php',
+<<<<<<< HEAD
     'App\\Models\\DataReturnCustomers' => $baseDir . '/app/Models/DataReturnCustomers.php',
+=======
+>>>>>>> 8d1ec08e62233481cc1e24119a75e66389a6a463
     'App\\Models\\DetailPembelian' => $baseDir . '/app/Models/DetailPembelian.php',
     'App\\Models\\DetailPenjualan' => $baseDir . '/app/Models/DetailPenjualan.php',
     'App\\Models\\DetailReturnCustomer' => $baseDir . '/app/Models/DetailReturnCustomer.php',

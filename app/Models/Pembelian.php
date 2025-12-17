@@ -18,7 +18,7 @@ class Pembelian extends Model
         'ppn',
     ];
 
-    public function supplier()
+    public function suplier()
     {
         return $this->belongsTo(Suplier::class, 'id_supplier', 'id_supplier');
     }
@@ -35,6 +35,6 @@ class Pembelian extends Model
 
     public function cicilan()
     {
-        return $this->hasMany(CicilanPembayaran::class, 'id_pembelian');
+        return $this->hasMany(CicilanPembayaran::class, 'id_pembelian', 'id_pembelian');
     }
 }
