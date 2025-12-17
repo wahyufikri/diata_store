@@ -150,8 +150,10 @@ Route::middleware('auth')
 
         Route::post('/store', [PembelianController::class, 'store'])->name('store');
 
-        // ✅ INI ROUTE SHOW YANG KAMU BUTUH
         Route::get('/{id}', [PembelianController::class, 'show'])->name('show');
+        Route::post('/session/supplier', [PembelianController::class, 'setSupplierSession'])
+                ->name('session.supplier');
+
     });
 
 

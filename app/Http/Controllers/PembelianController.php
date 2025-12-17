@@ -296,6 +296,18 @@ class PembelianController extends Controller
         return response()->json(['ok' => true, 'data' => $data]);
     }
 
+    public function setSupplierSession(Request $request)
+    {
+        $request->validate([
+            'id_supplier' => 'nullable'
+        ]);
+
+        session(['pembelian_id_supplier' => $request->id_supplier]);
+
+        return response()->json(['ok' => true]);
+    }
+
+
 
 
 }
