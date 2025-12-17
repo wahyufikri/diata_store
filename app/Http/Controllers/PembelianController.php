@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Pembelian;
 use App\Models\Suplier;
 use App\Models\Barang;
+use App\Models\CicilanPembayaran;
 use App\Models\DetailPembelian;
 use App\Models\Stok; 
 use Illuminate\Http\Request;
@@ -29,7 +30,7 @@ class PembelianController extends Controller
 
     public function show($id)
     {
-        // sementara, nanti kita isi detailnya
+        // wahyu
         return 'Halaman detail pembelian ID: ' . $id;
     }
 
@@ -40,12 +41,10 @@ class PembelianController extends Controller
         $noNota = 'PB-' . now()->format('Ymd-His');
         $tanggal = now()->toDateString();
 
-        // subtotal transaksi (sum sub_total item)
         $subtotal = array_sum(array_map(function ($item) {
             return (float)($item['sub_total'] ?? 0);
         }, $cart));
 
-        // diskon & ppn global (GET)
         $diskonGlobal = (float) request('diskon_global', 0);
         $ppnGlobal    = (float) request('ppn_global', 0);
 
@@ -81,11 +80,9 @@ class PembelianController extends Controller
         $harga = (float) $data['harga_beli'];
         $diskon = (float) ($data['diskon'] ?? 0);
 
-        // subtotal item
         $gross = $harga * $qty;
         $subTotal = $gross - ($gross * ($diskon / 100));
 
-        // stok hanya untuk display (info), bukan batasan
         $stokTotal = (int) Stok::where('id_barang', $barang->id_barang)->sum('jumlah_stok');
 
         $cart = session()->get('cart_pembelian', []);
@@ -103,7 +100,7 @@ class PembelianController extends Controller
                 'id_barang'   => $barang->id_barang,
                 'kode_barang' => $barang->kode_barang ?? '-',
                 'nama_barang' => $barang->nama_barang ?? '-',
-                'stok'        => $stokTotal, // hanya info
+                'stok'        => $stokTotal, 
                 'qty'         => $qty,
                 'harga_beli'  => $harga,
                 'diskon'      => $diskon,
@@ -142,16 +139,15 @@ class PembelianController extends Controller
     {
         $idUser = Auth::id();
         if (!$idUser) {
-            return redirect()->route('login')
-                ->with('error', 'Silakan login terlebih dahulu.');
+            return redirect()->route('login')->with('error', 'Silakan login terlebih dahulu.');
         }
 
-        // NOTE: validasi tabel supplier harus sesuai DB kamu.
-        // Kalau tabelnya bukan "supliers", ganti sesuai yang benar.
         $request->validate([
-            'id_supplier'   => 'required|exists:supliers,id_supplier',
+            'id_supplier' => 'required|exists:supliers,id_supplier', // sesuaikan nama tabel supplier kamu
             'diskon_global' => 'nullable|numeric|min:0|max:100',
-            'ppn_global'    => 'nullable|numeric|min:0|max:100',
+            'ppn_global' => 'nullable|numeric|min:0|max:100',
+            'bayar_awal' => 'nullable|numeric|min:0',
+            'keterangan_bayar' => 'nullable|string|max:255',
         ]);
 
         $cart = session()->get('cart_pembelian', []);
@@ -160,10 +156,28 @@ class PembelianController extends Controller
         }
 
         $diskonGlobal = (float) ($request->diskon_global ?? 0);
-        $ppnGlobal    = (float) ($request->ppn_global ?? 0);
+        $ppnGlobal = (float) ($request->ppn_global ?? 0);
+        $bayarAwal = (float) ($request->bayar_awal ?? 0);
 
-        DB::transaction(function () use ($request, $cart, $diskonGlobal, $ppnGlobal, $idUser) {
+        // HITUNG SUBTOTAL DARI CART (SERVER SIDE)
+        $subtotal = array_sum(array_map(function ($item) {
+            return (float) $item['sub_total'];
+        }, $cart));
 
+        // HITUNG TOTAL TAGIHAN (SERVER SIDE) - ini source of truth
+        $diskonRp = $subtotal * ($diskonGlobal / 100);
+        $dpp = $subtotal - $diskonRp;
+        $ppnRp = $dpp * ($ppnGlobal / 100);
+        $totalTagihan = $dpp + $ppnRp;
+
+        // RULES: bayar tidak boleh melebihi total
+        if ($bayarAwal > $totalTagihan) {
+            return redirect()->back()->with('error', 'Pembayaran tidak boleh melebihi total tagihan.');
+        }
+
+        DB::transaction(function () use ($request, $cart, $idUser, $diskonGlobal, $ppnGlobal, $bayarAwal, $totalTagihan) {
+
+            // 1) HEADER PEMBELIAN
             $pembelian = Pembelian::create([
                 'id_user'     => $idUser,
                 'no_nota'     => 'PB-' . now()->format('YmdHis'),
@@ -173,24 +187,34 @@ class PembelianController extends Controller
                 'ppn'         => $ppnGlobal,
             ]);
 
+            // 2) DETAIL + UPDATE STOK
             foreach ($cart as $item) {
                 DetailPembelian::create([
                     'id_pembelian' => $pembelian->id_pembelian,
                     'id_barang'    => $item['id_barang'],
-                    'qty'          => $item['qty'],
-                    'harga_beli'   => $item['harga_beli'],
-                    'diskon'       => $item['diskon'],
-                    'sub_total'    => $item['sub_total'],
+                    'qty'          => (int) $item['qty'],
+                    'harga_beli'   => (float) $item['harga_beli'],
+                    'diskon'       => (float) ($item['diskon'] ?? 0),
+                    'sub_total'    => (float) $item['sub_total'],
                 ]);
 
-                // update stok ke tabel stok (bukan ke barang)
-                // NOTE: asumsi kolom stok = 'stok'
+                // UPDATE STOK (tabel stok: jumlah_stok)
                 $stokRow = Stok::firstOrCreate(
                     ['id_barang' => $item['id_barang']],
-                    ['stok' => 0]
+                    ['jumlah_stok' => 0]
                 );
 
-                $stokRow->increment('jumlah_stok', (int)$item['qty']);
+                $stokRow->increment('jumlah_stok', (int) $item['qty']);
+            }
+
+            // 3) SIMPAN CICILAN / DP JIKA ADA BAYAR
+            if ($bayarAwal > 0) {
+                CicilanPembayaran::create([
+                    'id_pembelian'  => $pembelian->id_pembelian,
+                    'tanggal_bayar' => now()->toDateString(),
+                    'jumlah_bayar'  => $bayarAwal,
+                    'keterangan'    => $request->keterangan_bayar ?: 'DP',
+                ]);
             }
         });
 
@@ -199,6 +223,7 @@ class PembelianController extends Controller
         return redirect()->route('pembelian.create')
             ->with('success', 'Transaksi pembelian berhasil disimpan.');
     }
+
 
 
     public function ajaxBarangLookup(Request $request)
@@ -211,19 +236,16 @@ class PembelianController extends Controller
         $field = $request->field;
         $value = trim($request->value);
 
-        // kalau input terlalu pendek, jangan cari
         if (mb_strlen($value) < 2) {
             return response()->json(['ok' => false, 'message' => 'Input terlalu pendek']);
         }
 
         $query = Barang::query();
 
-        // kode biasanya unik, tapi tetap kita dukung partial
         if ($field === 'kode_barang') {
             $query->where('kode_barang', $value)
                 ->orWhere('kode_barang', 'like', $value . '%');
         } else {
-            // nama barang lebih cocok pakai like
             $query->where('nama_barang', 'like', $value . '%');
         }
 
@@ -233,7 +255,6 @@ class PembelianController extends Controller
             return response()->json(['ok' => false, 'message' => 'Barang tidak ditemukan']);
         }
 
-        // stok dari tabel stok (kolom jumlah_stok)
         $stokTotal = (int) \App\Models\Stok::where('id_barang', $barang->id_barang)->sum('jumlah_stok');
 
         return response()->json([
@@ -263,7 +284,6 @@ class PembelianController extends Controller
             ->limit(10)
             ->get(['id_barang', 'kode_barang', 'nama_barang', 'harga_beli']);
 
-        // Ambil stok per barang (sum jumlah_stok)
         $ids = $items->pluck('id_barang')->all();
 
         $stokMap = \App\Models\Stok::query()

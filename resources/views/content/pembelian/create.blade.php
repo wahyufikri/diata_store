@@ -37,7 +37,6 @@
           <div class="col-md-4">
             <div class="form-group">
               <label>Supplier</label>
-              {{-- supplier dipakai saat simpan transaksi --}}
               <select name="id_supplier" form="form-simpan" class="form-control" required>
                 <option value="">-- pilih supplier --</option>
                 @foreach($suppliers as $s)
@@ -179,65 +178,92 @@
       </div>
     </div>
 
-    {{-- CARD: RINGKASAN --}}
+
+
+    {{-- CARD RINGKASAN --}}
     <div class="card">
       <div class="card-header">
         <div class="card-title">Ringkasan</div>
       </div>
 
       <div class="card-body">
-        <form method="GET">
+        <form id="form-simpan" method="POST" action="{{ route('pembelian.store') }}">
+          @csrf
+
           <div class="row">
             <div class="col-md-3">
               <div class="form-group">
                 <label>Sub Total</label>
                 <input type="text" class="form-control" value="Rp {{ number_format($subtotal,0,',','.') }}" readonly>
+                <input type="hidden" id="subtotal_raw" value="{{ $subtotal }}">
               </div>
             </div>
 
             <div class="col-md-3">
               <div class="form-group">
                 <label>Diskon Global (%)</label>
-                <input type="number" name="diskon_global" class="form-control" min="0" max="100" value="{{ request('diskon_global', 0) }}">
+                <input type="number" name="diskon_global" id="diskon_global" class="form-control" min="0" max="100" value="0">
               </div>
             </div>
 
             <div class="col-md-3">
               <div class="form-group">
                 <label>PPN (%)</label>
-                <input type="number" name="ppn_global" class="form-control" min="0" max="100" value="{{ request('ppn_global', 0) }}">
+                <input type="number" name="ppn_global" id="ppn_global" class="form-control" min="0" max="100" value="0">
               </div>
             </div>
 
             <div class="col-md-3">
               <div class="form-group">
                 <label>Total Tagihan</label>
-                <input type="text" class="form-control" value="Rp {{ number_format($totalTagihan,0,',','.') }}" readonly>
+                <input type="text" id="total_tagihan_view" class="form-control" readonly>
+                <input type="hidden" name="total_tagihan" id="total_tagihan_raw">
               </div>
             </div>
           </div>
 
-          <button type="submit" class="btn btn-primary">Hitung</button>
+          <hr>
+
+          <div class="row">
+            <div class="col-md-3">
+              <div class="form-group">
+                <label>Bayar</label>
+                <div class="input-group">
+                  <span class="input-group-text">Rp</span>
+                  <input type="number" name="bayar_awal" id="bayar_awal" class="form-control" min="0" value="0">
+                </div>
+                <small class="form-text text-muted">Tidak boleh melebihi total tagihan.</small>
+              </div>
+            </div>
+
+            <div class="col-md-3">
+              <div class="form-group">
+                <label>Sisa Pembayaran</label>
+                <input type="text" id="sisa_view" class="form-control" readonly>
+              </div>
+            </div>
+
+            <div class="col-md-3">
+              <div class="form-group">
+                <label>Keterangan Pembayaran</label>
+                <input type="text" name="keterangan_bayar" class="form-control" placeholder="DP / Cicilan ke-1 (opsional)">
+              </div>
+            </div>
+          </div>
+
+          <div class="card-action">
+            <button type="submit" class="btn btn-success">Simpan Transaksi</button>
+            <a href="{{ route('pembelian.index') }}" class="btn btn-danger">Kembali</a>
+          </div>
         </form>
       </div>
-
-      <div class="card-action">
-        {{-- Form simpan transaksi --}}
-        <form id="form-simpan" method="POST" action="{{ route('pembelian.store') }}">
-          @csrf
-          <input type="hidden" name="diskon_global" value="{{ request('diskon_global', 0) }}">
-          <input type="hidden" name="ppn_global" value="{{ request('ppn_global', 0) }}">
-          <button type="submit" class="btn btn-success">Simpan Transaksi</button>
-          <a href="{{ route('pembelian.index') }}" class="btn btn-danger">Kembali</a>
-        </form>
-      </div>
-
     </div>
+
 
   </div>
 </div>
 
-{{-- JS AUTOCOMPLETE (nama barang) + kode lookup + qty max stok --}}
+{{-- JS  --}}
 <script>
   const searchUrl = "{{ route('ajax.barang.search') }}";
   const lookupUrl = "{{ route('ajax.barang.lookup') }}";
@@ -331,6 +357,46 @@
     if (isFilling) return;
     lookupKode(elKode.value);
   });
+
+
+  function rupiah(n) {
+    n = Math.round(Number(n || 0));
+    return 'Rp ' + n.toLocaleString('id-ID');
+  }
+
+  function recalc() {
+    const subtotal = Number(document.getElementById('subtotal_raw').value || 0);
+    const diskon = Math.min(100, Math.max(0, Number(document.getElementById('diskon_global').value || 0)));
+    const ppn = Math.min(100, Math.max(0, Number(document.getElementById('ppn_global').value || 0)));
+
+    const diskonRp = subtotal * (diskon / 100);
+    const dpp = subtotal - diskonRp;
+    const ppnRp = dpp * (ppn / 100);
+    const total = dpp + ppnRp;
+
+    document.getElementById('total_tagihan_view').value = rupiah(total);
+    document.getElementById('total_tagihan_raw').value = total.toFixed(2);
+
+    // bayar dan sisa
+    const bayarEl = document.getElementById('bayar_awal');
+    let bayar = Number(bayarEl.value || 0);
+
+
+    if (bayar > total) {
+      bayar = total;
+      bayarEl.value = Math.floor(total); // biar tidak kepanjangan
+    }
+
+    const sisa = total - bayar;
+    document.getElementById('sisa_view').value = rupiah(sisa);
+  }
+
+  document.getElementById('diskon_global').addEventListener('input', recalc);
+  document.getElementById('ppn_global').addEventListener('input', recalc);
+  document.getElementById('bayar_awal').addEventListener('input', recalc);
+
+  // init
+  recalc();
 
 
 </script>
