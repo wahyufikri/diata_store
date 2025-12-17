@@ -13,9 +13,16 @@
                 <div class="col-md-4">
                     <label>No Nota Penjualan</label><span class="text-danger">*</span>
                     <select name="no_nota" id="no_nota" class="form-control select2-nota @error('no_nota') is-invalid @enderror" required>
-                        <option value="">-- Pilih No Nota --</option>
+                        @if(session('penjualan_data'))
+                            @php $pData = session('penjualan_data'); @endphp
+                            <option value="{{ $pData['no_nota'] }}" selected>
+                                {{ $pData['no_nota'] }} - {{ $pData['tanggal'] }} ({{ $pData['member'] }})
+                            </option>
+                        @else
+                            <option value="">-- Pilih No Nota --</option>
+                        @endif
                     </select>
-                    <input type="hidden" id="id_penjualan" name="id_penjualan">
+                    <input type="hidden" id="id_penjualan" name="id_penjualan" value="{{ session('id_penjualan_selected') }}">
                     @error('no_nota')
                         <div class="invalid-feedback">{{ $message }}</div>
                     @enderror
@@ -34,24 +41,44 @@
             <div class="row my-3">
                 <div class="col-md-3">
                     <label>Kode Barang</label>
-                    <input type="text" id="kode_barang" class="form-control" {{ session('id_penjualan_selected') ? '' : 'disabled' }}>
+                    <input type="text" id="kode_barang" class="form-control @error('kode_barang') is-invalid @enderror" {{ session('id_penjualan_selected') ? '' : 'disabled' }}>
+                    @error('kode_barang')
+                        <div class="invalid-feedback">
+                            {{ $message }}
+                        </div>
+                    @enderror
                 </div>
 
                 <div class="col-md-3">
                     <label>Nama Barang</label>
-                    <select id="nama_barang" class="form-control select2-barang" {{ session('id_penjualan_selected') ? '' : 'disabled' }}>
+                    <select id="nama_barang" class="form-control select2-barang @error('nama_barang') is-invalid @enderror" {{ session('id_penjualan_selected') ? '' : 'disabled' }}>
                         <option value="">Pilih Barang</option>
                     </select>
+                    @error('nama_barang')
+                        <div class="invalid-feedback">
+                            {{ $message }}
+                        </div>
+                    @enderror
                 </div>
 
                 <div class="col-md-1">
                     <label>Qty Jual</label>
-                    <input type="text" id="qty_jual" class="form-control" readonly>
+                    <input type="text" id="qty_jual" class="form-control @error('qty_jual') is-invalid @enderror" readonly>
+                    @error('qty_jual')
+                        <div class="invalid-feedback">
+                            {{ $message }}
+                        </div>
+                    @enderror
                 </div>
 
                 <div class="col-md-1">
                     <label>Qty Return</label>
-                    <input type="number" id="qty" class="form-control" min="1" {{ session('id_penjualan_selected') ? '' : 'disabled' }}>
+                    <input type="number" id="qty" class="form-control @error('qty') is-invalid @enderror" min="1" {{ session('id_penjualan_selected') ? '' : 'disabled' }}>
+                    @error('qty')
+                        <div class="invalid-feedback">
+                            {{ $message }}
+                        </div>
+                    @enderror
                 </div>
 
                 <div class="col-md-3 mt-4 d-flex gap-2">
@@ -128,9 +155,12 @@
 
 @push('scripts')
 <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+
 <script>
 $(document).ready(function() {
-    // Select2 untuk No Nota Penjualan
+
+    const hasSelectedPenjualan = {{ session('id_penjualan_selected') ? 'true' : 'false' }};
+
     $('.select2-nota').select2({
         theme: 'bootstrap-5',
         ajax: {
@@ -138,70 +168,40 @@ $(document).ready(function() {
             dataType: 'json',
             delay: 250,
             data: function (params) {
-                return {
-                    q: params.term
-                };
+                return { q: params.term };
             },
             processResults: function (data) {
                 return {
-                    results: data.map(function(item) {
-                        return {
-                            id: item.no_nota,
-                            text: item.no_nota + ' - ' + item.tanggal + ' (' + item.member + ')',
-                            id_penjualan: item.id_penjualan,
-                            id_member: item.id_member,
-                            nama_member: item.member
-                        };
-                    })
+                    results: data.map(item => ({
+                        id: item.no_nota,
+                        text: item.no_nota + ' - ' + item.tanggal + ' (' + item.member + ')',
+                        id_penjualan: item.id_penjualan
+                    }))
                 };
-            },
-            cache: true
+            }
         },
-        placeholder: '-- Pilih atau ketik no nota --',
+        placeholder: '-- Pilih atau ketik no nota --'
     });
 
-    // Event ketika No Nota dipilih
     $('#no_nota').on('select2:select', function (e) {
-        var data = e.params.data;
+        let data = e.params.data;
+        $('#id_penjualan').val(data.id_penjualan);
 
-        console.log('Nota dipilih:', data);
-
-        var idPenjualanEl = document.getElementById('id_penjualan');
-        var namaMemberEl = document.getElementById('nama_member');
-
-        if (idPenjualanEl) idPenjualanEl.value = data.id_penjualan;
-        if (namaMemberEl) namaMemberEl.value = data.nama_member;
-
-        // Simpan id_penjualan ke session via AJAX
         fetch("{{ route('return.setPenjualan') }}", {
             method: "POST",
             headers: {
                 "Content-Type": "application/json",
                 "X-CSRF-TOKEN": "{{ csrf_token() }}"
             },
-            body: JSON.stringify({
-                id_penjualan: data.id_penjualan
-            })
+            body: JSON.stringify({ id_penjualan: data.id_penjualan })
         })
-        .then(res => res.json())
-        .then(res => {
-            console.log('Set penjualan response:', res);
-            // Enable input fields
+        .then(() => {
             enableInputs();
-            // Inisialisasi select2 barang setelah nota dipilih
             initSelect2Barang();
-            console.log('Input fields enabled');
-        })
-        .catch(err => {
-            console.error('Error setPenjualan:', err);
         });
     });
 
-    // Select2 untuk Nama Barang (dari detail penjualan)
     function initSelect2Barang() {
-        console.log('Inisialisasi Select2 Barang...');
-
-        // Destroy dulu jika sudah ada
         if ($('.select2-barang').data('select2')) {
             $('.select2-barang').select2('destroy');
         }
@@ -213,61 +213,37 @@ $(document).ready(function() {
                 dataType: 'json',
                 delay: 250,
                 data: function (params) {
-                    var idPenjualan = document.getElementById('id_penjualan').value;
-                    console.log('Searching barang with id_penjualan:', idPenjualan, 'query:', params.term);
                     return {
                         q: params.term || '',
-                        id_penjualan: idPenjualan
+                        id_penjualan: $('#id_penjualan').val()
                     };
                 },
                 processResults: function (data) {
-                    console.log('Barang results:', data);
                     return {
-                        results: data.map(function(item) {
-                            return {
-                                id: item.kode_barang,
-                                text: item.nama_barang + ' (' + item.kode_barang + ') - Qty: ' + item.qty_jual,
-                                kode_barang: item.kode_barang,
-                                nama_barang: item.nama_barang,
-                                harga: item.harga,
-                                qty_jual: item.qty_jual,
-                                id_barang: item.id_barang
-                            };
-                        })
+                        results: data.map(item => ({
+                            id: item.kode_barang,
+                            text: item.nama_barang + ' (' + item.kode_barang + ') - Qty: ' + item.qty_jual,
+                            kode_barang: item.kode_barang,
+                            qty_jual: item.qty_jual
+                        }))
                     };
-                },
-                cache: true
+                }
             },
-            placeholder: '-- Pilih atau ketik nama barang --',
+            placeholder: '-- Pilih barang --'
         });
-
-        console.log('Select2 Barang initialized');
     }
 
-    // Event ketika Nama Barang dipilih
     $(document).on('select2:select', '.select2-barang', function (e) {
-        var data = e.params.data;
-
-        console.log('Barang dipilih:', data);
-
-        var kodeBarangEl = document.getElementById('kode_barang');
-        var qtyJualEl = document.getElementById('qty_jual');
-        var qtyEl = document.getElementById('qty');
-
-        if (kodeBarangEl) kodeBarangEl.value = data.kode_barang;
-        if (qtyJualEl) qtyJualEl.value = data.qty_jual;
-        if (qtyEl) {
-            qtyEl.setAttribute('max', data.qty_jual);
-            qtyEl.focus();
-        }
+        let data = e.params.data;
+        $('#kode_barang').val(data.kode_barang);
+        $('#qty_jual').val(data.qty_jual);
+        $('#qty').attr('max', data.qty_jual).focus();
     });
 
-    // Event ketika Kode Barang diinput manual
-    document.getElementById('kode_barang').addEventListener('change', function () {
-        var kodeBarang = this.value;
-        var idPenjualan = document.getElementById('id_penjualan').value;
-
-        if (!kodeBarang || !idPenjualan) return;
+    $('#kode_barang').on('change', function () {
+        let kode = this.value;
+        let idPenjualan = $('#id_penjualan').val();
+        if (!kode || !idPenjualan) return;
 
         fetch("{{ route('return.getBarangFromPenjualan') }}", {
             method: "POST",
@@ -275,49 +251,71 @@ $(document).ready(function() {
                 "Content-Type": "application/json",
                 "X-CSRF-TOKEN": "{{ csrf_token() }}"
             },
-            body: JSON.stringify({
-                kode_barang: kodeBarang,
-                id_penjualan: idPenjualan
-            })
+            body: JSON.stringify({ kode_barang: kode, id_penjualan: idPenjualan })
         })
         .then(res => res.json())
         .then(res => {
             if (res.status === 'ok') {
-                var newOption = new Option(
-                    res.nama_barang + ' (' + kodeBarang + ') - Qty: ' + res.qty_jual,
-                    kodeBarang,
-                    true,
-                    true
+                let opt = new Option(
+                    res.nama_barang + ' (' + kode + ') - Qty: ' + res.qty_jual,
+                    kode, true, true
                 );
-                $('.select2-barang').append(newOption).trigger('change');
-
-                document.getElementById('qty_jual').value = res.qty_jual;
-                document.getElementById('qty').setAttribute('max', res.qty_jual);
-                document.getElementById('qty').focus();
+                $('.select2-barang').append(opt).trigger('change');
+                $('#qty_jual').val(res.qty_jual);
+                $('#qty').attr('max', res.qty_jual).focus();
             } else {
-                alert(res.message);
-                clearFormBarang();
+                swal({
+                    title: "Barang tidak ditemukan",
+                    text: res.message,
+                    icon: "error",
+                    button: {
+                        text: "OK",
+                        className: "btn btn-danger"
+                    }
+                }).then(() => clearFormBarang());
             }
         })
-        .catch(err => {
-            console.error(err);
-            alert('Terjadi kesalahan');
+        .catch(() => {
+            swal({
+                title: "Oops!",
+                text: "Terjadi kesalahan sistem",
+                icon: "error",
+                button: {
+                    text: "OK",
+                    className: "btn btn-danger"
+                }
+            });
         });
     });
 
-    // Tombol Tambah Item
-    document.getElementById('btnTambah').addEventListener('click', function () {
-        var kodeBarang = document.getElementById('kode_barang').value;
-        var qty = document.getElementById('qty').value;
-        var qtyJual = document.getElementById('qty_jual').value;
+    $('#btnTambah').on('click', function () {
+        let kode = $('#kode_barang').val();
+        let qty = $('#qty').val();
+        let qtyJual = $('#qty_jual').val();
 
-        if (!kodeBarang || !qty) {
-            alert('Kode barang dan qty harus diisi');
+        if (!kode || !qty) {
+            swal({
+                title: "Data belum lengkap",
+                text: "Kode barang dan Qty wajib diisi",
+                icon: "warning",
+                button: {
+                    text: "OK",
+                    className: "btn btn-danger"
+                }
+            });
             return;
         }
 
         if (parseInt(qty) > parseInt(qtyJual)) {
-            alert('Qty return tidak boleh lebih dari qty penjualan (' + qtyJual + ')');
+            swal({
+                title: "Qty tidak valid",
+                text: "Qty return tidak boleh lebih dari qty jual (" + qtyJual + ")",
+                icon: "error",
+                button: {
+                    text: "OK",
+                    className: "btn btn-danger"
+                }
+            });
             return;
         }
 
@@ -327,66 +325,34 @@ $(document).ready(function() {
                 "Content-Type": "application/json",
                 "X-CSRF-TOKEN": "{{ csrf_token() }}"
             },
-            body: JSON.stringify({
-                kode_barang: kodeBarang,
-                quantity: qty
-            })
+            body: JSON.stringify({ kode_barang: kode, quantity: qty })
         }).then(() => location.reload());
     });
 
-    // Tombol Clear/Hapus
-    document.getElementById('btnHapus').addEventListener('click', function () {
+    $('#btnHapus').on('click', function () {
         clearFormBarang();
     });
 
+    // clear form
     function clearFormBarang() {
-        var kodeBarangEl = document.getElementById('kode_barang');
-        var qtyJualEl = document.getElementById('qty_jual');
-        var qtyEl = document.getElementById('qty');
-
-        if (kodeBarangEl) {
-            kodeBarangEl.value = '';
-            kodeBarangEl.focus();
-        }
-        if (qtyJualEl) qtyJualEl.value = '';
-        if (qtyEl) {
-            qtyEl.value = '';
-            qtyEl.removeAttribute('max');
-        }
-
+        $('#kode_barang').val('').focus();
+        $('#qty_jual').val('');
+        $('#qty').val('').removeAttr('max');
         $('.select2-barang').val(null).trigger('change');
     }
 
     function enableInputs() {
-        console.log('Enabling inputs...');
-
-        var elements = [
-            'kode_barang',
-            'nama_barang',
-            'qty',
-            'btnTambah',
-            'btnHapus'
-        ];
-
-        elements.forEach(function(id) {
-            var el = document.getElementById(id);
-            if (el) {
-                el.removeAttribute('disabled');
-                console.log('Enabled:', id);
-            } else {
-                console.error('Element not found:', id);
-            }
-        });
-
-        console.log('All inputs enabled');
+        ['kode_barang', 'nama_barang', 'qty', 'btnTambah', 'btnHapus']
+            .forEach(id => $('#' + id).removeAttr('disabled'));
     }
 
-    // Inisialisasi jika sudah ada penjualan terpilih
-    @if(session('id_penjualan_selected'))
+    if (hasSelectedPenjualan) {
         initSelect2Barang();
-    @endif
+        setTimeout(() => $('#kode_barang').focus(), 500);
+    }
 });
-
+</script>
+<script>
 function confirmCancel(event, url) {
     event.preventDefault();
 
@@ -405,9 +371,9 @@ function confirmCancel(event, url) {
                 className: "btn btn-danger"
             }
         },
-        dangerMode: true,
-    }).then((willDelete) => {
-        if (willDelete) {
+        dangerMode: true
+    }).then((willConfirm) => {
+        if (willConfirm) {
             window.location.href = url;
         }
     });
@@ -433,13 +399,14 @@ function confirmDeleteItem(event, el) {
                 className: "btn btn-danger"
             }
         },
-        dangerMode: true,
-    }).then((willDelete) => {
-        if (willDelete) {
+        dangerMode: true
+    }).then((willConfirm) => {
+        if (willConfirm) {
             window.location.href = url;
         }
     });
 }
 </script>
+
 @endpush
 @endsection
