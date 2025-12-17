@@ -11,7 +11,7 @@ class PenjualanController extends Controller
      */
     public function index()
     {
-        //
+        return view('content.penjualan.index');
     }
 
     /**
@@ -19,7 +19,7 @@ class PenjualanController extends Controller
      */
     public function create()
     {
-        //
+        return view('content.penjualan.create');
     }
 
     /**
