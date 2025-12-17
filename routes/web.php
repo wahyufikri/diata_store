@@ -29,6 +29,9 @@ use App\Http\Controllers\PermintaanKonsumenController;
 
 use App\Http\Controllers\SatuanController;
 use App\Http\Controllers\PengelolaanModalController;
+
+use App\Http\Controllers\PembelianController;
+
 use App\Http\Controllers\ReturnCustomerController;
 use Illuminate\Support\Facades\Route;
 
@@ -127,6 +130,38 @@ Route::resource('pengelolaan_modal', PengelolaanModalController::class);
 Route::get('/kasir/modal/create', [PengelolaanModalController::class, 'kasirCreate'])->name('pengelolaan_modal.kasir_create');
 Route::post('/kasir/modal/store', [PengelolaanModalController::class, 'kasirStore'])->name('pengelolaan_modal.kasir_store');
 
+// pembelian
+
+
+
+
+
+Route::middleware('auth')
+    ->prefix('pembelian')
+    ->name('pembelian.')
+    ->group(function () {
+
+        Route::get('/data-pembelian', [DataPembelianController::class, 'index'])->name('index');
+        Route::get('/create', [PembelianController::class, 'create'])->name('create');
+
+        Route::post('/cart/add', [PembelianController::class, 'cartAdd'])->name('cart.add');
+        Route::post('/cart/remove', [PembelianController::class, 'cartRemove'])->name('cart.remove');
+        Route::post('/cart/clear', [PembelianController::class, 'cartClear'])->name('cart.clear');
+
+        Route::post('/store', [PembelianController::class, 'store'])->name('store');
+
+        // ✅ INI ROUTE SHOW YANG KAMU BUTUH
+        Route::get('/{id}', [PembelianController::class, 'show'])->name('show');
+    });
+
+
+Route::middleware('auth')->get('/ajax/barang/lookup', [PembelianController::class, 'ajaxBarangLookup'])
+    ->name('ajax.barang.lookup');
+Route::middleware('auth')->get('/ajax/barang/search', [PembelianController::class, 'ajaxBarangSearch'])
+    ->name('ajax.barang.search');
+
+
+
 Route::resource('data-penjualan', DataTransPenjualanController::class);
 
 // Return Customer Routes
@@ -156,7 +191,7 @@ Route::get('/info-rokok/cetak-pdf', [InfoRokokController::class, 'print'])->name
 
 
 
-Route::get('/data-pembelian', [DataPembelianController::class, 'index'])->name('pembelian.index');
+Route::get('/data-pembelian', [DataPembelianController::class, 'index'])->name('index');
 Route::get('/detail-pembelian/{id}', [DataPembelianController::class, 'detail'])->name('pembelian.detail');
 Route::delete('/pembelian/{id}', [DataPembelianController::class, 'destroy'])->name('pembelian.destroy');
 Route::get('/detail-pembayaran/{id}', [DataPembelianController::class, 'detailPembayaran'])->name('pembayaran.detail');

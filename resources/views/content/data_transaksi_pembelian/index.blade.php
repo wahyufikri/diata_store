@@ -29,7 +29,7 @@
     </div>
 
     <div class="card-tools">
-        <a href=""
+        <a href="{{ route('pembelian.create') }}"
            class="btn btn-primary btn-sm">
             <i class="fas fa-plus"></i> Tambah Pembelian
         </a>
