@@ -25,6 +25,8 @@ namespace App\Models {
      * @property-read \App\Models\KategoriPenjualan $kategoriPenjualan
      * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\DetailPembelian> $detailPembelians
      * @property-read int|null $detailPembelians_count
+     * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Stok> $stok
+     * @property-read int|null $stok_count
      * @method static \Illuminate\Database\Eloquent\Builder<Barang>|Barang whereIdBarang($value)
      * @method static \Illuminate\Database\Eloquent\Builder<Barang>|Barang whereKodeBarang($value)
      * @method static \Illuminate\Database\Eloquent\Builder<Barang>|Barang whereNamaBarang($value)
@@ -656,6 +658,26 @@ namespace App\Models {
     }
 
     /**
+     * App\Models\CicilanPembayaran
+     *
+     * @property \Illuminate\Support\Carbon|null $updated_at
+     * @property \Illuminate\Support\Carbon|null $created_at
+     * @property string|null $keterangan
+     * @property float $jumlah_bayar
+     * @property string $tanggal_bayar
+     * @property mixed $id_pembelian
+     * @property int $id_cicilan
+     * @property-read \App\Models\Pembelian $pembelian
+     * @method static \Illuminate\Database\Eloquent\Builder<CicilanPembayaran>|CicilanPembayaran whereIdCicilan($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<CicilanPembayaran>|CicilanPembayaran whereIdPembelian($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<CicilanPembayaran>|CicilanPembayaran whereTanggalBayar($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<CicilanPembayaran>|CicilanPembayaran whereJumlahBayar($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<CicilanPembayaran>|CicilanPembayaran whereKeterangan($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<CicilanPembayaran>|CicilanPembayaran whereCreatedAt($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<CicilanPembayaran>|CicilanPembayaran whereUpdatedAt($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<CicilanPembayaran>|CicilanPembayaran newModelQuery()
+     * @method static \Illuminate\Database\Eloquent\Builder<CicilanPembayaran>|CicilanPembayaran newQuery()
+     * @method static \Illuminate\Database\Eloquent\Builder<CicilanPembayaran>|CicilanPembayaran query()
      * App\Models\DataMember
      *
      * @property \Illuminate\Support\Carbon|null $updated_at
@@ -971,6 +993,35 @@ namespace App\Models {
      * @method static mixed macroCall($method, $parameters)
      * @mixin \Illuminate\Database\Query\Builder
      */
+    class CicilanPembayaran extends \Illuminate\Database\Eloquent\Model
+    {
+        //
+    }
+
+    /**
+     * App\Models\DataMember
+     *
+     * @property \Illuminate\Support\Carbon|null $updated_at
+     * @property \Illuminate\Support\Carbon|null $created_at
+     * @property string $tanggal_daftar
+     * @property mixed $poin
+     * @property mixed $jenis_kelamin
+     * @property string $no_telp
+     * @property string $nama_lengkap
+     * @property string $kode_member
+     * @property int $id_member
+     * @method static \Illuminate\Database\Eloquent\Builder<DataMember>|DataMember whereIdMember($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<DataMember>|DataMember whereKodeMember($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<DataMember>|DataMember whereNamaLengkap($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<DataMember>|DataMember whereNoTelp($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<DataMember>|DataMember whereJenisKelamin($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<DataMember>|DataMember wherePoin($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<DataMember>|DataMember whereTanggalDaftar($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<DataMember>|DataMember whereCreatedAt($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<DataMember>|DataMember whereUpdatedAt($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<DataMember>|DataMember newModelQuery()
+     * @method static \Illuminate\Database\Eloquent\Builder<DataMember>|DataMember newQuery()
+     * @method static \Illuminate\Database\Eloquent\Builder<DataMember>|DataMember query()
     class DataMember extends \Illuminate\Database\Eloquent\Model
     {
         //
@@ -1294,6 +1345,37 @@ namespace App\Models {
      * @method static mixed macroCall($method, $parameters)
      * @mixin \Illuminate\Database\Query\Builder
      */
+    class DataMember extends \Illuminate\Database\Eloquent\Model
+    {
+        //
+    }
+
+    /**
+     * App\Models\DetailPembelian
+     *
+     * @property \Illuminate\Support\Carbon|null $updated_at
+     * @property \Illuminate\Support\Carbon|null $created_at
+     * @property float $sub_total
+     * @property float $diskon
+     * @property float $harga_beli
+     * @property mixed $qty
+     * @property mixed $id_barang
+     * @property mixed $id_pembelian
+     * @property int $id_dtl_pembelian
+     * @property-read \App\Models\Pembelian $pembelian
+     * @property-read \App\Models\Barang $barang
+     * @method static \Illuminate\Database\Eloquent\Builder<DetailPembelian>|DetailPembelian whereIdDtlPembelian($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<DetailPembelian>|DetailPembelian whereIdPembelian($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<DetailPembelian>|DetailPembelian whereIdBarang($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<DetailPembelian>|DetailPembelian whereQty($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<DetailPembelian>|DetailPembelian whereHargaBeli($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<DetailPembelian>|DetailPembelian whereDiskon($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<DetailPembelian>|DetailPembelian whereSubTotal($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<DetailPembelian>|DetailPembelian whereCreatedAt($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<DetailPembelian>|DetailPembelian whereUpdatedAt($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<DetailPembelian>|DetailPembelian newModelQuery()
+     * @method static \Illuminate\Database\Eloquent\Builder<DetailPembelian>|DetailPembelian newQuery()
+     * @method static \Illuminate\Database\Eloquent\Builder<DetailPembelian>|DetailPembelian query()
     class DetailPembelian extends \Illuminate\Database\Eloquent\Model
     {
         //
@@ -2887,6 +2969,36 @@ namespace App\Models {
      * @method static mixed macroCall($method, $parameters)
      * @mixin \Illuminate\Database\Query\Builder
      */
+    class DetailPembelian extends \Illuminate\Database\Eloquent\Model
+    {
+        //
+    }
+
+    /**
+     * App\Models\DetailUser
+     *
+     * @property \Illuminate\Support\Carbon|null $updated_at
+     * @property \Illuminate\Support\Carbon|null $created_at
+     * @property string $alamat
+     * @property string|null $no_telp
+     * @property mixed $jenis_kelamin
+     * @property mixed $role
+     * @property string $nama_lengkap
+     * @property mixed $user_id
+     * @property int $id_detail
+     * @property-read \App\Models\User $user
+     * @method static \Illuminate\Database\Eloquent\Builder<DetailUser>|DetailUser whereIdDetail($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<DetailUser>|DetailUser whereUserId($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<DetailUser>|DetailUser whereNamaLengkap($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<DetailUser>|DetailUser whereRole($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<DetailUser>|DetailUser whereJenisKelamin($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<DetailUser>|DetailUser whereNoTelp($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<DetailUser>|DetailUser whereAlamat($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<DetailUser>|DetailUser whereCreatedAt($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<DetailUser>|DetailUser whereUpdatedAt($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<DetailUser>|DetailUser newModelQuery()
+     * @method static \Illuminate\Database\Eloquent\Builder<DetailUser>|DetailUser newQuery()
+     * @method static \Illuminate\Database\Eloquent\Builder<DetailUser>|DetailUser query()
     class KasMasuk extends \Illuminate\Database\Eloquent\Model
     {
         //
@@ -3202,6 +3314,13 @@ namespace App\Models {
      * @method static mixed macroCall($method, $parameters)
      * @mixin \Illuminate\Database\Query\Builder
      */
+    class DetailUser extends \Illuminate\Database\Eloquent\Model
+    {
+        //
+    }
+
+    /**
+     * App\Models\KasKeluar
     class KategoriBarang extends \Illuminate\Database\Eloquent\Model
     {
         //
@@ -3213,6 +3332,18 @@ namespace App\Models {
      * @property \Illuminate\Support\Carbon|null $updated_at
      * @property \Illuminate\Support\Carbon|null $created_at
      * @property string|null $keterangan
+     * @property float $jumlah_pengeluaran
+     * @property string $tanggal
+     * @property int $id
+     * @method static \Illuminate\Database\Eloquent\Builder<KasKeluar>|KasKeluar whereId($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<KasKeluar>|KasKeluar whereTanggal($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<KasKeluar>|KasKeluar whereJumlahPengeluaran($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<KasKeluar>|KasKeluar whereKeterangan($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<KasKeluar>|KasKeluar whereCreatedAt($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<KasKeluar>|KasKeluar whereUpdatedAt($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<KasKeluar>|KasKeluar newModelQuery()
+     * @method static \Illuminate\Database\Eloquent\Builder<KasKeluar>|KasKeluar newQuery()
+     * @method static \Illuminate\Database\Eloquent\Builder<KasKeluar>|KasKeluar query()
      * @property mixed $stok_wajib
      * @property mixed $minimum_stok
      * @property string $nama_ktg_penjualan
@@ -3519,6 +3650,13 @@ namespace App\Models {
      * @method static mixed macroCall($method, $parameters)
      * @mixin \Illuminate\Database\Query\Builder
      */
+    class KasKeluar extends \Illuminate\Database\Eloquent\Model
+    {
+        //
+    }
+
+    /**
+     * App\Models\KasMasuk
     class KategoriPenjualan extends \Illuminate\Database\Eloquent\Model
     {
         //
@@ -3530,6 +3668,18 @@ namespace App\Models {
      * @property \Illuminate\Support\Carbon|null $updated_at
      * @property \Illuminate\Support\Carbon|null $created_at
      * @property string|null $keterangan
+     * @property float $jumlah_penerimaan
+     * @property string $tanggal
+     * @property int $id
+     * @method static \Illuminate\Database\Eloquent\Builder<KasMasuk>|KasMasuk whereId($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<KasMasuk>|KasMasuk whereTanggal($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<KasMasuk>|KasMasuk whereJumlahPenerimaan($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<KasMasuk>|KasMasuk whereKeterangan($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<KasMasuk>|KasMasuk whereCreatedAt($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<KasMasuk>|KasMasuk whereUpdatedAt($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<KasMasuk>|KasMasuk newModelQuery()
+     * @method static \Illuminate\Database\Eloquent\Builder<KasMasuk>|KasMasuk newQuery()
+     * @method static \Illuminate\Database\Eloquent\Builder<KasMasuk>|KasMasuk query()
      * @property string $nama_pembayaran
      * @property int $id_ktg_pembayaran
      * @method static \Illuminate\Database\Eloquent\Builder<KtgPembayaran>|KtgPembayaran whereIdKtgPembayaran($value)
@@ -3832,6 +3982,29 @@ namespace App\Models {
      * @method static mixed macroCall($method, $parameters)
      * @mixin \Illuminate\Database\Query\Builder
      */
+    class KasMasuk extends \Illuminate\Database\Eloquent\Model
+    {
+        //
+    }
+
+    /**
+     * App\Models\KategoriBarang
+     *
+     * @property \Illuminate\Support\Carbon|null $updated_at
+     * @property \Illuminate\Support\Carbon|null $created_at
+     * @property string|null $keterangan
+     * @property string $nama_kategori_barang
+     * @property string $kode_kategori_barang
+     * @property int $id_kategori_barang
+     * @method static \Illuminate\Database\Eloquent\Builder<KategoriBarang>|KategoriBarang whereIdKategoriBarang($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<KategoriBarang>|KategoriBarang whereKodeKategoriBarang($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<KategoriBarang>|KategoriBarang whereNamaKategoriBarang($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<KategoriBarang>|KategoriBarang whereKeterangan($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<KategoriBarang>|KategoriBarang whereCreatedAt($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<KategoriBarang>|KategoriBarang whereUpdatedAt($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<KategoriBarang>|KategoriBarang newModelQuery()
+     * @method static \Illuminate\Database\Eloquent\Builder<KategoriBarang>|KategoriBarang newQuery()
+     * @method static \Illuminate\Database\Eloquent\Builder<KategoriBarang>|KategoriBarang query()
     class KtgPembayaran extends \Illuminate\Database\Eloquent\Model
     {
         //
@@ -4157,6 +4330,33 @@ namespace App\Models {
      * @method static mixed macroCall($method, $parameters)
      * @mixin \Illuminate\Database\Query\Builder
      */
+    class KategoriBarang extends \Illuminate\Database\Eloquent\Model
+    {
+        //
+    }
+
+    /**
+     * App\Models\KategoriPenjualan
+     *
+     * @property \Illuminate\Support\Carbon|null $updated_at
+     * @property \Illuminate\Support\Carbon|null $created_at
+     * @property string|null $keterangan
+     * @property mixed $stok_wajib
+     * @property mixed $minimum_stok
+     * @property string $nama_ktg_penjualan
+     * @property int $id_ktg_penjualan
+     * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Barang> $produk
+     * @property-read int|null $produk_count
+     * @method static \Illuminate\Database\Eloquent\Builder<KategoriPenjualan>|KategoriPenjualan whereIdKtgPenjualan($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<KategoriPenjualan>|KategoriPenjualan whereNamaKtgPenjualan($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<KategoriPenjualan>|KategoriPenjualan whereMinimumStok($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<KategoriPenjualan>|KategoriPenjualan whereStokWajib($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<KategoriPenjualan>|KategoriPenjualan whereKeterangan($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<KategoriPenjualan>|KategoriPenjualan whereCreatedAt($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<KategoriPenjualan>|KategoriPenjualan whereUpdatedAt($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<KategoriPenjualan>|KategoriPenjualan newModelQuery()
+     * @method static \Illuminate\Database\Eloquent\Builder<KategoriPenjualan>|KategoriPenjualan newQuery()
+     * @method static \Illuminate\Database\Eloquent\Builder<KategoriPenjualan>|KategoriPenjualan query()
     class Pembelian extends \Illuminate\Database\Eloquent\Model
     {
         //
@@ -4475,6 +4675,41 @@ namespace App\Models {
      * @method static mixed macroCall($method, $parameters)
      * @mixin \Illuminate\Database\Query\Builder
      */
+    class KategoriPenjualan extends \Illuminate\Database\Eloquent\Model
+    {
+        //
+    }
+
+    /**
+     * App\Models\Pembelian
+     *
+     * @property \Illuminate\Support\Carbon|null $updated_at
+     * @property \Illuminate\Support\Carbon|null $created_at
+     * @property float $ppn
+     * @property float $diskon
+     * @property mixed $id_supplier
+     * @property string $tanggal
+     * @property string $no_nota
+     * @property mixed $id_user
+     * @property int $id_pembelian
+     * @property-read \App\Models\Suplier $suplier
+     * @property-read \App\Models\User $user
+     * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\DetailPembelian> $details
+     * @property-read int|null $details_count
+     * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\CicilanPembayaran> $cicilan
+     * @property-read int|null $cicilan_count
+     * @method static \Illuminate\Database\Eloquent\Builder<Pembelian>|Pembelian whereIdPembelian($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<Pembelian>|Pembelian whereIdUser($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<Pembelian>|Pembelian whereNoNota($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<Pembelian>|Pembelian whereTanggal($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<Pembelian>|Pembelian whereIdSupplier($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<Pembelian>|Pembelian whereDiskon($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<Pembelian>|Pembelian wherePpn($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<Pembelian>|Pembelian whereCreatedAt($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<Pembelian>|Pembelian whereUpdatedAt($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<Pembelian>|Pembelian newModelQuery()
+     * @method static \Illuminate\Database\Eloquent\Builder<Pembelian>|Pembelian newQuery()
+     * @method static \Illuminate\Database\Eloquent\Builder<Pembelian>|Pembelian query()
     class PengelolaanModal extends \Illuminate\Database\Eloquent\Model
     {
         //
@@ -4790,6 +5025,32 @@ namespace App\Models {
      * @method static mixed macroCall($method, $parameters)
      * @mixin \Illuminate\Database\Query\Builder
      */
+    class Pembelian extends \Illuminate\Database\Eloquent\Model
+    {
+        //
+    }
+
+    /**
+     * App\Models\PengelolaanModal
+     *
+     * @property \Illuminate\Support\Carbon|null $updated_at
+     * @property \Illuminate\Support\Carbon|null $created_at
+     * @property float $jumlah_modal
+     * @property string $tanggal
+     * @property mixed $id_user
+     * @property string $kode_modal
+     * @property int $id_modal
+     * @property-read \App\Models\User $user
+     * @method static \Illuminate\Database\Eloquent\Builder<PengelolaanModal>|PengelolaanModal whereIdModal($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<PengelolaanModal>|PengelolaanModal whereKodeModal($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<PengelolaanModal>|PengelolaanModal whereIdUser($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<PengelolaanModal>|PengelolaanModal whereTanggal($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<PengelolaanModal>|PengelolaanModal whereJumlahModal($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<PengelolaanModal>|PengelolaanModal whereCreatedAt($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<PengelolaanModal>|PengelolaanModal whereUpdatedAt($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<PengelolaanModal>|PengelolaanModal newModelQuery()
+     * @method static \Illuminate\Database\Eloquent\Builder<PengelolaanModal>|PengelolaanModal newQuery()
+     * @method static \Illuminate\Database\Eloquent\Builder<PengelolaanModal>|PengelolaanModal query()
     class PengembanganUsaha extends \Illuminate\Database\Eloquent\Model
     {
         //
@@ -5125,6 +5386,29 @@ namespace App\Models {
      * @method static mixed macroCall($method, $parameters)
      * @mixin \Illuminate\Database\Query\Builder
      */
+    class PengelolaanModal extends \Illuminate\Database\Eloquent\Model
+    {
+        //
+    }
+
+    /**
+     * App\Models\PengembanganUsaha
+     *
+     * @property \Illuminate\Support\Carbon|null $updated_at
+     * @property \Illuminate\Support\Carbon|null $created_at
+     * @property float $jumlah
+     * @property string $keterangan
+     * @property string $tanggal
+     * @property int $id_ctt
+     * @method static \Illuminate\Database\Eloquent\Builder<PengembanganUsaha>|PengembanganUsaha whereIdCtt($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<PengembanganUsaha>|PengembanganUsaha whereTanggal($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<PengembanganUsaha>|PengembanganUsaha whereKeterangan($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<PengembanganUsaha>|PengembanganUsaha whereJumlah($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<PengembanganUsaha>|PengembanganUsaha whereCreatedAt($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<PengembanganUsaha>|PengembanganUsaha whereUpdatedAt($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<PengembanganUsaha>|PengembanganUsaha newModelQuery()
+     * @method static \Illuminate\Database\Eloquent\Builder<PengembanganUsaha>|PengembanganUsaha newQuery()
+     * @method static \Illuminate\Database\Eloquent\Builder<PengembanganUsaha>|PengembanganUsaha query()
     class Penjualan extends \Illuminate\Database\Eloquent\Model
     {
         //
@@ -5438,6 +5722,27 @@ namespace App\Models {
      * @method static mixed macroCall($method, $parameters)
      * @mixin \Illuminate\Database\Query\Builder
      */
+    class PengembanganUsaha extends \Illuminate\Database\Eloquent\Model
+    {
+        //
+    }
+
+    /**
+     * App\Models\PermintaanKonsumen
+     *
+     * @property \Illuminate\Support\Carbon|null $updated_at
+     * @property \Illuminate\Support\Carbon|null $created_at
+     * @property string $nama_barang
+     * @property string $tanggal
+     * @property int $id_permintaan
+     * @method static \Illuminate\Database\Eloquent\Builder<PermintaanKonsumen>|PermintaanKonsumen whereIdPermintaan($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<PermintaanKonsumen>|PermintaanKonsumen whereTanggal($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<PermintaanKonsumen>|PermintaanKonsumen whereNamaBarang($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<PermintaanKonsumen>|PermintaanKonsumen whereCreatedAt($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<PermintaanKonsumen>|PermintaanKonsumen whereUpdatedAt($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<PermintaanKonsumen>|PermintaanKonsumen newModelQuery()
+     * @method static \Illuminate\Database\Eloquent\Builder<PermintaanKonsumen>|PermintaanKonsumen newQuery()
+     * @method static \Illuminate\Database\Eloquent\Builder<PermintaanKonsumen>|PermintaanKonsumen query()
     class PermintaanKonsumen extends \Illuminate\Database\Eloquent\Model
     {
         //
@@ -5756,6 +6061,7 @@ namespace App\Models {
      * @method static mixed macroCall($method, $parameters)
      * @mixin \Illuminate\Database\Query\Builder
      */
+    class PermintaanKonsumen extends \Illuminate\Database\Eloquent\Model
     class ReturnCustomer extends \Illuminate\Database\Eloquent\Model
     {
         //
@@ -7995,4 +8301,5 @@ namespace App\Models {
         //
     }
 
+}
 }
