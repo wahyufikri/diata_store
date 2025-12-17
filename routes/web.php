@@ -22,6 +22,7 @@ use App\Http\Controllers\CicilanController;
 use App\Http\Controllers\DataTransPenjualanController;
 use App\Http\Controllers\InfoRokokController;
 use App\Http\Controllers\DataPembelianController;
+use App\Http\Controllers\DataReturnCustomerController;
 use App\Http\Controllers\KtgPembayaranController;
 use App\Http\Controllers\StokController;
 
