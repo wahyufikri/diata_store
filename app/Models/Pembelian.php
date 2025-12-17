@@ -32,4 +32,9 @@ class Pembelian extends Model
     {
         return $this->hasMany(DetailPembelian::class, 'id_pembelian', 'id_pembelian');
     }
+
+    public function cicilan()
+    {
+        return $this->hasMany(CicilanPembayaran::class, 'id_pembelian');
+    }
 }
