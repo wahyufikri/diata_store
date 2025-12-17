@@ -57,7 +57,9 @@ class ReturnSupplierController extends Controller
         $cart  = session($this->cartKey, []);
         $subtotal = array_sum(array_map(fn($x) => (float)$x['subtotal'], $cart));
 
-        return view('content.return_supplier.create', compact('draft', 'cart', 'subtotal'));
+        $suppliers = Suplier::orderBy('nama_supplier')->get(); // ✅ wajib
+
+        return view('content.return_supplier.create', compact('draft', 'cart', 'subtotal', 'suppliers'));
     }
 
     public function show($id)
@@ -83,11 +85,32 @@ class ReturnSupplierController extends Controller
         return response()->json($rows);
     }
 
+    public function listBarangByPembelian(Request $request)
+    {
+        $idPembelian = (int) $request->query('id_pembelian');
+        if ($idPembelian <= 0) return response()->json([]);
+
+        $items = DetailPembelian::query()
+            ->join('barang', 'barang.id_barang', '=', 'detail_pembelian.id_barang')
+            ->where('detail_pembelian.id_pembelian', $idPembelian)
+            ->orderBy('barang.nama_barang')
+            ->get([
+                'barang.id_barang',
+                'barang.kode_barang',
+                'barang.nama_barang',
+                'detail_pembelian.qty as qty_beli',
+                'detail_pembelian.harga_beli',
+            ]);
+
+        return response()->json($items);
+    }
+
+
     // ambil supplier dari pembelian + set draft (sekalian reset cart kalau ganti nota)
     public function pembelianInfo(Request $request)
     {
         $id = (int)$request->query('id_pembelian');
-        $p = Pembelian::with('supplier')->findOrFail($id);
+        $p = Pembelian::with('suplier')->findOrFail($id);
 
         $this->initSession();
         $draft = session($this->draftKey);
@@ -101,14 +124,14 @@ class ReturnSupplierController extends Controller
             'id_pembelian'  => $p->id_pembelian,
             'no_data'       => $p->no_nota,
             'id_supplier'   => $p->id_supplier,
-            'nama_supplier' => $p->supplier->nama_supplier ?? '',
+            'nama_supplier' => $p->suplier->nama_supplier ?? '',
         ]);
 
         return response()->json([
             'id_pembelian'  => $p->id_pembelian,
             'no_nota'       => $p->no_nota,
             'id_supplier'   => $p->id_supplier,
-            'nama_supplier' => $p->supplier->nama_supplier ?? '',
+            'nama_supplier' => $p->suplier->nama_supplier ?? '',
         ]);
     }
 
@@ -212,6 +235,30 @@ class ReturnSupplierController extends Controller
         return back()->with('success', 'Item berhasil ditambahkan');
     }
 
+    public function getPembelianByNota(Request $request)
+    {
+        $noNota = trim((string) $request->query('no_nota', ''));
+
+        if ($noNota === '') {
+            return response()->json(['found' => false]);
+        }
+
+        // perhatikan: relasi kamu namanya suplier(), bukan supplier()
+        $p = Pembelian::with('suplier')->where('no_nota', $noNota)->first();
+
+        if (!$p) {
+            return response()->json(['found' => false]);
+        }
+
+        return response()->json([
+            'found' => true,
+            'id_pembelian' => $p->id_pembelian,
+            'no_nota' => $p->no_nota,
+            'id_supplier' => $p->id_supplier,
+            'nama_supplier' => $p->suplier->nama_supplier ?? '',
+        ]);
+    }
+
     public function cartRemove(Request $request)
     {
         $this->initSession();
@@ -280,7 +327,7 @@ class ReturnSupplierController extends Controller
             // simpan detail (aktifkan kalau model/table sudah ada)
             foreach ($cart as $row) {
                 DetailReturnSupplier::create([
-                    'id_return_supp' => $header->id_return_supplier,
+                    'id_return_supplier' => $header->id_return_supplier,
                     'id_barang'      => $row['id_barang'],
                     'qty'            => $row['qty'],
                     'harga'          => $row['harga'],

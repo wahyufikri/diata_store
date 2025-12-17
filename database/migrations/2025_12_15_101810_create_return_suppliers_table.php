@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::create('return_suppliers', function (Blueprint $table) {
             $table->increments('id_return_supplier');
-            $table->string('no_data', 15)->unique();
+            $table->string('no_data', 50)->unique();
             $table->unsignedBigInteger('id_supplier');
             $table->date('tanggal');
             $table->decimal('total', 15, 2)->default(0);

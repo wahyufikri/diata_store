@@ -20,12 +20,12 @@ class ReturnSupplier extends Model
 
     ]; 
 
-    public function supliers(){
-        return $this->belongsTo(Suplier::class, 'id_supplier');
+    public function supplier(){
+        return $this->belongsTo(Suplier::class, 'id_supplier', 'id_supplier');
     }
 
     public function details(){
-        return $this->hasMany(DetailReturnSupplier::class, 'id_return_supp');
+        return $this->hasMany(DetailReturnSupplier::class, 'id_return_supplier', 'id_return_supplier');
     }
 
     public function barang()

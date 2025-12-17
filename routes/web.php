@@ -142,6 +142,8 @@ Route::prefix('return-supplier')->name('return_supplier.')->group(function () {
     Route::get('/{id}', [ReturnSupplierController::class, 'show'])->name('show');
     Route::get('/pembelian/search', [ReturnSupplierController::class, 'searchPembelian'])->name('pembelian.search');
     Route::get('/pembelian/info', [ReturnSupplierController::class, 'pembelianInfo'])->name('pembelian.info');
+    Route::get('/pembelian/by-nota', [ReturnSupplierController::class, 'getPembelianByNota'])->name('pembelian.by_nota');
+    Route::get('/pembelian/barang', [ReturnSupplierController::class, 'listBarangByPembelian'])->name('pembelian.barang');
     Route::get('/barang/search', [ReturnSupplierController::class, 'searchBarangByPembelian'])->name('barang.search');
     Route::post('/cart/add', [ReturnSupplierController::class, 'cartAdd'])->name('cart.add');
     Route::post('/cart/remove', [ReturnSupplierController::class, 'cartRemove'])->name('cart.remove');

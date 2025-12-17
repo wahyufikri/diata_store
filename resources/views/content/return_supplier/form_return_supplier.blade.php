@@ -1,118 +1,120 @@
 @extends('layouts.app')
 
-@section('content')
-<div class="container-fluid">
-    <h2>Pengembalian</h2>
+@section('title', 'Return Supplier')
 
-    <div class="card">
-        <div class="card-header">
+@section('content')
+
+<h1>Pengembalian</h1>
+
+<div class="card">
+    <div class="card-header d-flex align-items-center justify-content-between">
+        <div class="card-title">
             Transaksi Return ( <b>{{ auth()->user()->name ?? '-' }}</b> )
         </div>
+        <a href="{{ route('return_supplier.index') }}" class="btn btn-secondary">Kembali</a>
+    </div>
 
-        <div class="card-body">
+    <div class="card-body">
 
-            @if(session('success')) <div class="alert alert-success">{{ session('success') }}</div> @endif
-            @if(session('error')) <div class="alert alert-danger">{{ session('error') }}</div> @endif
+        {{-- Ini boleh kamu hapus kalau udah pakai swal global --}}
+        {{-- @if(session('success')) <div class="alert alert-success">{{ session('success') }}</div> @endif
+        @if(session('error')) <div class="alert alert-danger">{{ session('error') }}</div> @endif --}}
 
-            @if($errors->any())
-                <div class="alert alert-danger">
-                    <ul class="mb-0">
-                        @foreach($errors->all() as $e) <li>{{ $e }}</li> @endforeach
-                    </ul>
-                </div>
-            @endif
+        {{-- ===== URL CONFIG (tanpa @json) ===== --}}
+        <div id="rs-url"
+             data-pembelian-search="{{ route('return_supplier.pembelian.search') }}"
+             data-pembelian-info="{{ route('return_supplier.pembelian.info') }}"
+             data-pembelian-barang="{{ route('return_supplier.pembelian.barang') }}">
+        </div>
 
-            {{-- HEADER (model lama: no nota editable) --}}
-            <div class="row mb-3">
-                <div class="col-md-2 d-flex align-items-center"><b>No Nota</b></div>
-                <div class="col-md-4">
-                    <input type="text" id="no_data" class="form-control" value="{{ old('no_data', $draft['no_data']) }}">
-                </div>
+        {{-- ===== HEADER ===== --}}
+        <div class="row mb-3">
+            <div class="col-md-2 d-flex align-items-center"><b>No Nota</b></div>
+            <div class="col-md-4">
+                <select id="pembelian_select" class="form-control" style="width:100%">
+                    @if(!empty($draft['id_pembelian']))
+                        <option value="{{ $draft['id_pembelian'] }}" selected>{{ $draft['no_data'] }}</option>
+                    @endif
+                </select>
+                <small class="text-muted">* Pilih No Nota pembelian</small>
+            </div>
+        </div>
+
+        <div class="row mb-3">
+            <div class="col-md-2 d-flex align-items-center"><b>Tanggal</b></div>
+            <div class="col-md-4">
+                <input type="date" id="tanggal" class="form-control"
+                       value="{{ old('tanggal', $draft['tanggal'] ?? date('Y-m-d')) }}">
+            </div>
+        </div>
+
+        <div class="row mb-4">
+            <div class="col-md-2 d-flex align-items-center"><b>Supplier</b></div>
+            <div class="col-md-4">
+                <input type="text" id="nama_supplier" class="form-control"
+                       value="{{ old('nama_supplier', $draft['nama_supplier'] ?? '') }}" readonly>
+                <small class="text-muted">* Otomatis dari No Nota</small>
+            </div>
+        </div>
+
+        {{-- hidden draft --}}
+        <input type="hidden" id="id_pembelian" value="{{ $draft['id_pembelian'] ?? '' }}">
+        <input type="hidden" id="no_data" value="{{ $draft['no_data'] ?? '' }}">
+        <input type="hidden" id="id_supplier" value="{{ $draft['id_supplier'] ?? '' }}">
+
+        <hr>
+
+        {{-- ===== INPUT ITEM ===== --}}
+        <div class="row align-items-end">
+            <div class="col-md-3">
+                <label class="form-label">Kode Barang</label>
+                <input type="text" id="kode_barang" class="form-control" readonly>
             </div>
 
-            <div class="row mb-3">
-                <div class="col-md-2 d-flex align-items-center"><b>Tanggal</b></div>
-                <div class="col-md-4">
-                    <input type="date" id="tanggal" class="form-control" value="{{ old('tanggal', $draft['tanggal']) }}">
-                </div>
+            <div class="col-md-3">
+                <label class="form-label">Nama Barang</label>
+                <select id="barang_select" class="form-control" style="width:100%" disabled>
+                    <option value="">Pilih barang...</option>
+                </select>
+                <small class="text-muted">* Barang sesuai no nota</small>
             </div>
 
-            <div class="row mb-4">
-                <div class="col-md-2 d-flex align-items-center"><b>Supplier</b></div>
-                <div class="col-md-4">
-                    <select id="id_supplier" class="form-control">
-                        <option value="">Pilih Supplier...</option>
-                        @foreach($suppliers as $s)
-                            <option value="{{ $s->id_supplier }}"
-                                {{ (string)old('id_supplier', $draft['id_supplier']) === (string)$s->id_supplier ? 'selected' : '' }}>
-                                {{ $s->nama_supplier }}
-                            </option>
-                        @endforeach
-                    </select>
-                </div>
+            <div class="col-md-1">
+                <label class="form-label">Qty Beli</label>
+                <input type="text" id="qty_beli" class="form-control" readonly>
             </div>
 
-            <hr>
-
-            {{-- INPUT ITEM (kode/nama/stok/qty) --}}
-            <div class="row align-items-end">
-                <div class="col-md-3">
-                    <label>Kode Barang</label>
-                    <input type="text" id="kode_barang" class="form-control" autocomplete="off">
-                </div>
-
-                <div class="col-md-3">
-                    <label>Nama Barang</label>
-                    <input type="text" id="nama_barang" class="form-control" autocomplete="off">
-                </div>
-
-                <div class="col-md-1">
-                    <label>Stok</label>
-                    <input type="text" id="stok" class="form-control" readonly>
-                </div>
-
-                <div class="col-md-1">
-                    <label>Qty</label>
-                    <input type="number" id="qty" class="form-control" min="1">
-                </div>
-
-                <div class="col-md-4 text-end">
-                    {{-- SIMPAN ITEM --}}
-                    <form id="form-add" action="{{ route('return_supplier.cart.add') }}" method="POST" class="d-inline">
-                        @csrf
-                        <input type="hidden" name="no_data" id="h_no_data">
-                        <input type="hidden" name="tanggal" id="h_tanggal">
-                        <input type="hidden" name="id_supplier" id="h_id_supplier">
-
-                        <input type="hidden" name="id_barang" id="id_barang">
-                        <input type="hidden" name="qty" id="h_qty">
-
-                        <button class="btn btn-primary" type="submit">Simpan Item</button>
-                    </form>
-
-                    <button class="btn btn-warning" type="button" id="btn-batal-item">Batal Item</button>
-
-                    {{-- HAPUS SEMUA --}}
-                    <form id="form-clear" action="{{ route('return_supplier.cart.clear') }}" method="POST" class="d-inline">
-                        @csrf
-                        <input type="hidden" name="no_data" class="hh_no_data">
-                        <input type="hidden" name="tanggal" class="hh_tanggal">
-                        <input type="hidden" name="id_supplier" class="hh_id_supplier">
-                        <button class="btn btn-danger" type="submit">Hapus Semua</button>
-                    </form>
-                </div>
+            <div class="col-md-1">
+                <label class="form-label">Qty Retur</label>
+                <input type="number" id="qty" class="form-control" min="1">
             </div>
 
-            {{-- suggestion box --}}
-            <div class="row">
-                <div class="col-md-6 position-relative">
-                    <div id="suggestions" class="suggestions d-none"></div>
-                </div>
-            </div>
+            <div class="col-md-4 text-end">
+                <form id="form-add" action="{{ route('return_supplier.cart.add') }}" method="POST" class="d-inline">
+                    @csrf
+                    <input type="hidden" name="id_pembelian" id="h_id_pembelian">
+                    <input type="hidden" name="no_data" id="h_no_data">
+                    <input type="hidden" name="tanggal" id="h_tanggal">
+                    <input type="hidden" name="id_supplier" id="h_id_supplier">
+                    <input type="hidden" name="id_barang" id="h_id_barang">
+                    <input type="hidden" name="qty" id="h_qty">
 
-            {{-- TABLE CART --}}
-            <table class="table table-bordered mt-4" style="max-width: 900px;">
-                <thead class="table-light">
+                    <button class="btn btn-primary" type="submit">Simpan Item</button>
+                </form>
+
+                <button class="btn btn-warning" type="button" id="btn-batal-item">Batal Item</button>
+
+                <form id="form-clear" action="{{ route('return_supplier.cart.clear') }}" method="POST" class="d-inline">
+                    @csrf
+                    <button class="btn btn-danger" type="submit">Hapus Semua</button>
+                </form>
+            </div>
+        </div>
+
+        {{-- ===== TABLE CART ===== --}}
+        <div class="table-responsive mt-4">
+            <table class="display table table-striped table-hover">
+                <thead>
                     <tr>
                         <th>No</th>
                         <th>Kode Barang</th>
@@ -120,7 +122,7 @@
                         <th>Qty</th>
                         <th>Harga Satuan</th>
                         <th>Harga Akhir</th>
-                        <th>Opsi</th>
+                        <th style="width:10%">Opsi</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -133,13 +135,12 @@
                             <td>Rp. {{ number_format($it['harga'], 0, ',', '.') }}</td>
                             <td>Rp. {{ number_format($it['subtotal'], 0, ',', '.') }}</td>
                             <td>
-                                <form action="{{ route('return_supplier.cart.remove') }}" method="POST">
+                                <form action="{{ route('return_supplier.cart.remove') }}" method="POST" style="display:inline-block;">
                                     @csrf
-                                    <input type="hidden" name="no_data" class="hh_no_data">
-                                    <input type="hidden" name="tanggal" class="hh_tanggal">
-                                    <input type="hidden" name="id_supplier" class="hh_id_supplier">
                                     <input type="hidden" name="index" value="{{ $i }}">
-                                    <button class="btn btn-danger btn-sm" type="submit">🗑</button>
+                                    <button class="btn btn-danger btn-icon btn-icon-sm" type="submit">
+                                        <i class="fa fa-trash"></i>
+                                    </button>
                                 </form>
                             </td>
                         </tr>
@@ -148,162 +149,198 @@
                     @endforelse
                 </tbody>
             </table>
-
-            {{-- SUBTOTAL --}}
-            <div class="row mt-4" style="max-width: 900px;">
-                <div class="col-md-2"><b>Sub Total</b></div>
-                <div class="col-md-1"><b>:</b></div>
-                <div class="col-md-1"><b>Rp.</b></div>
-                <div class="col-md-4">
-                    <input type="text" class="form-control" value="{{ number_format($subtotal, 0, ',', '.') }}" readonly>
-                </div>
-            </div>
-
-            {{-- BUTTON SIMPAN / BATAL --}}
-            <div class="mt-4" style="max-width: 900px;">
-                <form id="form-store" action="{{ route('return_supplier.store') }}" method="POST" class="d-inline">
-                    @csrf
-                    <input type="hidden" name="no_data" id="s_no_data">
-                    <input type="hidden" name="tanggal" id="s_tanggal">
-                    <input type="hidden" name="id_supplier" id="s_id_supplier">
-
-                    <button class="btn btn-primary px-4" type="submit" {{ count($cart) ? '' : 'disabled' }}>
-                        Simpan
-                    </button>
-                </form>
-
-                <form action="{{ route('return_supplier.cancel') }}" method="POST" class="d-inline">
-                    @csrf
-                    <button class="btn btn-danger px-4" type="submit">Batal</button>
-                </form>
-            </div>
-
         </div>
+
+        {{-- ===== SUBTOTAL ===== --}}
+        <div class="row mt-3" style="max-width: 900px;">
+            <div class="col-md-2"><b>Sub Total</b></div>
+            <div class="col-md-1"><b>:</b></div>
+            <div class="col-md-1"><b>Rp.</b></div>
+            <div class="col-md-4">
+                <input type="text" class="form-control" value="{{ number_format($subtotal, 0, ',', '.') }}" readonly>
+            </div>
+        </div>
+
+        {{-- ===== SIMPAN / BATAL ===== --}}
+        <div class="mt-4">
+            <form id="form-store" action="{{ route('return_supplier.store') }}" method="POST" class="d-inline">
+                @csrf
+                <input type="hidden" name="id_pembelian" id="s_id_pembelian">
+                <input type="hidden" name="no_data" id="s_no_data">
+                <input type="hidden" name="tanggal" id="s_tanggal">
+                <input type="hidden" name="id_supplier" id="s_id_supplier">
+
+                <button class="btn btn-primary px-4" type="submit" {{ count($cart) ? '' : 'disabled' }}>
+                    Simpan
+                </button>
+            </form>
+
+            <form action="{{ route('return_supplier.cancel') }}" method="POST" class="d-inline">
+                @csrf
+                <button class="btn btn-danger px-4" type="submit">Batal</button>
+            </form>
+        </div>
+
     </div>
 </div>
 
-<style>
-.suggestions{
-    position:absolute;
-    z-index:1000;
-    background:#fff;
-    border:1px solid #ddd;
-    width:100%;
-    max-height:240px;
-    overflow:auto;
-    border-radius:6px;
-    margin-top:4px;
-}
-.suggestions .item{ padding:8px 10px; cursor:pointer; }
-.suggestions .item:hover{ background:#f4f4f4; }
-</style>
-
-<script>
-const kodeInput = document.getElementById('kode_barang');
-const namaInput = document.getElementById('nama_barang');
-const stokInput = document.getElementById('stok');
-const qtyInput  = document.getElementById('qty');
-const idBarang  = document.getElementById('id_barang');
-
-const box = document.getElementById('suggestions');
-let timer = null;
-
-function hideBox(){ box.classList.add('d-none'); box.innerHTML=''; }
-
-function syncHeaderHidden() {
-  const noData = document.getElementById('no_data').value;
-  const tanggal = document.getElementById('tanggal').value;
-  const supplier = document.getElementById('id_supplier').value;
-
-  document.getElementById('h_no_data').value = noData;
-  document.getElementById('h_tanggal').value = tanggal;
-  document.getElementById('h_id_supplier').value = supplier;
-
-  document.getElementById('s_no_data').value = noData;
-  document.getElementById('s_tanggal').value = tanggal;
-  document.getElementById('s_id_supplier').value = supplier;
-
-  document.querySelectorAll('.hh_no_data').forEach(el => el.value = noData);
-  document.querySelectorAll('.hh_tanggal').forEach(el => el.value = tanggal);
-  document.querySelectorAll('.hh_id_supplier').forEach(el => el.value = supplier);
-}
-
-function renderSuggestions(list){
-  if(!list.length) return hideBox();
-  box.innerHTML = list.map(b => `
-    <div class="item"
-      data-id="${b.id_barang}"
-      data-kode="${b.kode_barang}"
-      data-nama="${b.nama_barang}"
-      data-stok="${b.stok ?? 0}">
-      <b>${b.kode_barang}</b> — ${b.nama_barang}
-    </div>
-  `).join('');
-  box.classList.remove('d-none');
-
-  box.querySelectorAll('.item').forEach(el => {
-    el.addEventListener('click', () => {
-      idBarang.value = el.dataset.id;
-      kodeInput.value = el.dataset.kode;
-      namaInput.value = el.dataset.nama;
-      stokInput.value = el.dataset.stok;
-      hideBox();
-      qtyInput.focus();
-    });
-  });
-}
-
-async function doSearch(q){
-  const res = await fetch(`{{ route('return_supplier.barang.search') }}?q=${encodeURIComponent(q)}`);
-  const data = await res.json();
-  renderSuggestions(data);
-}
-
-function onType(q){
-  clearTimeout(timer);
-  idBarang.value = '';
-  stokInput.value = '';
-  if(q.trim().length < 1) return hideBox();
-  timer = setTimeout(() => doSearch(q), 200);
-}
-
-kodeInput.addEventListener('input', () => onType(kodeInput.value));
-namaInput.addEventListener('input', () => onType(namaInput.value));
-
-document.addEventListener('click', (e) => {
-  if (!box.contains(e.target) && e.target !== kodeInput && e.target !== namaInput) hideBox();
-});
-
-document.getElementById('btn-batal-item').addEventListener('click', () => {
-  kodeInput.value = '';
-  namaInput.value = '';
-  stokInput.value = '';
-  qtyInput.value  = '';
-  idBarang.value  = '';
-  hideBox();
-  kodeInput.focus();
-});
-
-document.getElementById('form-add').addEventListener('submit', (e) => {
-  syncHeaderHidden();
-  document.getElementById('h_qty').value = qtyInput.value;
-
-  if(!document.getElementById('h_id_supplier').value){
-    e.preventDefault(); alert('Supplier harus dipilih dulu'); return;
-  }
-  if(!idBarang.value){
-    e.preventDefault(); alert('Pilih barang dari list yang muncul'); return;
-  }
-  if(!qtyInput.value || parseInt(qtyInput.value) <= 0){
-    e.preventDefault(); alert('Qty harus diisi'); return;
-  }
-});
-
-document.getElementById('form-store').addEventListener('submit', () => {
-  syncHeaderHidden();
-});
-
-// init
-syncHeaderHidden();
-</script>
 @endsection
+
+@push('script')
+<script>
+$(document).ready(function () {
+    const $cfg = $('#rs-url');
+    const urlPembelianSearch = $cfg.data('pembelian-search');
+    const urlPembelianInfo   = $cfg.data('pembelian-info');
+    const urlPembelianBarang = $cfg.data('pembelian-barang');
+
+    const $pembelian = $('#pembelian_select');
+    const $barang    = $('#barang_select');
+
+    function syncHidden() {
+        $('#h_id_pembelian').val($('#id_pembelian').val());
+        $('#h_no_data').val($('#no_data').val());
+        $('#h_tanggal').val($('#tanggal').val());
+        $('#h_id_supplier').val($('#id_supplier').val());
+        $('#h_id_barang').val($barang.val() || '');
+
+        $('#s_id_pembelian').val($('#id_pembelian').val());
+        $('#s_no_data').val($('#no_data').val());
+        $('#s_tanggal').val($('#tanggal').val());
+        $('#s_id_supplier').val($('#id_supplier').val());
+    }
+
+    function resetItemForm() {
+        $('#kode_barang').val('');
+        $('#qty_beli').val('');
+        $('#qty').val('');
+        $barang.val(null).trigger('change');
+        syncHidden();
+    }
+
+    function resetBarangDropdown() {
+        $barang.prop('disabled', true);
+        $barang.empty().append(new Option('Pilih barang...', '', true, false)).trigger('change');
+        resetItemForm();
+    }
+
+    function setHeaderFromInfo(info) {
+        $('#id_pembelian').val(info.id_pembelian || '');
+        $('#no_data').val(info.no_nota || '');
+        $('#id_supplier').val(info.id_supplier || '');
+        $('#nama_supplier').val(info.nama_supplier || '');
+        syncHidden();
+    }
+
+    // SELECT2 Pembelian
+    $pembelian.select2({
+        theme: 'bootstrap-5',
+        placeholder: 'Pilih No Nota...',
+        allowClear: true,
+        ajax: {
+            url: urlPembelianSearch,
+            dataType: 'json',
+            delay: 250,
+            data: function (params) {
+                return { q: params.term || '' };
+            },
+            processResults: function (data) {
+                return {
+                    results: data.map(row => ({
+                        id: row.id_pembelian,
+                        text: row.no_nota
+                    }))
+                };
+            }
+        }
+    });
+
+    // SELECT2 Barang (options akan diisi setelah pilih pembelian)
+    $barang.select2({
+        theme: 'bootstrap-5',
+        placeholder: 'Pilih barang...',
+        allowClear: true
+    });
+
+    async function loadBarangForPembelian(idPembelian) {
+        resetBarangDropdown();
+        if (!idPembelian) return;
+
+        const list = await $.get(urlPembelianBarang, { id_pembelian: idPembelian });
+
+        list.forEach(b => {
+            const opt = new Option(`${b.kode_barang} - ${b.nama_barang}`, b.id_barang, false, false);
+            $(opt).attr('data-kode', b.kode_barang);
+            $(opt).attr('data-qtybeli', b.qty_beli);
+            $barang.append(opt);
+        });
+
+        $barang.prop('disabled', false).trigger('change');
+    }
+
+    // Event pilih pembelian
+    $pembelian.on('select2:select', async function (e) {
+        const id = e.params.data.id;
+
+        const info = await $.get(urlPembelianInfo, { id_pembelian: id });
+        setHeaderFromInfo(info);
+
+        await loadBarangForPembelian(id);
+
+        // langsung buka list barang
+        $barang.select2('open');
+    });
+
+    $pembelian.on('select2:clear', function () {
+        setHeaderFromInfo({ id_pembelian: '', no_nota: '', id_supplier: '', nama_supplier: '' });
+        resetBarangDropdown();
+    });
+
+    // pilih barang -> isi kode + qty beli
+    $barang.on('select2:select', function () {
+        const opt = $(this).find(':selected');
+        $('#kode_barang').val(opt.data('kode') || '');
+        $('#qty_beli').val(opt.data('qtybeli') || '');
+        syncHidden();
+        $('#qty').focus();
+    });
+
+    // Tanggal berubah
+    $('#tanggal').on('change', syncHidden);
+
+    // Submit add item
+    $('#form-add').on('submit', function (e) {
+        syncHidden();
+        $('#h_qty').val($('#qty').val());
+
+        if (!$('#id_pembelian').val()) { e.preventDefault(); swal("Gagal!", "Pilih No Nota pembelian dulu", "error"); return; }
+        if (!$('#id_supplier').val()) { e.preventDefault(); swal("Gagal!", "Supplier belum terisi", "error"); return; }
+        if (!$barang.val())           { e.preventDefault(); swal("Gagal!", "Pilih barang dulu", "error"); return; }
+
+        const q = parseInt($('#qty').val() || '0', 10);
+        if (q <= 0) { e.preventDefault(); swal("Gagal!", "Qty retur harus diisi", "error"); return; }
+    });
+
+    // Submit store
+    $('#form-store').on('submit', function (e) {
+        syncHidden();
+        if (!$('#id_pembelian').val()) { e.preventDefault(); swal("Gagal!", "Pilih No Nota pembelian dulu", "error"); return; }
+    });
+
+    $('#btn-batal-item').on('click', function () {
+        resetItemForm();
+    });
+
+    // INIT
+    syncHidden();
+
+    // kalau reload dan draft ada id_pembelian, load barangnya
+    const existingId = $('#id_pembelian').val();
+    if (existingId) {
+        loadBarangForPembelian(existingId).then(() => {
+            $barang.prop('disabled', false).trigger('change');
+        });
+    }
+});
+</script>
+@endpush
