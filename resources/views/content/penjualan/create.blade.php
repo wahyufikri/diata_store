@@ -102,23 +102,24 @@
 
                 <div class="col-12 col-md-3 col-lg-2">
                     <label class="form-label fw-semibold">Kode Barang</label>
-                    <input type="text" class="form-control" id="kode_barang" value="8886007811076"
-                        placeholder="Scan / ketik kode">
+                    <select class="form-select" id="kode_barang" data-placeholder="Scan / ketik kode"></select>
                 </div>
 
                 <div class="col-12 col-md-5 col-lg-3">
                     <label class="form-label fw-semibold">Nama Barang</label>
-                    <input type="text" class="form-control" id="nama_barang" value="TEH SOSRO CELUP" readonly>
+                    <select class="form-select" id="nama_barang" data-placeholder="Ketik nama barang"></select>
                 </div>
+
+                <input type="hidden" id="id_barang">
 
                 <div class="col-6 col-md-2 col-lg-1">
                     <label class="form-label fw-semibold">Stok</label>
-                    <input type="text" class="form-control" id="stok" value="4" readonly>
+                    <input type="text" class="form-control" id="stok" readonly>
                 </div>
 
                 <div class="col-6 col-md-3 col-lg-2 custom-satuan">
                     <label class="form-label fw-semibold">Harga Satuan (Rp.)</label>
-                    <input type="text" class="form-control" id="harga_satuan" value="7000">
+                    <input type="text" class="form-control" id="harga_satuan">
                 </div>
 
                 <div class="col-6 col-md-2 col-lg-1 custom-qty">
@@ -158,7 +159,7 @@
                             <th>Nama Barang</th>
                             <th style="width:140px">Harga Satuan</th>
                             <th style="width:90px">Qty</th>
-                            <th style="width:140px">Disc (Rp) / Qty</th>
+                            <th style="width:140px">Disc (Rp)</th>
                             <th style="width:150px">Harga Akhir</th>
                             <th style="width:120px">Opsi</th>
                         </tr>
@@ -166,20 +167,8 @@
 
                     {{-- hanya tambah id, tampilan tidak berubah --}}
                     <tbody id="cartBody">
-                        {{-- contoh data statis --}}
-                        <tr data-subtotal="7000">
-                            <td>1</td>
-                            <td>8886007811076</td>
-                            <td>TEH SOSRO CELUP</td>
-                            <td class="text-end">7.000</td>
-                            <td class="text-center">1</td>
-                            <td class="text-end">0</td>
-                            <td class="text-end fw-semibold">7.000</td>
-                            <td>
-                                <div class="d-flex gap-1">
-                                    <button class="btn btn-outline-danger btn-sm btn-hapus" type="button">Hapus</button>
-                                </div>
-                            </td>
+                        <tr>
+                            <td colspan="8" class="text-center text-muted py-4">Belum ada item</td>
                         </tr>
                     </tbody>
                 </table>
@@ -191,23 +180,26 @@
                     <div class="row g-3">
                         <div class="col-12">
                             <label class="form-label fw-semibold">Sub Total Harga</label>
-                            <input type="text" class="form-control"readonly>
+                            <input type="text" class="form-control" id="sub_total_harga" readonly>
                         </div>
-
 
                         <div class="col-12 col-md-6">
                             <label class="form-label fw-semibold">Diskon Rupiah</label>
-                            <input type="number" class="form-control" value="0" min="0">
+                            <input type="number" class="form-control" id="diskon_rupiah" value="0"
+                                min="0">
                         </div>
 
                         <div class="col-12 col-md-6">
                             <label class="form-label fw-semibold">Diskon Persen</label>
-                            <input type="number" class="form-control" value="0" min="0">
+                            <input type="number" class="form-control" id="diskon_persen" value="0" min="0"
+                                max="100">
                         </div>
+
                         <div class="col-12">
                             <label class="form-label fw-semibold">Total Harga</label>
-                            <input type="text" class="form-control" id="total_harga" value="7000" readonly>
+                            <input type="text" class="form-control" id="total_harga" readonly>
                         </div>
+
                         <div class="col-12 ">
                             <label class="form-label fw-semibold">Bayar</label>
                             <input type="number" class="form-control" id="bayar" value="0" min="0">
@@ -251,14 +243,14 @@
                                 {{-- TAGIHAN --}}
                                 <div class="mb-4">
                                     <div class="fw-bold display-4 text-danger" id="tagihan_text">
-                                        Rp. 7.000
+                                        Tagihan: Rp. 0
                                     </div>
                                 </div>
 
                                 {{-- KEMBALIAN --}}
                                 <div>
                                     <div class="fw-bold display-4 text-danger" id="kembalian_text">
-                                        Rp. 0
+                                        Kembalian: Rp. 0
                                     </div>
                                 </div>
 
@@ -276,116 +268,82 @@
 
 @push('custom-js')
     <script>
-        // ==========================================
-        // DEMO STATIS: tambah item, hapus, hitung total
-        // TANPA MENGUBAH TAMPILAN / MARKUP UTAMA
-        // ==========================================
-
+        // =========================
+        // Helper
+        // =========================
         function rupiah(n) {
             n = Number(n || 0);
             return n.toLocaleString('id-ID');
         }
 
         function toNumber(val) {
-            // dukung input "7.000" / "7000" / "Rp 7.000"
             const clean = String(val ?? '').replace(/[^\d]/g, '');
             return clean ? Number(clean) : 0;
         }
 
-        function hitungLine(harga, qty, diskonPct) {
-            const discPerQty = Math.round(harga * (diskonPct / 100));
-            const subtotal = (harga * qty) - (discPerQty * qty);
-            return {
-                discPerQty,
-                subtotal
-            };
+        const TEMP = {
+            items: "{{ route('temp-detail-penjualan.items') }}",
+            add: "{{ route('temp-detail-penjualan.addItem') }}",
+            remove: "{{ route('temp-detail-penjualan.removeItem') }}",
+            clear: "{{ route('temp-detail-penjualan.clear') }}",
+        };
+
+        const SELECT2 = {
+            kode: "{{ route('select2.barang.kode') }}",
+            nama: "{{ route('select2.barang.nama') }}",
+        };
+
+        function csrf() {
+            return document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
         }
 
-        let cart = [];
-
-        function loadCartFromDOM() {
-            cart = [];
-            document.querySelectorAll('#cartBody tr').forEach(tr => {
-                const tds = tr.querySelectorAll('td');
-                if (tds.length < 8) return;
-
-                const kode = (tds[1]?.innerText || '').trim();
-                const nama = (tds[2]?.innerText || '').trim();
-                const harga = toNumber(tds[3]?.innerText);
-                const qty = Number((tds[4]?.innerText || '0').trim()) || 0;
-                const discPerQty = toNumber(tds[5]?.innerText);
-
-                const diskonPct = harga > 0 ? Math.round((discPerQty / harga) * 100) : 0;
-
-                cart.push({
-                    kode,
-                    nama,
-                    harga,
-                    qty,
-                    diskonPct
-                });
+        function apiGet(url) {
+            return $.ajax({
+                url,
+                method: 'GET',
+                dataType: 'json',
             });
         }
 
-        function renderCart() {
-            const tbody = document.getElementById('cartBody');
-            tbody.innerHTML = '';
-
-            if (cart.length === 0) {
-                tbody.innerHTML = `
-                    <tr>
-                        <td colspan="8" class="text-center text-muted py-4">Belum ada item</td>
-                    </tr>
-                `;
-                hitungTotal();
-                return;
-            }
-
-            cart.forEach((item, idx) => {
-                const {
-                    discPerQty,
-                    subtotal
-                } = hitungLine(item.harga, item.qty, item.diskonPct);
-
-                const tr = document.createElement('tr');
-                tr.setAttribute('data-index', idx);
-                tr.setAttribute('data-subtotal', subtotal);
-
-                tr.innerHTML = `
-                    <td>${idx + 1}</td>
-                    <td>${item.kode}</td>
-                    <td>${item.nama}</td>
-                    <td class="text-end">${rupiah(item.harga)}</td>
-                    <td class="text-center">${item.qty}</td>
-                    <td class="text-end">${rupiah(discPerQty)}</td>
-                    <td class="text-end fw-semibold">${rupiah(subtotal)}</td>
-                    <td>
-                        <div class="d-flex gap-1">
-                            <button class="btn btn-outline-danger btn-sm btn-hapus" type="button">Hapus</button>
-                        </div>
-                    </td>
-                `;
-                tbody.appendChild(tr);
+        function apiPost(url, data) {
+            return $.ajax({
+                url,
+                method: 'POST',
+                dataType: 'json',
+                headers: {
+                    'X-CSRF-TOKEN': csrf()
+                },
+                data,
             });
-
-            hitungTotal();
         }
 
-        function hitungTotal() {
-            let total = 0;
-            document.querySelectorAll('#cartBody tr[data-subtotal]').forEach(tr => {
-                total += Number(tr.getAttribute('data-subtotal') || 0);
-            });
+        // =========================
+        // SUBTOTAL -> TOTAL FINAL (diskon transaksi)
+        // =========================
+        function hitungTotalFinal() {
+            const subTotal = Number(document.getElementById('sub_total_harga')?.value || 0);
 
-            document.getElementById('total_harga').value = total;
+            let diskonRp = Number(document.getElementById('diskon_rupiah')?.value || 0);
+            let diskonPct = Number(document.getElementById('diskon_persen')?.value || 0);
 
-            // Panel kanan kamu tetap tampil "Rp. x.xxx"
-            document.getElementById('tagihan_text').innerText = 'Tagihan: Rp. ' + rupiah(total);
+            // guard
+            diskonRp = Math.max(0, diskonRp);
+            diskonPct = Math.min(Math.max(0, diskonPct), 100);
+
+            const diskonDariPersen = Math.round(subTotal * (diskonPct / 100));
+            const totalFinal = Math.max(0, subTotal - diskonRp - diskonDariPersen);
+
+            // ✅ total akhir
+            document.getElementById('total_harga').value = totalFinal;
+
+            // Panel kanan (sesuaikan teks kalau kamu mau)
+            document.getElementById('tagihan_text').innerText = 'Tagihan: Rp. ' + rupiah(totalFinal);
 
             hitungKembalian();
         }
 
         function hitungKembalian() {
+            // ✅ pakai total akhir
             const total = Number(document.getElementById('total_harga').value || 0);
             const bayar = Number(document.getElementById('bayar').value || 0);
             const kembali = Math.max(0, bayar - total);
@@ -394,80 +352,228 @@
             document.getElementById('kembalian_text').innerText = 'Kembalian: Rp. ' + rupiah(kembali);
         }
 
+        // =========================
+        // Render cart (from server)
+        // =========================
+        function renderCartFromServer(payload) {
+            const items = payload.items || [];
+            const subTotalServer = Number(payload.total || 0);
+
+            const tbody = document.getElementById('cartBody');
+            tbody.innerHTML = '';
+
+            if (items.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="8" class="text-center text-muted py-4">Belum ada item</td></tr>`;
+            } else {
+                items.forEach((it, idx) => {
+                    const kode = it.barang?.kode_barang ?? '-';
+                    const nama = it.barang?.nama_barang ?? '-';
+                    const harga = Number(it.harga_jual || 0);
+                    const qty = Number(it.qty || 0);
+                    const disc = Number(it.diskon || 0); // diskon rp per qty
+                    const sub = Number(it.subtotal || 0);
+
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                    <td>${idx + 1}</td>
+                    <td>${kode}</td>
+                    <td>${nama}</td>
+                    <td class="text-end">${rupiah(harga)}</td>
+                    <td class="text-center">${qty}</td>
+                    <td class="text-end">${rupiah(disc)}</td>
+                    <td class="text-end fw-semibold">${rupiah(sub)}</td>
+                    <td>
+                        <div class="d-flex gap-1">
+                            <button class="btn btn-outline-danger btn-sm btn-hapus"
+                                type="button"
+                                data-id-barang="${it.id_barang}">
+                                Hapus
+                            </button>
+                        </div>
+                    </td>
+                `;
+                    tbody.appendChild(tr);
+                });
+            }
+
+            // ✅ subtotal item masuk ke Sub Total Harga
+            document.getElementById('sub_total_harga').value = subTotalServer;
+
+            // ✅ total final dihitung dari subtotal + diskon transaksi
+            hitungTotalFinal();
+        }
+
+        function refreshCart() {
+            return apiGet(TEMP.items).done(renderCartFromServer);
+        }
+
+        // =========================
+        // Select2: kode <-> nama sync
+        // =========================
+        let syncLock = false;
+
+        function setSelected(selectEl, id, text, extraData = {}) {
+            const option = new Option(text, id, true, true);
+            $(selectEl).append(option).trigger('change');
+
+            const data = Object.assign({
+                id,
+                text
+            }, extraData);
+            $(selectEl).trigger({
+                type: 'select2:select',
+                params: {
+                    data
+                }
+            });
+        }
+
+        function applyBarangToInputs(data) {
+            document.getElementById('id_barang').value = data.id || '';
+            if (data.harga_jual != null) document.getElementById('harga_satuan').value = data.harga_jual;
+
+            // isi stok dari response select2
+            if (data.stok != null) document.getElementById('stok').value = data.stok;
+        }
+
+        function initSelect2Barang() {
+            $('#kode_barang').select2({
+                width: '100%',
+                placeholder: $('#kode_barang').data('placeholder'),
+                allowClear: true,
+                ajax: {
+                    url: SELECT2.kode,
+                    dataType: 'json',
+                    delay: 250,
+                    data: params => ({
+                        q: params.term
+                    }),
+                    processResults: data => data
+                }
+            });
+
+            $('#nama_barang').select2({
+                width: '100%',
+                placeholder: $('#nama_barang').data('placeholder'),
+                allowClear: true,
+                ajax: {
+                    url: SELECT2.nama,
+                    dataType: 'json',
+                    delay: 250,
+                    data: params => ({
+                        q: params.term
+                    }),
+                    processResults: data => data
+                }
+            });
+
+            $('#kode_barang').on('select2:select', function(e) {
+                if (syncLock) return;
+                const d = e.params.data;
+
+                syncLock = true;
+                applyBarangToInputs(d);
+                setSelected('#nama_barang', d.id, d.nama_barang, d);
+                syncLock = false;
+            });
+
+            $('#nama_barang').on('select2:select', function(e) {
+                if (syncLock) return;
+                const d = e.params.data;
+
+                syncLock = true;
+                applyBarangToInputs(d);
+                setSelected('#kode_barang', d.id, d.kode_barang, d);
+                syncLock = false;
+            });
+
+            $('#kode_barang, #nama_barang').on('select2:clear', function() {
+                if (syncLock) return;
+                syncLock = true;
+
+                $('#kode_barang').val(null).trigger('change');
+                $('#nama_barang').val(null).trigger('change');
+                document.getElementById('id_barang').value = '';
+                document.getElementById('stok').value = '';
+
+                syncLock = false;
+            });
+        }
+
+        // =========================
+        // Buttons: add / remove / clear
+        // =========================
         function clearInputItem() {
-            document.getElementById('kode_barang').value = '';
+            syncLock = true;
+            $('#kode_barang').val(null).trigger('change');
+            $('#nama_barang').val(null).trigger('change');
+            syncLock = false;
+
+            document.getElementById('id_barang').value = '';
+            document.getElementById('stok').value = '';
             document.getElementById('qty').value = 1;
             document.getElementById('diskon').value = 0;
             document.getElementById('kode_barang').focus();
         }
 
-        function getItemFromInput() {
-            return {
-                kode: document.getElementById('kode_barang').value.trim(),
-                nama: document.getElementById('nama_barang').value.trim() || '(Nama belum diisi)',
-                harga: toNumber(document.getElementById('harga_satuan').value),
-                qty: Number(document.getElementById('qty').value || 0),
-                diskonPct: Number(document.getElementById('diskon').value || 0),
-            };
-        }
-
         document.addEventListener('DOMContentLoaded', () => {
-            // ambil row statis awal -> jadikan cart -> render ulang (tampilan tetap sama)
-            loadCartFromDOM();
-            renderCart();
+            initSelect2Barang();
+            refreshCart();
+
+            // diskon transaksi => update total otomatis
+            document.getElementById('diskon_rupiah')?.addEventListener('input', hitungTotalFinal);
+            document.getElementById('diskon_persen')?.addEventListener('input', hitungTotalFinal);
 
             document.getElementById('bayar').addEventListener('input', hitungKembalian);
 
             document.getElementById('btnSimpanItem').addEventListener('click', () => {
-                const item = getItemFromInput();
+                const id_barang = document.getElementById('id_barang').value;
+                const qty = Number(document.getElementById('qty').value || 0);
+                const diskon_persen = Number(document.getElementById('diskon').value || 0);
+                const harga_jual = toNumber(document.getElementById('harga_satuan').value);
 
-                if (!item.kode) return alert('Kode barang wajib diisi.');
-                if (item.harga <= 0) return alert('Harga satuan wajib diisi.');
-                if (item.qty <= 0) return alert('Qty minimal 1.');
-                if (item.diskonPct < 0 || item.diskonPct > 100) return alert('Diskon harus 0 - 100.');
+                if (!id_barang) return alert('Pilih barang dulu (kode/nama).');
+                if (qty <= 0) return alert('Qty minimal 1.');
+                if (diskon_persen < 0 || diskon_persen > 100) return alert('Diskon harus 0 - 100.');
 
-                // jika kode + harga + diskon sama => tambah qty
-                const idx = cart.findIndex(x =>
-                    x.kode === item.kode &&
-                    x.harga === item.harga &&
-                    x.diskonPct === item.diskonPct
-                );
-
-                if (idx >= 0) cart[idx].qty += item.qty;
-                else cart.push(item);
-
-                renderCart();
+                apiPost(TEMP.add, {
+                        id_barang,
+                        qty,
+                        diskon_persen,
+                        harga_jual
+                    })
+                    .done((payload) => {
+                        renderCartFromServer(payload);
+                        clearInputItem();
+                    })
+                    .fail((xhr) => {
+                        // ValidationException biasanya ada di errors.qty
+                        const msg = xhr.responseJSON?.errors?.qty?.[0] || xhr.responseJSON?.message ||
+                            'Gagal menambah item.';
+                        alert(msg);
+                    });
             });
 
-            document.getElementById('btnBatalItem').addEventListener('click', () => {
-                clearInputItem();
-            });
+            document.getElementById('btnBatalItem').addEventListener('click', clearInputItem);
 
             document.getElementById('btnHapusSemua').addEventListener('click', () => {
                 if (!confirm('Yakin hapus semua item?')) return;
-                cart = [];
-                renderCart();
+
+                apiPost(TEMP.clear, {})
+                    .done(() => refreshCart())
+                    .fail((xhr) => alert(xhr.responseJSON?.message || 'Gagal hapus semua.'));
             });
 
-            // hapus/edit per item (delegation)
             document.getElementById('cartBody').addEventListener('click', (e) => {
-                const tr = e.target.closest('tr[data-index]');
-                if (!tr) return;
+                const btn = e.target.closest('.btn-hapus');
+                if (!btn) return;
 
-                const idx = Number(tr.getAttribute('data-index'));
-
-                if (e.target.classList.contains('btn-hapus')) {
-                    cart.splice(idx, 1);
-                    renderCart();
-                }
-            });
-
-            // Enter di kode barang => simpan item
-            document.getElementById('kode_barang').addEventListener('keydown', (e) => {
-                if (e.key === 'Enter') {
-                    e.preventDefault();
-                    document.getElementById('btnSimpanItem').click();
-                }
+                const id_barang = btn.getAttribute('data-id-barang');
+                apiPost(TEMP.remove, {
+                        id_barang
+                    })
+                    .done(renderCartFromServer)
+                    .fail((xhr) => alert(xhr.responseJSON?.message || 'Gagal hapus item.'));
             });
         });
     </script>
