@@ -34,6 +34,7 @@ use App\Http\Controllers\PenjualanController;
 use App\Http\Controllers\PembelianController;
 
 use App\Http\Controllers\ReturnCustomerController;
+use App\Http\Controllers\TempDetailPenjualanController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -215,4 +216,22 @@ Route::resource('pembelian.cicilan', CicilanController::class)->only(['create', 
 
 
 
+
+// Temp Detail Penjualan Routes
+Route::prefix('temp-detail-penjualan')->group(function () {
+    Route::post('/add-item', [TempDetailPenjualanController::class, 'addItem'])
+        ->name('temp-detail-penjualan.addItem');
+
+    Route::post('/remove-item', [TempDetailPenjualanController::class, 'removeItem'])
+        ->name('temp-detail-penjualan.removeItem');
+
+    Route::post('/clear', [TempDetailPenjualanController::class, 'clear'])
+        ->name('temp-detail-penjualan.clear');
+
+    Route::get('/items', [TempDetailPenjualanController::class, 'items'])
+        ->name('temp-detail-penjualan.items');
+});
+Route::get('/select2/barang-kode', [BarangController::class, 'byKode'])->name('select2.barang.kode');
+Route::get('/select2/barang-nama', [BarangController::class, 'byNama'])->name('select2.barang.nama');
+// End of Temp Detail Penjualan Routes
 
