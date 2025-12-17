@@ -25,6 +25,7 @@ use App\Http\Controllers\PermintaanKonsumenController;
 use App\Http\Controllers\SatuanController;
 use App\Http\Controllers\PengelolaanModalController;
 use App\Http\Controllers\ReturnCustomerController;
+use App\Http\Controllers\ReturnSupplierController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -130,3 +131,17 @@ Route::get('/return/remove-item/{index}', [ReturnCustomerController::class, 'rem
 Route::get('/return/clear-items', [ReturnCustomerController::class, 'clearItems'])->name('return.clearItems');
 Route::post('/return/store', [ReturnCustomerController::class, 'store'])->name('return.store');
 
+// Return Supplier
+Route::prefix('return-supplier')->name('return_supplier.')->group(function () {
+    Route::get('/', [ReturnSupplierController::class, 'index'])->name('index');
+    Route::get('/create', [ReturnSupplierController::class, 'create'])->name('create');
+    Route::get('/{id}', [ReturnSupplierController::class, 'show'])->name('show');
+    Route::get('/pembelian/search', [ReturnSupplierController::class, 'searchPembelian'])->name('pembelian.search');
+    Route::get('/pembelian/info', [ReturnSupplierController::class, 'pembelianInfo'])->name('pembelian.info');
+    Route::get('/barang/search', [ReturnSupplierController::class, 'searchBarangByPembelian'])->name('barang.search');
+    Route::post('/cart/add', [ReturnSupplierController::class, 'cartAdd'])->name('cart.add');
+    Route::post('/cart/remove', [ReturnSupplierController::class, 'cartRemove'])->name('cart.remove');
+    Route::post('/cart/clear', [ReturnSupplierController::class, 'cartClear'])->name('cart.clear');
+    Route::post('/store', [ReturnSupplierController::class, 'store'])->name('store');
+    Route::post('/cancel', [ReturnSupplierController::class, 'cancel'])->name('cancel');
+});
