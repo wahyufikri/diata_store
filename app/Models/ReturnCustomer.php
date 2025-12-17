@@ -12,17 +12,24 @@ class ReturnCustomer extends Model
     protected $primaryKey = 'id_return_customer';
     protected $fillable = [
         'no_nota',
-        'id_barang',
+        'id_user',
+        'id_penjualan',
         'tanggal',
+        'total_return',
     ];
-
-    public function barang()
-    {
-        return $this->belongsTo(Barang::class, 'id_barang', 'id_barang');
-    }
 
     public function detailReturnCustomers()
     {
         return $this->hasMany(DetailReturnCustomer::class, 'id_return_customer', 'id_return_customer');
+    }
+
+    public function user()
+    {
+        return $this->belongsTo(User::class, 'id_user', 'id');
+    }
+
+    public function penjualan()
+    {
+        return $this->belongsTo(Penjualan::class, 'id_penjualan', 'id_penjualan');
     }
 }

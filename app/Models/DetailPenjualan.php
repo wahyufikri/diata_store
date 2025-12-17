@@ -17,12 +17,13 @@ class DetailPenjualan extends Model
         'subtotal',
     ];
     public $timestamps = true;
+    
     public function penjualan()
     {
         return $this->belongsTo(Penjualan::class, 'id_penjualan', 'id_penjualan');
     }
     public function barang()
     {
-        return $this->belongsTo(Barang::class, 'id_barang', 'id_barang');
+        return $this->belongsTo(Barang::class, 'id_barang', 'id_barang')->withTrashed();
     }
 }

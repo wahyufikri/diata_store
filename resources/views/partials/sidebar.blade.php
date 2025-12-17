@@ -74,6 +74,41 @@
                     </a>
                 </li>
 
+                <li class="nav-item">
+                    <a href="{{ route('ktg-pembayaran.index') }}"
+                        class="{{ request()->routeIs('ktg-pembayaran.*') ? 'active' : '' }}">
+                        <i class="fas fa-money-check"></i>
+                        <p>Kategori Pembayaran</p>
+                    </a>
+                </li>
+
+                <li class="nav-section">
+                    <span class="sidebar-mini-icon">
+                        <i class="fa fa-ellipsis-h"></i>
+                    </span>
+                    <h4 class="text-section">Data Transaksi</h4>
+                </li>
+
+                <li class="nav-item {{ request()->routeIs('data-penjualan.*') ? 'active' : '' }}">
+                    <a href="/data-penjualan">
+                        <i class="fas fa-file-invoice"></i>
+                        <p>Data Penjualan</p>
+                    </a>
+                </li>
+                <li class="nav-item {{ request()->routeIs('data-pembelian.*') ? 'active' : '' }}">
+                    <a href="{{ url('/data-pembelian') }}">
+                        <i class="fas fa-coins"></i>
+                        <p>Data Pembelian</p>
+                    </a>
+                </li>
+
+                <li class="nav-item {{ request()->routeIs('data_return_customer.*') ? 'active' : '' }}">
+                    <a href="/data_return_customer">
+                        <i class="fas fa-file-invoice"></i>
+                        <p>Data Return Customer</p>
+                    </a>
+                </li>
+
                 <li class="nav-section">
                     <span class="sidebar-mini-icon">
                         <i class="fa fa-ellipsis-h"></i>
@@ -98,6 +133,12 @@
                         <i class="fa fa-ellipsis-h"></i>
                     </span>
                     <h4 class="text-section">Transaksi</h4>
+                </li>
+                <li class="nav-item {{ request()->routeIs('penjualan.create') ? 'active' : '' }}">
+                    <a href="{{ route('penjualan.create') }}">
+                        <i class="fas fa-shopping-cart"></i>
+                        <p>Penjualan</p>
+                    </a>
                 </li>
                 <li class="nav-item {{ request()->routeIs('return.*') ? 'active' : '' }}">
                     <a href="{{ route('return.create') }}">
@@ -124,6 +165,8 @@
                     </a>
                 </li>
 
+
+
                 <li class="nav-section">
                     <span class="sidebar-mini-icon">
                         <i class="fa fa-ellipsis-h"></i>
@@ -140,6 +183,18 @@
                     <a href="{{ route('pengembangan_usaha.index') }}">
                         <i class="fas fa-chart-line"></i>
                         <p>Catatan Pengembangan</p>
+                    </a>
+                </li>
+                <li class="nav-item {{ request()->routeIs('info-rokok.index.*') ? 'active' : '' }}">
+                    <a href="{{ route('info-rokok.index') }}">
+                        <i class="fas fa-smoking"></i>
+                        <p>Info Rokok</p>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="#">
+                        <i class="fas fa-shopping-cart"></i>
+                        <p>Penjualan</p>
                     </a>
                 </li>
                 {{-- <li class="nav-item">
