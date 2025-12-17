@@ -156,17 +156,3 @@ Route::middleware('auth')->get('/ajax/barang/search', [PembelianController::clas
 
 
 
-
-// Route::prefix('pembelian')->name('pembelian.')->group(function () {
-//     Route::get('/create', [PembelianController::class, 'create'])->name('create');
-
-//     Route::post('/cart/add', [PembelianController::class, 'cartAdd'])->name('cart.add');
-//     Route::post('/cart/remove', [PembelianController::class, 'cartRemove'])->name('cart.remove');
-//     Route::post('/cart/clear', [PembelianController::class, 'cartClear'])->name('cart.clear');
-
-//     Route::post('/store', [PembelianController::class, 'store'])->name('store');
-
-//     // nanti untuk data transaksi pembelian
-//     Route::get('/', [PembelianController::class, 'index'])->name('index');
-//     Route::get('/{id}', [PembelianController::class, 'show'])->name('show');
-// });
