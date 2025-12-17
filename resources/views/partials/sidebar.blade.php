@@ -95,6 +95,12 @@
                         <p>Data Penjualan</p>
                     </a>
                 </li>
+                <li class="nav-item {{ request()->routeIs('data-pembelian.*') ? 'active' : '' }}">
+                    <a href="{{ url('/data-pembelian') }}">
+                        <i class="fas fa-coins"></i>
+                        <p>Data Pembelian</p>
+                    </a>
+                </li>
 
                 <li class="nav-item {{ request()->routeIs('data_return_customer.*') ? 'active' : '' }}">
                     <a href="/data_return_customer">
@@ -147,6 +153,8 @@
                     </a>
                 </li>
 
+
+
                 <li class="nav-section">
                     <span class="sidebar-mini-icon">
                         <i class="fa fa-ellipsis-h"></i>
@@ -163,6 +171,12 @@
                     <a href="{{ route('pengembangan_usaha.index') }}">
                         <i class="fas fa-chart-line"></i>
                         <p>Catatan Pengembangan</p>
+                    </a>
+                </li>
+                <li class="nav-item {{ request()->routeIs('info-rokok.index.*') ? 'active' : '' }}">
+                    <a href="{{ route('info-rokok.index') }}">
+                        <i class="fas fa-smoking"></i>
+                        <p>Info Rokok</p>
                     </a>
                 </li>
                 <li class="nav-item">
