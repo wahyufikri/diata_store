@@ -128,6 +128,9 @@ Route::resource('barang',BarangController::class);
 Route::resource('stok',StokController::class)->except(['create','store','show','edit','update','destroy']);
 
 Route::resource('pengelolaan_modal', PengelolaanModalController::class);
+Route::get('pengelolaan-modal/get-user-list', [PengelolaanModalController::class, 'getUserList'])
+    ->name('pengelolaan_modal.get-user-list');
+
 
 Route::get('/kasir/modal/create', [PengelolaanModalController::class, 'kasirCreate'])->name('pengelolaan_modal.kasir_create');
 Route::post('/kasir/modal/store', [PengelolaanModalController::class, 'kasirStore'])->name('pengelolaan_modal.kasir_store');
@@ -167,6 +170,8 @@ Route::middleware('auth')->get('/ajax/barang/search', [PembelianController::clas
 
 
 Route::resource('data-penjualan', DataTransPenjualanController::class);
+Route::resource('data_return_customer', DataReturnCustomerController::class);
+Route::get('/data-return-customer/print', [DataReturnCustomerController::class, 'print'])->name('data_return_customer.print');
 
 // Return Customer Routes
 Route::middleware(['auth'])->group(function () {
@@ -181,6 +186,7 @@ Route::middleware(['auth'])->group(function () {
     Route::post('/return/set-penjualan', [ReturnCustomerController::class, 'setPenjualan'])->name('return.setPenjualan');
     Route::get('/return/search-barang-penjualan', [ReturnCustomerController::class, 'searchBarangFromPenjualan'])->name('return.searchBarangFromPenjualan');
     Route::post('/return/get-barang-penjualan', [ReturnCustomerController::class, 'getBarangFromPenjualan'])->name('return.getBarangFromPenjualan');
+
 });
 
 // kategori pembayaran routes
