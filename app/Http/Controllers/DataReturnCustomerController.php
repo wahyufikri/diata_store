@@ -7,6 +7,7 @@ use App\Models\DetailReturnCustomer;
 use App\Models\Penjualan;
 use App\Models\ReturnCustomer;
 use Illuminate\Http\Request;
+use Barryvdh\DomPDF\Facade\Pdf;
 
 class DataReturnCustomerController extends Controller
 {
@@ -36,7 +37,82 @@ class DataReturnCustomerController extends Controller
             ->orderBy('id_penjualan', 'desc')
             ->get();
 
-        return view('content.data_return_customer.index', compact('penjualanWithReturn'));
+        // Hitung total
+        $grandTotalHarga = $penjualanWithReturn->sum('total_harga');
+        $grandTotalDiskon = $penjualanWithReturn->sum(function($penjualan) {
+            return ($penjualan->diskon / 100) * $penjualan->total_harga;
+        });
+        $grandTotalBayar = $penjualanWithReturn->sum('total_bayar');
+
+        // Hitung total return dari semua transaksi
+        $grandTotalReturn = $penjualanWithReturn->sum(function($penjualan) {
+            return $penjualan->returnCustomers->first()->total_return ?? 0;
+        });
+
+        return view('content.data_return_customer.index', compact(
+            'penjualanWithReturn',
+            'grandTotalHarga',
+            'grandTotalDiskon',
+            'grandTotalBayar',
+            'grandTotalReturn'
+        ));
+    }
+
+    /**
+     * Print PDF Return Customer
+     */
+    public function print(Request $request)
+    {
+        $query = Penjualan::with([
+                'user',
+                'member',
+                'ktgPembayaran',
+                'returnCustomers',
+                'detailPenjualan.barang'
+            ])
+            ->whereHas('returnCustomers');
+
+        // FILTER TANGGAL
+        $tanggalDari = null;
+        $tanggalSampai = null;
+
+        if ($request->filled('tanggal_dari') && $request->filled('tanggal_sampai')) {
+            $tanggalDari = $request->tanggal_dari;
+            $tanggalSampai = $request->tanggal_sampai;
+
+            $query->whereBetween('tanggal', [
+                $tanggalDari,
+                $tanggalSampai
+            ]);
+        }
+
+        $penjualanWithReturn = $query
+            ->orderBy('id_penjualan', 'desc')
+            ->get();
+
+        // Hitung total untuk PDF
+        $grandTotalHarga = $penjualanWithReturn->sum('total_harga');
+        $grandTotalDiskon = $penjualanWithReturn->sum(function($penjualan) {
+            return ($penjualan->diskon / 100) * $penjualan->total_harga;
+        });
+        $grandTotalBayar = $penjualanWithReturn->sum('total_bayar');
+        $grandTotalReturn = $penjualanWithReturn->sum(function($penjualan) {
+            return $penjualan->returnCustomers->first()->total_return ?? 0;
+        });
+
+        $pdf = Pdf::loadView('content.data_return_customer.pdf.print', compact(
+            'penjualanWithReturn',
+            'tanggalDari',
+            'tanggalSampai',
+            'grandTotalHarga',
+            'grandTotalDiskon',
+            'grandTotalBayar',
+            'grandTotalReturn'
+        ));
+
+        $pdf->setPaper('a4', 'landscape');
+
+        return $pdf->stream('laporan-return-customer-' . date('Y-m-d') . '.pdf');
     }
 
     public function show($id)
@@ -53,51 +129,6 @@ class DataReturnCustomerController extends Controller
 
         return view('content.data_return_customer.show', compact('returnCustomer'));
     }
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
-    {
-        //
-    }
 
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(Request $request)
-    {
-        //
-    }
-
-    /**
-     * Display the specified resource.
-     */
-    // public function show(string $id)
-    // {
-    //     //
-    // }
-
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(string $id)
-    {
-        //
-    }
-
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, string $id)
-    {
-        //
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(string $id)
-    {
-        //
-    }
+    // ... methods lainnya tetap sama
 }

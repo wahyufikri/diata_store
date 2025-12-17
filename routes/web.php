@@ -130,6 +130,8 @@ Route::post('/kasir/modal/store', [PengelolaanModalController::class, 'kasirStor
 
 Route::resource('data-penjualan', DataTransPenjualanController::class);
 Route::resource('data_return_customer', DataReturnCustomerController::class);
+Route::get('/data-return-customer/print', [DataReturnCustomerController::class, 'print'])->name('data_return_customer.print');
+
 // Return Customer Routes
 Route::middleware(['auth'])->group(function () {
     Route::get('/return', [ReturnCustomerController::class, 'create'])->name('return.create');

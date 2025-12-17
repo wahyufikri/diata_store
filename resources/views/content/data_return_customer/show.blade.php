@@ -59,7 +59,7 @@
 
                     <tfoot>
                         <tr class="table-danger">
-                            <th colspan="5" class="text-end">
+                            <th colspan="5" class="text-start">
                                 TOTAL RETURN
                             </th>
                             <th class="text-end">

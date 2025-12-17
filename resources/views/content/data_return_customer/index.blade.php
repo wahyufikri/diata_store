@@ -42,9 +42,17 @@
                         <button type="submit" class="btn btn-primary">
                             <i class="fa fa-filter"></i> Filter
                         </button>
-                        <a href="{{ route('data_return_customer.index') }}"
-                           class="btn btn-secondary ms-2">
-                            Reset
+
+                        <a href="{{ route('data_return_customer.index') }}" class="btn btn-black ms-2">
+                            <i class="fas fa-redo"></i> Reset
+                        </a>
+
+                        <a href="{{ route('data_return_customer.print', [
+                                    'tanggal_dari' => request('tanggal_dari'),
+                                    'tanggal_sampai' => request('tanggal_sampai')
+                                ]) }}"
+                           class="btn btn-success ms-2" target="_blank">
+                            <i class="fas fa-print"></i> Print
                         </a>
                     </div>
                 </div>
@@ -74,7 +82,7 @@
                             <th class="text-end">Diskon</th>
                             {{-- <th class="text-end">PPn</th> --}}
                             <th class="text-end">Total Bayar</th>
-                            <th width="80" class="text-center">Aksi</th>
+                            {{-- <th width="80" class="text-center">Aksi</th> --}}
                         </tr>
                     </thead>
 
@@ -82,11 +90,14 @@
                         @forelse($penjualanWithReturn as $index => $penjualan)
                         <tr>
                             <td class="text-center">{{ $index + 1 }}</td>
-                            <td>{{ $penjualan->no_nota }}</td>
+                            <td><a href="{{ route('data_return_customer.show', $penjualan->returnCustomers->first()->id_return_customer) }}">{{ $penjualan->no_nota }}</a></td>
                             <td>{{ \Carbon\Carbon::parse($penjualan->tanggal)->format('d/m/Y') }}</td>
                             <td>{{ $penjualan->user->name ?? '-' }}</td>
-                            <td class="text-end">
+                            {{-- <td class="text-end">
                                 Rp {{ number_format($penjualan->total_harga, 0, ',', '.') }}
+                            </td> --}}
+                            <td class="text-end">
+                                Rp {{ number_format($grandTotalReturn, 0, ',', '.') }}
                             </td>
                             {{-- <td class="text-end">
                                 {{ number_format($penjualan->diskon, 0, ',', '.') }} %
@@ -106,10 +117,13 @@
                             {{-- <td class="text-end">
                                 Rp {{ number_format($penjualan->ppn, 0, ',', '.') }}
                             </td> --}}
-                            <td class="text-end">
+                            {{-- <td class="text-end">
                                 Rp {{ number_format($penjualan->total_bayar, 0, ',', '.') }}
+                            </td> --}}
+                            <td class="text-end">
+                                Rp {{ number_format($grandTotalReturn, 0, ',', '.') }}
                             </td>
-                            <td class="text-center">
+                            {{-- <td class="text-center">
                                 <button type="button" class="btn btn-info btn-icon btn-icon-sm">
                                     <a
                                         href="{{ route('data_return_customer.show', $penjualan->returnCustomers->first()->id_return_customer) }}"
@@ -119,7 +133,7 @@
                                     <i class="fa fa-eye text-white"></i>
                                 </a>
                                 </button>
-                            </td>
+                            </td> --}}
                         </tr>
                         @empty
                         <tr>
@@ -130,19 +144,22 @@
                         @endforelse
                     </tbody>
 
-                    {{-- <tfoot>
-                        <tr>
-                            <th>No</th>
-                            <th>No Nota</th>
-                            <th>Tanggal</th>
-                            <th>Kasir</th>
-                            <th>Total Harga</th>
-                            <th>Diskon</th>
-                            <th>PPn</th>
-                            <th>Total Bayar</th>
-                            <th>Aksi</th>
+                    <tfoot>
+                        <tr class="table-primary">
+                            <th colspan="4" class="text-start">
+                                TOTAL RETURN
+                            </th>
+                            <th class="text-end">
+                                Rp {{ number_format($grandTotalReturn, 0, ',', '.') }}
+                            </th>
+                            <th class="text-end">
+                                Rp {{ number_format($grandTotalDiskon, 0, ',', '.') }}
+                            </th>
+                            <th class="text-end">
+                                Rp {{ number_format($grandTotalReturn, 0, ',', '.') }}
+                            </th>
                         </tr>
-                    </tfoot> --}}
+                    </tfoot>
                 </table>
             </div>
         </div>
