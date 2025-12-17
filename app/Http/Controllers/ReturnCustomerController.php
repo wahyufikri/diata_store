@@ -29,8 +29,12 @@ class ReturnCustomerController extends Controller
     {
         $query = $request->get('q');
 
+        // Ambil semua id_penjualan yang sudah ada di return_customer
+        $returnedPenjualanIds = ReturnCustomer::pluck('id_penjualan')->toArray();
+
         $penjualans = Penjualan::with(['member'])
             ->where('no_nota', 'LIKE', "%{$query}%")
+            ->whereNotIn('id_penjualan', $returnedPenjualanIds) // Exclude yang sudah di-return
             ->limit(10)
             ->get();
 
@@ -50,7 +54,21 @@ class ReturnCustomerController extends Controller
     // Set Penjualan yang dipilih ke session
     public function setPenjualan(Request $request)
     {
-        session(['id_penjualan_selected' => $request->id_penjualan]);
+        // Ambil data lengkap penjualan
+        $penjualan = Penjualan::with(['member'])->find($request->id_penjualan);
+
+        if ($penjualan) {
+            session([
+                'id_penjualan_selected' => $penjualan->id_penjualan,
+                'penjualan_data' => [
+                    'no_nota' => $penjualan->no_nota,
+                    'tanggal' => $penjualan->tanggal,
+                    'id_member' => $penjualan->id_member,
+                    'member' => $penjualan->member ? $penjualan->member->nama_member : 'Non Member'
+                ]
+            ]);
+        }
+
         return response()->json(['status' => 'ok']);
     }
 
@@ -199,6 +217,7 @@ class ReturnCustomerController extends Controller
     {
         session()->forget('return_items');
         session()->forget('id_penjualan_selected');
+        session()->forget('penjualan_data'); // Tambahan: hapus data penjualan
         return back();
     }
 
@@ -209,7 +228,7 @@ class ReturnCustomerController extends Controller
             return back()->with('error', 'Item masih kosong');
         }
 
-        $idPenjualan = $request->id_penjualan;
+        $idPenjualan = session('id_penjualan_selected'); // Ambil dari session
         if (!$idPenjualan) {
             return back()->with('error', 'No nota penjualan harus dipilih');
         }
@@ -243,6 +262,7 @@ class ReturnCustomerController extends Controller
             DB::commit();
             session()->forget('return_items');
             session()->forget('id_penjualan_selected');
+            session()->forget('penjualan_data');
 
             return redirect()
                 ->route('return.create')
