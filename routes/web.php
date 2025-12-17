@@ -29,6 +29,7 @@ use App\Http\Controllers\PermintaanKonsumenController;
 
 use App\Http\Controllers\SatuanController;
 use App\Http\Controllers\PengelolaanModalController;
+use App\Http\Controllers\PenjualanController;
 
 use App\Http\Controllers\PembelianController;
 
@@ -57,7 +58,7 @@ Route::resource('pengembangan_usaha', PengembanganUsahaController::class);
 Route::resource('kategori-penjualan', KategoriPenjualanController::class);
 
 Route::get('/form',function () {
-    return view('input-form');
+    return view('template');
 });
 Route::get('/table', function () {
     return view('table');
@@ -185,6 +186,9 @@ Route::middleware(['auth'])->group(function () {
 Route::resource('ktg-pembayaran',KtgPembayaranController::class);
 //end kategori pembayaran routes
 
+//penjualan routes
+Route::resource('penjualan', PenjualanController::class);
+//end penjualan routes
 // Informasi Rokok Route
 Route::get('/informasi-rokok', [InfoRokokController::class, 'index'])->name('info-rokok.index');
 Route::get('/info-rokok/export-excel', [InfoRokokController::class, 'exportExcel'])->name('info-rokok.excel');
