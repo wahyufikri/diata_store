@@ -5,22 +5,6 @@
 @section('content')
     <h1>Satuan Barang</h1>
 
-    {{-- ALERT SUCCESS --}}
-    @if (session('success'))
-        <div class="alert alert-success alert-dismissible fade show" role="alert">
-            {{ session('success') }}
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-        </div>
-    @endif
-
-    {{-- ALERT ERROR --}}
-    @if (session('error'))
-        <div class="alert alert-error alert-dismissible fade show" role="alert">
-            {{ session('error') }}
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-        </div>
-    @endif
-
     {{-- TABLE --}}
     <div class="card">
         <div class="card-header d-flex justify-content-between align-items-center">

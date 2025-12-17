@@ -7,7 +7,7 @@ use App\Models\Suplier;
 use App\Models\Barang;
 use App\Models\CicilanPembayaran;
 use App\Models\DetailPembelian;
-use App\Models\Stok; 
+use App\Models\Stok;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
@@ -17,16 +17,7 @@ use Illuminate\Http\JsonResponse;
 class PembelianController extends Controller
 {
 
-    public function index()
-    {
-        $pembelian = Pembelian::query()
-            ->with('suplier') // pastikan relasi di model Pembelian ada: suplier()
-            ->orderByDesc('tanggal')
-            ->orderByDesc('id_pembelian')
-            ->paginate(10);
 
-        return view('content.pembelian.index', compact('pembelian'));
-    }
 
     public function show($id)
     {
@@ -100,7 +91,7 @@ class PembelianController extends Controller
                 'id_barang'   => $barang->id_barang,
                 'kode_barang' => $barang->kode_barang ?? '-',
                 'nama_barang' => $barang->nama_barang ?? '-',
-                'stok'        => $stokTotal, 
+                'stok'        => $stokTotal,
                 'qty'         => $qty,
                 'harga_beli'  => $harga,
                 'diskon'      => $diskon,
@@ -220,7 +211,7 @@ class PembelianController extends Controller
 
         session()->forget('cart_pembelian');
 
-        return redirect()->route('pembelian.create')
+        return redirect()->route('pembelian.index')
             ->with('success', 'Transaksi pembelian berhasil disimpan.');
     }
 

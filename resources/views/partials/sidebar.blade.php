@@ -3,12 +3,8 @@
         <!-- Logo Header -->
         <div class="logo-header" data-background-color="dark">
             <a href="{{ url('/') }}" class="logo">
-                <img
-                src="{{ asset('assets/img/kaiadmin/logo.png') }}"
-                alt="navbar brand"
-                class="navbar-brand"
-                width="100"
-                />
+                <img src="{{ asset('assets/img/kaiadmin/logo.png') }}" alt="navbar brand" class="navbar-brand"
+                    width="100" />
             </a>
             <div class="nav-toggle">
                 <button class="btn btn-toggle toggle-sidebar">
@@ -78,6 +74,34 @@
                     </a>
                 </li>
 
+                <li class="nav-item">
+                    <a href="{{ route('ktg-pembayaran.index') }}"
+                        class="{{ request()->routeIs('ktg-pembayaran.*') ? 'active' : '' }}">
+                        <i class="fas fa-money-check"></i>
+                        <p>Kategori Pembayaran</p>
+                    </a>
+                </li>
+
+                <li class="nav-section">
+                    <span class="sidebar-mini-icon">
+                        <i class="fa fa-ellipsis-h"></i>
+                    </span>
+                    <h4 class="text-section">Data Transaksi</h4>
+                </li>
+
+                <li class="nav-item {{ request()->routeIs('data-penjualan.*') ? 'active' : '' }}">
+                    <a href="/data-penjualan">
+                        <i class="fas fa-file-invoice"></i>
+                        <p>Data Penjualan</p>
+                    </a>
+                </li>
+                <li class="nav-item {{ request()->routeIs('data-pembelian.*') ? 'active' : '' }}">
+                    <a href="{{ url('/data-pembelian') }}">
+                        <i class="fas fa-coins"></i>
+                        <p>Data Pembelian</p>
+                    </a>
+                </li>
+
                 <li class="nav-section">
                     <span class="sidebar-mini-icon">
                         <i class="fa fa-ellipsis-h"></i>
@@ -98,84 +122,98 @@
                 </li>
 
                 <li class="nav-section">
-                <span class="sidebar-mini-icon">
-                    <i class="fa fa-ellipsis-h"></i>
-                </span>
-                <h4 class="text-section">Transaksi</h4>
+                    <span class="sidebar-mini-icon">
+                        <i class="fa fa-ellipsis-h"></i>
+                    </span>
+                    <h4 class="text-section">Transaksi</h4>
                 </li>
-                {{-- <li class="nav-item">
-                    <a href="#return-konsumen">
+                <li class="nav-item {{ request()->routeIs('return.*') ? 'active' : '' }}">
+                    <a href="{{ route('return.create') }}">
                         <i class="fas fa-undo-alt"></i>
-                        <p>Return Konsumen</p>
+                        <p>Return Customer</p>
                     </a>
-                </li> --}}
+                </li>
                 <li class="nav-item {{ request()->routeIs('buku-kas.*') ? 'active' : '' }}">
-                <a href="{{ route('buku-kas.index') }}">
-                    <i class="fas fa-book-open"></i>
-                    <p>Buku Kas</p>
-                </a>
+                    <a href="{{ route('buku-kas.index') }}">
+                        <i class="fas fa-book-open"></i>
+                        <p>Buku Kas</p>
+                    </a>
                 </li>
                 <li class="nav-item {{ request()->routeIs('biaya-lainnya.*') ? 'active' : '' }}">
-                <a href="{{ url('/biaya-lainnya') }}">
-                    <i class="fas fa-coins"></i>
-                    <p>Biaya Lainnya</p>
-                </a>
+                    <a href="{{ url('/biaya-lainnya') }}">
+                        <i class="fas fa-coins"></i>
+                        <p>Biaya Lainnya</p>
+                    </a>
                 </li>
 
+
+
                 <li class="nav-section">
-                <span class="sidebar-mini-icon">
-                    <i class="fa fa-ellipsis-h"></i>
-                </span>
-                <h4 class="text-section">Pencatatan</h4>
+                    <span class="sidebar-mini-icon">
+                        <i class="fa fa-ellipsis-h"></i>
+                    </span>
+                    <h4 class="text-section">Pencatatan</h4>
                 </li>
                 <li class="nav-item {{ request()->routeIs('tamu_sales.*') ? 'active' : '' }}">
-                <a href="{{ route('tamu_sales.index') }}">
-                    <i class="fas fa-user-tie"></i>
-                    <p>Tamu Sales</p>
-                </a>
-            </li>
-            <li class="nav-item {{ request()->routeIs('pengembangan_usaha.*') ? 'active' : '' }}">
-                <a href="{{ route('pengembangan_usaha.index') }}">
-                    <i class="fas fa-chart-line"></i>
-                    <p>Catatan Pengembangan</p>
-                </a>
-            </li>
-            {{-- <li class="nav-item">
+                    <a href="{{ route('tamu_sales.index') }}">
+                        <i class="fas fa-user-tie"></i>
+                        <p>Tamu Sales</p>
+                    </a>
+                </li>
+                <li class="nav-item {{ request()->routeIs('pengembangan_usaha.*') ? 'active' : '' }}">
+                    <a href="{{ route('pengembangan_usaha.index') }}">
+                        <i class="fas fa-chart-line"></i>
+                        <p>Catatan Pengembangan</p>
+                    </a>
+                </li>
+                <li class="nav-item {{ request()->routeIs('info-rokok.index.*') ? 'active' : '' }}">
+                    <a href="{{ route('info-rokok.index') }}">
+                        <i class="fas fa-smoking"></i>
+                        <p>Info Rokok</p>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="#">
+                        <i class="fas fa-shopping-cart"></i>
+                        <p>Penjualan</p>
+                    </a>
+                </li>
+                {{-- <li class="nav-item">
                 <a href="#kritik-saran">
                     <i class="fas fa-comments"></i>
                     <p>Kritik &amp; Saran</p>
                 </a>
             </li> --}}
-            <li class="nav-item {{ request()->routeIs('permintaan_konsumens.*') ? 'active' : '' }}">
-                <a href="{{ route('permintaan_konsumens.index') }}">
-                    <i class="fas fa-clipboard-list"></i>
-                    <p>Permintaan Konsumen</p>
-                </a>
+                <li class="nav-item {{ request()->routeIs('permintaan_konsumens.*') ? 'active' : '' }}">
+                    <a href="{{ route('permintaan_konsumens.index') }}">
+                        <i class="fas fa-clipboard-list"></i>
+                        <p>Permintaan Konsumen</p>
+                    </a>
                 </li>
 
                 <li class="nav-section">
-                <span class="sidebar-mini-icon">
-                    <i class="fa fa-ellipsis-h"></i>
-                </span>
-                <h4 class="text-section">Lainnya</h4>
+                    <span class="sidebar-mini-icon">
+                        <i class="fa fa-ellipsis-h"></i>
+                    </span>
+                    <h4 class="text-section">Lainnya</h4>
                 </li>
                 <li class="nav-item {{ request()->routeIs('users.*') ? 'active' : '' }}">
-                <a href="/users">
-                    <i class="fas fa-user"></i>
-                    <p>User</p>
-                </a>
-            </li>
-            {{-- <li class="nav-item">
+                    <a href="/users">
+                        <i class="fas fa-user"></i>
+                        <p>User</p>
+                    </a>
+                </li>
+                {{-- <li class="nav-item">
                 <a href="#backup-data">
                     <i class="fas fa-database"></i>
                     <p>Backup Data</p>
                 </a>
             </li> --}}
-            <li class="nav-item {{ request()->routeIs('setting.*') ? 'active' : '' }}">
-                <a href="{{ route('setting.index') }}">
-                    <i class="fas fa-cog"></i>
-                    <p>Setting</p>
-                </a>
+                <li class="nav-item {{ request()->routeIs('setting.*') ? 'active' : '' }}">
+                    <a href="{{ route('setting.index') }}">
+                        <i class="fas fa-cog"></i>
+                        <p>Setting</p>
+                    </a>
                 </li>
             </ul>
         </div>

@@ -5,46 +5,59 @@
 @section('content')
     <h1>Barang</h1>
 
-    {{-- ALERT SUCCESS --}}
-    @if (session('success'))
-        <div class="alert alert-success alert-dismissible fade show" role="alert">
-            {{ session('success') }}
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-        </div>
-    @endif
-
-    {{-- ALERT ERROR --}}
-    @if (session('error'))
-        <div class="alert alert-error alert-dismissible fade show" role="alert">
-            {{ session('error') }}
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-        </div>
-    @endif
-
     {{-- TABLE --}}
     <div class="card">
-        <div class="card-header d-flex justify-content-between align-items-center">
-            <div class="card-title">Data barang</div>
-            <div class="card-tools d-flex gap-2">
+        <div class="card-header">
+            <div class="container-fluid px-0">
 
-                {{-- FILTER KATEGORI --}}
-                <select name="id_kategori_barang" id="id_kategori_barang" class="form-control"
-                    data-placeholder="Filter by kategori barang">
-                </select>
+                {{-- ROW 1 : JUDUL --}}
+                <div class="row">
+                    <div class="col-12">
+                        <h5 class="card-title mb-2">Data Barang</h5>
+                    </div>
+                </div>
 
-                {{-- TOMBOL EXPORT --}}
-                <button id="btn-export-excel" class="btn btn-success btn-sm">
-                    <i class="fas fa-file-excel"></i> Export Excel
-                </button>
+                {{-- ROW 2 : TOOLBAR --}}
+                <div class="row g-2 align-items-center">
 
-                {{-- TOMBOL TAMBAH --}}
-                <a href="{{ route('barang.create') }}" class="btn btn-primary btn-sm">
-                    <i class="fas fa-plus"></i> Tambah Barang
-                </a>
+                    {{-- KIRI: IMPORT --}}
+                    <div class="col-12 col-lg-5">
+                        <form action="{{ route('barang.import') }}" method="post" enctype="multipart/form-data"
+                            class="d-flex gap-2">
+                            @csrf
+                            <div class="input-group input-group-sm">
+                                <input type="file" name="file" class="form-control">
+                                <button class="btn btn-primary" type="submit">Import Data Barang</button>
+                            </div>
+                        </form>
+                    </div>
+
+                    {{-- KANAN: FILTER + EXPORT + TAMBAH --}}
+                    <div class="col-12 col-lg-7">
+                        <div class="d-flex justify-content-lg-end align-items-center flex-wrap gap-1">
+                            {{-- FILTER (bikin lebarnya enak) --}}
+                            <div style="min-width:220px">
+                                <select name="id_kategori_barang" id="id_kategori_barang" class="form-control"
+                                    data-placeholder="Filter kategori barang">
+                                </select>
+                            </div>
+
+                            {{-- TOMBOL EXPORT (nempel ke filter) --}}
+                            <button id="btn-export-excel" class="btn btn-success btn-sm">
+                                <i class="fas fa-file-excel"></i> Export Excel
+                            </button>
+
+                            {{-- TOMBOL TAMBAH (nempel juga) --}}
+                            <a href="{{ route('barang.create') }}" class="btn btn-primary btn-sm">
+                                <i class="fas fa-plus"></i> Tambah Barang
+                            </a>
+                        </div>
+                    </div>
+
+                </div>
+
             </div>
         </div>
-
-
 
         <div class="card-body">
             <div class="table-responsive">

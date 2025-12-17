@@ -39,6 +39,7 @@ class KasMasukRequest extends FormRequest
             'jumlah_penerimaan.min'      => 'Jumlah penerimaan minimal 0.',
 
             'keterangan.string'      => 'Keterangan harus berupa teks.',
+            'keterangan.required'      => 'Keterangan wajib diisi.',
         ];
     }
 }
