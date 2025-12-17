@@ -2,13 +2,16 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
+use App\Http\Requests\ReturnCustomerRequest;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use App\Models\Barang;
 use App\Models\Stok;
 use App\Models\ReturnCustomer;
 use App\Models\DetailReturnCustomer;
+use App\Models\Penjualan;
+use App\Models\DetailPenjualan;
+use Illuminate\Http\Request;
 
 class ReturnCustomerController extends Controller
 {
@@ -21,13 +24,82 @@ class ReturnCustomerController extends Controller
         return view('content.return_customer.form_return');
     }
 
-    public function getBarang(Request $request)
+    // Search No Nota Penjualan
+    public function searchNota(Request $request)
     {
-        $request->validate([
-            'kode_barang' => 'required'
-        ]);
+        $query = $request->get('q');
 
-        $barang = Barang::where('kode_barang', $request->kode_barang)->first();
+        $penjualans = Penjualan::with(['member'])
+            ->where('no_nota', 'LIKE', "%{$query}%")
+            ->limit(10)
+            ->get();
+
+        $results = $penjualans->map(function($penjualan) {
+            return [
+                'id_penjualan' => $penjualan->id_penjualan,
+                'no_nota' => $penjualan->no_nota,
+                'tanggal' => $penjualan->tanggal,
+                'id_member' => $penjualan->id_member,
+                'member' => $penjualan->member ? $penjualan->member->nama_member : 'Non Member'
+            ];
+        });
+
+        return response()->json($results);
+    }
+
+    // Set Penjualan yang dipilih ke session
+    public function setPenjualan(Request $request)
+    {
+        session(['id_penjualan_selected' => $request->id_penjualan]);
+        return response()->json(['status' => 'ok']);
+    }
+
+    // Search Barang dari Detail Penjualan
+    public function searchBarangFromPenjualan(Request $request)
+    {
+        $query = $request->get('q');
+        $idPenjualan = $request->get('id_penjualan');
+
+        if (!$idPenjualan) {
+            return response()->json([]);
+        }
+
+        // Ambil detail penjualan berdasarkan id_penjualan
+        $detailPenjualans = DetailPenjualan::with(['barang'])
+            ->where('id_penjualan', $idPenjualan)
+            ->whereHas('barang', function($q) use ($query) {
+                $q->where('nama_barang', 'LIKE', "%{$query}%")
+                  ->orWhere('kode_barang', 'LIKE', "%{$query}%");
+            })
+            ->get();
+
+        $results = $detailPenjualans->map(function($detail) {
+            return [
+                'id_barang' => $detail->barang->id_barang,
+                'kode_barang' => $detail->barang->kode_barang,
+                'nama_barang' => $detail->barang->nama_barang,
+                'harga' => $detail->harga_jual,
+                'qty_jual' => $detail->qty
+            ];
+        });
+
+        return response()->json($results);
+    }
+
+    // Get Barang dari Penjualan by Kode
+    public function getBarangFromPenjualan(Request $request)
+    {
+        $idPenjualan = $request->id_penjualan;
+        $kodeBarang = $request->kode_barang;
+
+        if (!$idPenjualan) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Pilih no nota terlebih dahulu'
+            ]);
+        }
+
+        $barang = Barang::where('kode_barang', $kodeBarang)->first();
 
         if (!$barang) {
             return response()->json([
@@ -36,23 +108,37 @@ class ReturnCustomerController extends Controller
             ]);
         }
 
-        $stok = Stok::where('id_barang', $barang->id_barang)->first();
+        // Cek apakah barang ada di detail penjualan
+        $detailPenjualan = DetailPenjualan::where('id_penjualan', $idPenjualan)
+            ->where('id_barang', $barang->id_barang)
+            ->first();
+
+        if (!$detailPenjualan) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Barang tidak ada di penjualan ini'
+            ]);
+        }
 
         return response()->json([
             'status' => 'ok',
             'nama_barang' => $barang->nama_barang,
-            'stok' => $stok ? $stok->jumlah_stok : 0,
-            'harga' => $barang->harga_jual,
+            'qty_jual' => $detailPenjualan->qty,
+            'harga' => $detailPenjualan->harga_jual,
             'id_barang' => $barang->id_barang
         ]);
     }
 
-    public function addItem(Request $request)
+    public function addItem(ReturnCustomerRequest $request)
     {
-        $request->validate([
-            'kode_barang' => 'required',
-            'quantity'    => 'required|numeric|min:1'
-        ]);
+        $idPenjualan = session('id_penjualan_selected');
+
+        if (!$idPenjualan) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Pilih no nota terlebih dahulu'
+            ]);
+        }
 
         $barang = Barang::where('kode_barang', $request->kode_barang)->first();
 
@@ -63,15 +149,34 @@ class ReturnCustomerController extends Controller
             ]);
         }
 
-        $items = session('return_items', []);
+        // Cek di detail penjualan
+        $detailPenjualan = DetailPenjualan::where('id_penjualan', $idPenjualan)
+            ->where('id_barang', $barang->id_barang)
+            ->first();
 
-        $subtotal = $barang->harga_jual * $request->quantity;
+        if (!$detailPenjualan) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Barang tidak ada di penjualan ini'
+            ]);
+        }
+
+        // Validasi qty return tidak boleh lebih dari qty jual
+        if ($request->quantity > $detailPenjualan->qty) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Qty return tidak boleh lebih dari qty penjualan'
+            ]);
+        }
+
+        $items = session('return_items', []);
+        $subtotal = $detailPenjualan->harga_jual * $request->quantity;
 
         $items[] = [
             'id_barang'   => $barang->id_barang,
             'kode_barang' => $barang->kode_barang,
             'nama_barang' => $barang->nama_barang,
-            'harga'       => $barang->harga_jual,
+            'harga'       => $detailPenjualan->harga_jual,
             'quantity'    => $request->quantity,
             'subtotal'    => $subtotal
         ];
@@ -93,51 +198,51 @@ class ReturnCustomerController extends Controller
     public function clearItems()
     {
         session()->forget('return_items');
+        session()->forget('id_penjualan_selected');
         return back();
     }
 
-    public function store(Request $request)
+    public function store(ReturnCustomerRequest $request)
     {
-        $request->validate([
-            'no_nota' => 'required',
-            'tanggal' => 'required|date',
-        ]);
-
         $items = session('return_items', []);
-        if (count($items) == 0) {
+        if (count($items) === 0) {
             return back()->with('error', 'Item masih kosong');
         }
 
-        $total_return = array_sum(array_column($items, 'subtotal'));
+        $idPenjualan = $request->id_penjualan;
+        if (!$idPenjualan) {
+            return back()->with('error', 'No nota penjualan harus dipilih');
+        }
+
+        $total_return = collect($items)->sum('subtotal');
 
         DB::beginTransaction();
         try {
             $return = ReturnCustomer::create([
-                'no_nota' => $request->no_nota,
                 'tanggal' => $request->tanggal,
                 'id_user' => Auth::id(),
-                'total_return'   => $total_return,
+                'id_penjualan' => $idPenjualan,
+                'total_return' => $total_return,
             ]);
 
             foreach ($items as $item) {
                 DetailReturnCustomer::create([
                     'id_return_customer' => $return->id_return_customer,
-                    'id_barang'          => $item['id_barang'],
-                    'quantity'           => $item['quantity'],
-                    'harga'              => $item['harga'],
-                    'subtotal'           => $item['subtotal'],
+                    'id_barang' => $item['id_barang'],
+                    'quantity' => $item['quantity'],
+                    'harga' => $item['harga'],
+                    'subtotal' => $item['subtotal'],
                 ]);
 
                 $stok = Stok::where('id_barang', $item['id_barang'])->first();
                 if ($stok) {
-                    $stok->jumlah_stok += $item['quantity'];
-                    $stok->save();
+                    $stok->increment('jumlah_stok', $item['quantity']);
                 }
             }
 
             DB::commit();
-
             session()->forget('return_items');
+            session()->forget('id_penjualan_selected');
 
             return redirect()
                 ->route('return.create')
@@ -145,9 +250,7 @@ class ReturnCustomerController extends Controller
 
         } catch (\Exception $e) {
             DB::rollBack();
-            return back()->with('error', 'Terjadi kesalahan: ' . $e->getMessage());
+            return back()->with('error', $e->getMessage());
         }
     }
-
-
 }

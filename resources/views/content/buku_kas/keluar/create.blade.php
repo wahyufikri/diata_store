@@ -16,27 +16,28 @@
                     <form action="{{ route('kas-keluar.store') }}" method="POST">
                         @csrf
                         <div class="mb-3">
-                            <label for="tanggal" class="form-label">Tanggal</label>
-                            <input type="date" class="form-control" id="tanggal" name="tanggal" required>
+                            <label for="tanggal" class="form-label">Tanggal</label><span class="text-danger">*</span>
+                            <input type="date" class="form-control @error('tanggal') is-invalid @enderror" id="tanggal" name="tanggal" required>
                             @error('tanggal')
                                 <p class="text-danger d-block mt-1">{{ $message }}</p>
                             @enderror
                         </div>
                         <div class="mb-3">
-                            <label for="jumlah_pengeluaran" class="form-label">Jumlah Pengeluaran</label>
-                            <input type="number" class="form-control" id="jumlah_pengeluaran" name="jumlah_pengeluaran" placeholder="Rp. " required>
+                            <label for="jumlah_pengeluaran" class="form-label">Jumlah Pengeluaran</label><span class="text-danger">*</span>
+                            <input type="number" class="form-control @error('jumlah_pengeluaran') is-invalid @enderror" id="jumlah_pengeluaran" name="jumlah_pengeluaran" placeholder="Rp. " required>
                             @error('jumlah_pengeluaran')
                                 <p class="text-danger d-block mt-1">{{ $message }}</p>
                             @enderror
                         </div>
                         <div class="mb-3">
-                            <label for="keterangan" class="form-label">Keterangan</label>
-                            <input type="text" class="form-control" id="keterangan" name="keterangan" placeholder="input keterangan" required>
+                            <label for="keterangan" class="form-label">Keterangan</label><span class="text-danger">*</span>
+                            <input type="text" class="form-control @error('keterangan') is-invalid @enderror" id="keterangan" name="keterangan" placeholder="input keterangan" required>
                             @error('keterangan')
                                 <p class="text-danger d-block mt-1">{{ $message }}</p>
                             @enderror
                         </div>
                         <button type="submit" class="btn btn-primary">Submit</button>
+                        <a href="{{ route('buku-kas.index') }}" class="btn btn-danger">Cancel</a>
                     </form>
                 </div>
             {{-- FORM CREATE PENGELUARAN --}}
