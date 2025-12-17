@@ -26,6 +26,10 @@ use App\Http\Controllers\SatuanController;
 use App\Http\Controllers\PengelolaanModalController;
 use App\Http\Controllers\ReturnCustomerController;
 use App\Http\Controllers\ReturnSupplierController;
+
+use App\Http\Controllers\PembelianController;
+
+
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -145,3 +149,49 @@ Route::prefix('return-supplier')->name('return_supplier.')->group(function () {
     Route::post('/store', [ReturnSupplierController::class, 'store'])->name('store');
     Route::post('/cancel', [ReturnSupplierController::class, 'cancel'])->name('cancel');
 });
+// pembelian
+
+
+
+
+
+Route::middleware('auth')
+    ->prefix('pembelian')
+    ->name('pembelian.')
+    ->group(function () {
+
+        Route::get('/', [PembelianController::class, 'index'])->name('index');
+        Route::get('/create', [PembelianController::class, 'create'])->name('create');
+
+        Route::post('/cart/add', [PembelianController::class, 'cartAdd'])->name('cart.add');
+        Route::post('/cart/remove', [PembelianController::class, 'cartRemove'])->name('cart.remove');
+        Route::post('/cart/clear', [PembelianController::class, 'cartClear'])->name('cart.clear');
+
+        Route::post('/store', [PembelianController::class, 'store'])->name('store');
+
+        // ✅ INI ROUTE SHOW YANG KAMU BUTUH
+        Route::get('/{id}', [PembelianController::class, 'show'])->name('show');
+    });
+
+
+Route::middleware('auth')->get('/ajax/barang/lookup', [PembelianController::class, 'ajaxBarangLookup'])
+    ->name('ajax.barang.lookup');
+Route::middleware('auth')->get('/ajax/barang/search', [PembelianController::class, 'ajaxBarangSearch'])
+    ->name('ajax.barang.search');
+
+
+
+
+// Route::prefix('pembelian')->name('pembelian.')->group(function () {
+//     Route::get('/create', [PembelianController::class, 'create'])->name('create');
+
+//     Route::post('/cart/add', [PembelianController::class, 'cartAdd'])->name('cart.add');
+//     Route::post('/cart/remove', [PembelianController::class, 'cartRemove'])->name('cart.remove');
+//     Route::post('/cart/clear', [PembelianController::class, 'cartClear'])->name('cart.clear');
+
+//     Route::post('/store', [PembelianController::class, 'store'])->name('store');
+
+//     // nanti untuk data transaksi pembelian
+//     Route::get('/', [PembelianController::class, 'index'])->name('index');
+//     Route::get('/{id}', [PembelianController::class, 'show'])->name('show');
+// });
