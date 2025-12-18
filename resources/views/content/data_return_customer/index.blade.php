@@ -8,6 +8,7 @@
     {{-- JUDUL --}}
     <div class="d-flex justify-content-between align-items-center mb-4">
         <h1>Data Return Customer</h1>
+
     </div>
 
     {{-- FILTER TANGGAL --}}
@@ -64,6 +65,15 @@
     <div class="card">
         <div class="card-header">
             <h4 class="card-title mb-0">Daftar Return Customer</h4>
+            <div>
+            <a href="{{ route('return.create') }}">
+                <button class="btn btn-primary btn-sm">
+                    <i class="fa fa-plus"></i>
+                    Tambah Return Customer
+                </button>
+            </a>
+
+        </div>
         </div>
 
         <div class="card-body">
