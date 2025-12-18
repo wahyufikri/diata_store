@@ -55,4 +55,9 @@ class User extends Authenticatable
     {
         return $this->hasMany(PengelolaanModal::class, 'id_user', 'id');
     }
+    public function pembelians()
+    {
+        return $this->hasMany(\App\Models\Pembelian::class, 'id_user', 'id');
+    }
+
 }

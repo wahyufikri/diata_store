@@ -38,4 +38,13 @@ class Barang extends Model
         return $this->belongsTo(KategoriPenjualan::class, 'id_kategori_penjualan', 'id_ktg_penjualan');
     }
 
+    public function detailPembelians()
+    {
+        return $this->hasMany(DetailPembelian::class, 'id_barang', 'id_barang');
+    }
+    public function stok()
+    {
+        return $this->hasMany(Stok::class, 'id_barang', 'id_barang');
+    }
+
 }

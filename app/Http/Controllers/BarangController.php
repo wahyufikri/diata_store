@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Exports\BarangExport;
 use App\Http\Requests\BarangRequest;
+use App\Imports\BarangImport;
 use App\Models\Barang;
 use App\Models\KategoriBarang;
 use App\Models\KategoriPenjualan;
@@ -11,6 +12,7 @@ use App\Models\Satuan;
 use App\Models\Stok;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Maatwebsite\Excel\Facades\Excel;
 
 class BarangController extends Controller
@@ -255,8 +257,6 @@ class BarangController extends Controller
             }
         })->count();
 
-
-
         // Jika tidak ada data → kembalikan error
         if ($jumlahData === 0) {
             return redirect()->route('barang.index')->with('error', 'Tidak ada data barang untuk kategori yang dipilih. Export dibatalkan.');
@@ -267,4 +267,100 @@ class BarangController extends Controller
 
         return Excel::download(new BarangExport($kategoriId), $fileName);
     }
+
+    public function import(Request $request)
+    {
+        // Pastikan request benar-benar masuk ke sini
+        // (hapus setelah debugging)
+        // dd('MASUK IMPORT', $request->all());
+
+        $request->validate([
+            'file' => ['required', 'file', 'mimes:xlsx,xls,csv'],
+        ],
+        [
+            'file.required' => 'File import wajib diisi.',
+            'file.file' => 'File import wajib berupa file yang valid.',
+            'file.mimes' => 'Format file import wajib .xlsx, .xls, atau .csv.',
+        ]);
+
+         // Lakukan import dengan transaksi
+
+        try {
+            DB::transaction(function () use ($request) {
+                Excel::import(new BarangImport(), $request->file('file'));
+            });
+
+            return back()->with('success', 'Import berhasil.');
+        } catch (\Throwable $e) {
+            // Paksa tulis log (stacktrace)
+            Log::error('IMPORT BARANG GAGAL', [
+                'message' => $e->getMessage(),
+                'file' => $e->getFile(),
+                'line' => $e->getLine(),
+                'trace' => $e->getTraceAsString(),
+            ]);
+
+            return back()->with('error', 'Import dibatalkan: ' . $e->getMessage());
+        }
+    }
+    public function byKode(Request $request)
+    {
+        $q = trim((string) $request->get('q', ''));
+
+        $rows = Barang::query()
+            ->leftJoin('stok', 'stok.id_barang', '=', 'barang.id_barang')
+            ->select(
+                'barang.id_barang',
+                'barang.kode_barang',
+                'barang.nama_barang',
+                'barang.harga_jual',
+                DB::raw('COALESCE(stok.jumlah_stok, 0) as jumlah_stok')
+            )
+            ->when($q !== '', fn($qr) => $qr->where('barang.kode_barang', 'like', "%{$q}%"))
+            ->orderBy('barang.kode_barang')
+            ->limit(20)
+            ->get();
+
+        return response()->json([
+            'results' => $rows->map(fn($b) => [
+                'id'         => $b->id_barang,
+                'text'       => $b->kode_barang,
+                'kode_barang'=> $b->kode_barang,
+                'nama_barang'=> $b->nama_barang,
+                'harga_jual' => (int) $b->harga_jual,
+                'stok'       => (int) $b->jumlah_stok,
+            ])
+        ]);
+    }
+
+    public function byNama(Request $request)
+    {
+        $q = trim((string) $request->get('q', ''));
+
+        $rows = Barang::query()
+            ->leftJoin('stok', 'stok.id_barang', '=', 'barang.id_barang')
+            ->select(
+                'barang.id_barang',
+                'barang.kode_barang',
+                'barang.nama_barang',
+                'barang.harga_jual',
+                DB::raw('COALESCE(stok.jumlah_stok, 0) as jumlah_stok')
+            )
+            ->when($q !== '', fn($qr) => $qr->where('barang.nama_barang', 'like', "%{$q}%"))
+            ->orderBy('barang.nama_barang')
+            ->limit(20)
+            ->get();
+
+        return response()->json([
+            'results' => $rows->map(fn($b) => [
+                'id'         => $b->id_barang,
+                'text'       => $b->nama_barang,
+                'kode_barang'=> $b->kode_barang,
+                'nama_barang'=> $b->nama_barang,
+                'harga_jual' => (int) $b->harga_jual,
+                'stok'       => (int) $b->jumlah_stok,
+            ])
+        ]);
+    }
+
 }
