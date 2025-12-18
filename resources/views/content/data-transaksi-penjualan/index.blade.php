@@ -9,7 +9,7 @@
 <div class="card">
     <div class="card-header">
         <div class="card-title">
-            <h4>Transaksi Penjualan <b>Bulan Ini</b></h4>
+            <h4>Transaksi Penjualan</h4>
         </div>
         <div>
             <a href="{{ route('penjualan.create')}}">
