@@ -16,4 +16,9 @@ class KasMasuk extends Model
         'jumlah_penerimaan',
         'keterangan',
     ];
+
+    public function penjualan()
+    {
+        return $this->belongsTo(Penjualan::class, 'id_penjualan', 'id_penjualan');
+    }
 }

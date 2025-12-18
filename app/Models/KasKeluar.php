@@ -16,4 +16,14 @@ class KasKeluar extends Model
         'jumlah_pengeluaran',
         'keterangan',
     ];
+
+    public function cicilan()
+    {
+        return $this->belongsTo(CicilanPembayaran::class, 'id_cicilan', 'id_cicilan');
+    }
+
+    public function biaya_lainnya()
+    {
+        return $this->belongsTo(BiayaLainnya::class, 'id_lainnya', 'id_lainnya');
+    }
 }
