@@ -92,7 +92,6 @@ class TamuSalesController extends Controller
             'no_hp.numeric'      => 'No HP harus angka',
             'tanggal.required'    => 'Tanggal harus diisi',
             'tanggal.date'    => 'Format tanggal tidak valid',
-            
         ]);
 
         TamuSales::create([
