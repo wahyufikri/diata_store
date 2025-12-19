@@ -16,7 +16,7 @@ class LoginController extends Controller
     public function authenticate(Request $request)
     {
         $credentials = $request->validate([
-           'email' => 'required|email',
+           'name' => 'required',
             'password' => 'required',
         ]);
 
@@ -26,7 +26,7 @@ class LoginController extends Controller
         }
 
         return back()->withErrors([
-            'email' => 'email atau password salah.',
+            'name','password' => 'username atau password salah.',
         ]);
     }
 
