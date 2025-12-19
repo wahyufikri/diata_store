@@ -151,7 +151,6 @@ Route::post('/return/store', [ReturnCustomerController::class, 'store'])->name('
 Route::prefix('return-supplier')->name('return_supplier.')->group(function () {
     Route::get('/', [ReturnSupplierController::class, 'index'])->name('index');
     Route::get('/create', [ReturnSupplierController::class, 'create'])->name('create');
-    Route::get('/{id}', [ReturnSupplierController::class, 'show'])->name('show');
     Route::get('/pembelian/search', [ReturnSupplierController::class, 'searchPembelian'])->name('pembelian.search');
     Route::get('/pembelian/info', [ReturnSupplierController::class, 'pembelianInfo'])->name('pembelian.info');
     Route::get('/pembelian/by-nota', [ReturnSupplierController::class, 'getPembelianByNota'])->name('pembelian.by_nota');
@@ -162,11 +161,10 @@ Route::prefix('return-supplier')->name('return_supplier.')->group(function () {
     Route::post('/cart/clear', [ReturnSupplierController::class, 'cartClear'])->name('cart.clear');
     Route::post('/store', [ReturnSupplierController::class, 'store'])->name('store');
     Route::post('/cancel', [ReturnSupplierController::class, 'cancel'])->name('cancel');
+    Route::get('/supplier/search', [ReturnSupplierController::class, 'searchSupplier'])->name('supplier.search');
+    Route::get('/{id}', [ReturnSupplierController::class, 'show'])->whereNumber('id')->name('show');
 });
 // pembelian
-
-
-
 
 
 Route::middleware('auth')

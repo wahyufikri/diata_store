@@ -74,13 +74,13 @@
                     </a>
                 </li>
 
-                <li class="nav-item">
-                    <a href="{{ route('ktg-pembayaran.index') }}"
+                {{-- <li class="nav-item">
+                    <a href="{{ route('kategori-pembayaran.index') }}"
                         class="{{ request()->routeIs('ktg-pembayaran.*') ? 'active' : '' }}">
                         <i class="fas fa-money-check"></i>
                         <p>Kategori Pembayaran</p>
                     </a>
-                </li>
+                </li> --}}
 
                 <li class="nav-section">
                     <span class="sidebar-mini-icon">
@@ -152,6 +152,19 @@
                         <i class="fas fa-undo-alt"></i>
                         <p>Return Customer</p>
                     </a>
+                </li>
+                <li class="nav-item {{ request()->routeIs('pembelian.index') ? 'active' : '' }}">
+                    <a href="{{ route('pembelian.index') }}">
+                        <i class="fas fa-undo-alt"></i>
+                        <p>Pembelian</p>
+                    </a>
+                </li>
+                <li class="nav-item {{ request()->routeIs('return_supplier.*') ? 'active' : '' }}">
+                    <a href="{{ route('return_supplier.index') }}">
+                        <i class="fas fa-undo-alt"></i>
+                        <p>Return Supplier</p>
+                    </a>
+                </li>
                 </li> --}}
                 <li class="nav-item {{ request()->routeIs('buku-kas.*') ? 'active' : '' }}">
                     <a href="{{ route('buku-kas.index') }}">
