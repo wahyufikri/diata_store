@@ -205,6 +205,14 @@
                     </a>
                 </li>
 
+                <li class="nav-item {{ request()->routeIs('kritik-saran.*') ? 'active' : '' }}">
+                    <a href="{{ route('kritik-saran.index') }}">
+                        <i class="fas fa-comment-dots"></i>
+                        <p>Kritik & Saran</p>
+                    </a>
+                </li>
+
+
                 <li class="nav-section">
                     <span class="sidebar-mini-icon">
                         <i class="fa fa-ellipsis-h"></i>
