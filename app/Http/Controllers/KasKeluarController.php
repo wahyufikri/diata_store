@@ -31,7 +31,7 @@ class KasKeluarController extends Controller
     public function store(KasKeluarRequest $request)
     {
         KasKeluar::create([
-            'tanggal' => $request->tanggal,
+            'tanggal' => now(),
             'jumlah_pengeluaran' => $request->jumlah_pengeluaran,
             'keterangan' => $request->keterangan
 
@@ -63,7 +63,7 @@ class KasKeluarController extends Controller
     {
         $keluar = KasKeluar::findOrFail($id);
         $keluar->update([
-            'tanggal' => $request->tanggal,
+            'tanggal' => now(),
             'jumlah_pengeluaran' => $request->jumlah_pengeluaran,
             'keterangan' => $request->keterangan
 

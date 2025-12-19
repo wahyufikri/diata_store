@@ -31,7 +31,7 @@ class KasMasukController extends Controller
     public function store(KasMasukRequest $request)
     {
         KasMasuk::create([
-            'tanggal' => $request->tanggal,
+            'tanggal' => now(),
             'jumlah_penerimaan' => $request->jumlah_penerimaan,
             'keterangan' => $request->keterangan
 
@@ -63,7 +63,7 @@ class KasMasukController extends Controller
     {
         $masuk = KasMasuk::findOrFail($id);
         $masuk->update([
-            'tanggal' => $request->tanggal,
+            'tanggal' => now(),
             'jumlah_penerimaan' => $request->jumlah_penerimaan,
             'keterangan' => $request->keterangan
 
