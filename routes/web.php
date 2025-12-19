@@ -38,6 +38,7 @@ use App\Http\Controllers\PembelianController;
 
 
 use App\Http\Controllers\PenjualanController;
+use App\Http\Controllers\Select2Controller;
 use App\Http\Controllers\TempDetailPenjualanController;
 use Illuminate\Support\Facades\Route;
 
@@ -114,13 +115,13 @@ Route::post('/setting', [SettingController::class, 'store'])->name('setting.stor
 Route::resource('permintaan_konsumens', PermintaanKonsumenController::class);
 
 // Barang Routes
-Route::get('barang/kategori-barang', [BarangController::class, 'kategoriBarangSelect2'])
+Route::get('barang/kategori-barang', [Select2Controller::class, 'kategoriBarangSelect2'])
     ->name('barang.kategori-barang');
 
-Route::get('barang/kategori-penjualan', [BarangController::class, 'kategoriPenjualanSelect2'])
+Route::get('barang/kategori-penjualan', [Select2Controller::class, 'kategoriPenjualanSelect2'])
     ->name('barang.kategori-penjualan');
 
-Route::get('barang/satuan', [BarangController::class, 'satuanSelect2'])
+Route::get('barang/satuan', [Select2Controller::class, 'satuanSelect2'])
     ->name('barang.satuan');
 Route::get('barang/export-excel', [BarangController::class, 'exportExcel'])
     ->name('barang.export-excel');
@@ -260,8 +261,10 @@ Route::prefix('temp-detail-penjualan')->group(function () {
     Route::get('/items', [TempDetailPenjualanController::class, 'items'])
         ->name('temp-detail-penjualan.items');
 })->middleware('auth');
-Route::get('/select2/barang-kode', [BarangController::class, 'byKode'])->name('select2.barang.kode');
-Route::get('/select2/barang-nama', [BarangController::class, 'byNama'])->name('select2.barang.nama');
+Route::get('/select2/barang-kode', [Select2Controller::class, 'byKode'])->name('select2.barang.kode');
+Route::get('/select2/barang-nama', [Select2Controller::class, 'byNama'])->name('select2.barang.nama');
+Route::get('/select2/member', [Select2Controller::class, 'member'])->name('select2.member');
+Route::get('/select2/pembayaran', [Select2Controller::class, 'pembayaran'])->name('select2.pembayaran');
 // End of Temp Detail Penjualan Routes
 
 //     // nanti untuk data transaksi pembelian
