@@ -264,8 +264,7 @@ class ReturnCustomerController extends Controller
             session()->forget('id_penjualan_selected');
             session()->forget('penjualan_data');
 
-            return redirect()
-                ->route('return.create')
+            return redirect('/data_return_customer')
                 ->with('success', 'Return berhasil disimpan');
 
         } catch (\Exception $e) {

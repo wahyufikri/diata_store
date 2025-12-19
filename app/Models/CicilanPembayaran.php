@@ -20,4 +20,10 @@ class CicilanPembayaran extends Model
     {
         return $this->belongsTo(\App\Models\Pembelian::class, 'id_pembelian', 'id_pembelian');
     }
+
+    public function kasKeluar()
+    {
+        return $this->hasOne(KasKeluar::class, 'id_cicilan', 'id_cicilan');
+    }
+    
 }

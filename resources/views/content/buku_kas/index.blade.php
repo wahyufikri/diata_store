@@ -85,6 +85,7 @@
                             <th style="width: 8px">No</th>
                             <th>Tanggal</th>
                             <th>Uraian</th>
+                            <th>Sumber Transaksi</th>
                             <th>Pemasukan</th>
                             <th>Pengeluaran</th>
                             <th>Saldo</th>
@@ -94,9 +95,10 @@
                     <tbody>
                         @foreach ($data as $item)
                             <tr>
-                                <td>{{ $item->id }}</td>
+                                <td>{{ $loop->iteration }}</td>
                                 <td>{{ $item->tanggal }}</td>
                                 <td>{{ $item->keterangan }}</td>
+                                <td>{{ $item->sumber }}</td>
                                 <td>Rp. {{ number_format($item->pemasukan, 0, ',', '.') }}</td>
                                 <td>Rp. {{ number_format($item->pengeluaran, 0, ',', '.') }}</td>
                                 <td>Rp. {{ number_format($item->saldo, 0, ',', '.') }}</td>
@@ -142,7 +144,7 @@
                         </tbody>
                     <tfoot>
                         <tr>
-                            <th colspan="3">Total</th>
+                            <th colspan="4">Total</th>
                             <th>Rp. {{ number_format($data->sum('pemasukan'), 0, ',', '.') }}</th>
                             <th>Rp. {{ number_format($data->sum('pengeluaran'), 0, ',', '.') }}</th>
                             <th>Rp. {{ number_format($saldo, 0, ',', '.') }}</th>
