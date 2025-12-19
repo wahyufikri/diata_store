@@ -12,25 +12,38 @@ use Illuminate\Support\Str;
 
 class TempDetailPenjualanController extends Controller
 {
-    private function cartKey(): string
+    private function cartKey(Request $request): string
     {
-        // 1 device/session = 1 cart_key
-        if (!session()->has('cart_key')) {
-            session(['cart_key' => (string) Str::uuid()]);
+        // bisa dari POST body atau GET query
+        $key = (string) ($request->input('cart_key') ?? $request->query('cart_key') ?? '');
+
+        if (!$key) {
+            abort(422, 'cart_key wajib diisi.');
         }
-        return session('cart_key');
+        if (!Str::isUuid($key)) {
+            abort(422, 'cart_key tidak valid (harus UUID).');
+        }
+        return $key;
     }
+
     private function hitungSubtotal(int $qty, int $hargaJual, int $diskonPerItem): int
     {
         $net = max($hargaJual - $diskonPerItem, 0);
         return $qty * $net;
     }
-    public function items()
-    {
-        $userId = Auth::user()->id;
-        $cartKey = $this->cartKey();
 
-        $items = TempDetailPenjualan::with('barang')->where('id_user', $userId)->where('cart_key', $cartKey)->orderBy('id_temp_detail', 'asc')->get();
+    public function items(Request $request)
+    {
+        $userId = Auth::id();
+        abort_unless($userId, 401, 'Unauthorized');
+
+        $cartKey = $this->cartKey($request);
+
+        $items = TempDetailPenjualan::with('barang')
+            ->where('id_user', $userId)
+            ->where('cart_key', $cartKey)
+            ->orderBy('id_temp_detail', 'asc')
+            ->get();
 
         $total = (int) $items->sum('subtotal');
 
@@ -40,9 +53,11 @@ class TempDetailPenjualanController extends Controller
             'total' => $total,
         ]);
     }
+
     public function addItem(Request $request)
     {
         $request->validate([
+            'cart_key' => 'required|uuid', // ✅ baru
             'id_barang' => 'required|integer|exists:barang,id_barang',
             'qty' => 'nullable|integer|min:1',
             'diskon_persen' => 'nullable|numeric|min:0|max:100',
@@ -50,8 +65,10 @@ class TempDetailPenjualanController extends Controller
             'harga_jual' => 'nullable|integer|min:0',
         ]);
 
-        $userId = Auth::user()->id;
-        $cartKey = $this->cartKey();
+        $userId = Auth::id();
+        abort_unless($userId, 401, 'Unauthorized');
+
+        $cartKey = $this->cartKey($request);
         $qtyTambah = (int) ($request->qty ?? 1);
 
         $barang = Barang::select('id_barang', 'harga_jual')->findOrFail($request->id_barang);
@@ -63,35 +80,30 @@ class TempDetailPenjualanController extends Controller
         if ($diskonRp <= 0 && $request->filled('diskon_persen')) {
             $diskonRp = (int) round($hargaJual * ((float) $request->diskon_persen / 100));
         }
-        $diskonRp = min(max($diskonRp, 0), $hargaJual); // clamp
+        $diskonRp = min(max($diskonRp, 0), $hargaJual);
 
         DB::transaction(function () use ($userId, $cartKey, $barang, $hargaJual, $diskonRp, $qtyTambah) {
-            // ==========================
-            // ✅ VALIDASI STOK
-            // ==========================
-            // lock stok row (kalau ada) biar tidak balapan dengan proses lain
+            // lock stok row biar aman dari race
             $stokRow = Stok::where('id_barang', $barang->id_barang)->lockForUpdate()->first();
             $stokTersedia = (int) ($stokRow->jumlah_stok ?? 0);
 
-            $row = TempDetailPenjualan::where('id_user', $userId)->where('cart_key', $cartKey)->where('id_barang', $barang->id_barang)->lockForUpdate()->first();
+            $row = TempDetailPenjualan::where('id_user', $userId)
+                ->where('cart_key', $cartKey)
+                ->where('id_barang', $barang->id_barang)
+                ->lockForUpdate()
+                ->first();
 
             $qtyDiCart = (int) ($row->qty ?? 0);
             $qtyAkhir = $qtyDiCart + $qtyTambah;
 
             if ($qtyAkhir > $stokTersedia) {
-                // lempar exception agar transaction rollback
                 throw \Illuminate\Validation\ValidationException::withMessages([
                     'qty' => "Stok tidak cukup. Stok tersedia: {$stokTersedia}, di keranjang: {$qtyDiCart}.",
                 ]);
             }
 
-            // ==========================
-            // INSERT / UPDATE TEMP
-            // ==========================
             if ($row) {
                 $row->qty = $qtyAkhir;
-
-                // kalau mau diskon/harga mengikuti input terbaru:
                 $row->harga_jual = $hargaJual;
                 $row->diskon = $diskonRp;
 
@@ -110,32 +122,45 @@ class TempDetailPenjualanController extends Controller
             }
         });
 
-        return $this->items();
+        // kirim state terbaru
+        return $this->items($request);
     }
+
     public function removeItem(Request $request)
     {
         $request->validate([
+            'cart_key' => 'required|uuid', // ✅ baru
             'id_barang' => 'required|integer|exists:barang,id_barang',
         ]);
 
-        $userId = Auth::user()->id;
-        $cartKey = $this->cartKey();
+        $userId = Auth::id();
+        abort_unless($userId, 401, 'Unauthorized');
 
-        TempDetailPenjualan::where('id_user', $userId)->where('cart_key', $cartKey)->where('id_barang', $request->id_barang)->delete();
+        $cartKey = $this->cartKey($request);
 
-        return $this->items();
+        TempDetailPenjualan::where('id_user', $userId)
+            ->where('cart_key', $cartKey)
+            ->where('id_barang', $request->id_barang)
+            ->delete();
+
+        return $this->items($request);
     }
 
-    public function clear()
+    public function clear(Request $request)
     {
-        $userId = Auth::user()->id;
-        $cartKey = $this->cartKey();
+        $request->validate([
+            'cart_key' => 'required|uuid', // ✅ baru
+        ]);
 
-        TempDetailPenjualan::where('id_user', $userId)->where('cart_key', $cartKey)->delete();
+        $userId = Auth::id();
+        abort_unless($userId, 401, 'Unauthorized');
 
-        // mulai keranjang baru setelah clear
-        session()->forget('cart_key');
+        $cartKey = $this->cartKey($request);
 
-        return response()->json(['message' => 'Keranjang dikosongkan']);
+        TempDetailPenjualan::where('id_user', $userId)
+            ->where('cart_key', $cartKey)
+            ->delete();
+
+        return response()->json(['message' => 'Keranjang dikosongkan', 'cart_key' => $cartKey]);
     }
 }

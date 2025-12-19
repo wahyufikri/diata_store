@@ -104,8 +104,15 @@
 
                 <li class="nav-item {{ request()->routeIs('data_return_customer.*') ? 'active' : '' }}">
                     <a href="/data_return_customer">
-                        <i class="fas fa-file-invoice"></i>
+                        <i class="fas fa-undo-alt"></i>
                         <p>Data Return Customer</p>
+                    </a>
+                </li>
+
+                <li class="nav-item {{ request()->routeIs('return_supplier.*') ? 'active' : '' }}">
+                    <a href="{{ route('return_supplier.index') }}">
+                        <i class="fas fa-redo-alt"></i>
+                        <p>Data Return Supplier</p>
                     </a>
                 </li>
 
@@ -134,13 +141,13 @@
                     </span>
                     <h4 class="text-section">Transaksi</h4>
                 </li>
-                <li class="nav-item {{ request()->routeIs('penjualan.create') ? 'active' : '' }}">
+                {{-- <li class="nav-item {{ request()->routeIs('penjualan.create') ? 'active' : '' }}">
                     <a href="{{ route('penjualan.create') }}">
                         <i class="fas fa-shopping-cart"></i>
                         <p>Penjualan</p>
                     </a>
-                </li>
-                <li class="nav-item {{ request()->routeIs('return.*') ? 'active' : '' }}">
+                </li> --}}
+                {{-- <li class="nav-item {{ request()->routeIs('return.*') ? 'active' : '' }}">
                     <a href="{{ route('return.create') }}">
                         <i class="fas fa-undo-alt"></i>
                         <p>Return Customer</p>
@@ -158,6 +165,7 @@
                         <p>Return Supplier</p>
                     </a>
                 </li>
+                </li> --}}
                 <li class="nav-item {{ request()->routeIs('buku-kas.*') ? 'active' : '' }}">
                     <a href="{{ route('buku-kas.index') }}">
                         <i class="fas fa-book-open"></i>
@@ -197,12 +205,6 @@
                         <p>Info Rokok</p>
                     </a>
                 </li>
-                <li class="nav-item">
-                    <a href="#">
-                        <i class="fas fa-shopping-cart"></i>
-                        <p>Penjualan</p>
-                    </a>
-                </li>
                 {{-- <li class="nav-item">
                 <a href="#kritik-saran">
                     <i class="fas fa-comments"></i>
@@ -215,6 +217,14 @@
                         <p>Permintaan Konsumen</p>
                     </a>
                 </li>
+
+                <li class="nav-item {{ request()->routeIs('kritik-saran.*') ? 'active' : '' }}">
+                    <a href="{{ route('kritik-saran.index') }}">
+                        <i class="fas fa-comment-dots"></i>
+                        <p>Kritik & Saran</p>
+                    </a>
+                </li>
+
 
                 <li class="nav-section">
                     <span class="sidebar-mini-icon">

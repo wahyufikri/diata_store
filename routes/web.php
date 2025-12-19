@@ -23,6 +23,7 @@ use App\Http\Controllers\DataTransPenjualanController;
 use App\Http\Controllers\InfoRokokController;
 use App\Http\Controllers\DataPembelianController;
 use App\Http\Controllers\DataReturnCustomerController;
+use App\Http\Controllers\KritikSaranController;
 use App\Http\Controllers\KtgPembayaranController;
 use App\Http\Controllers\StokController;
 
@@ -195,6 +196,7 @@ Route::middleware('auth')->get('/ajax/barang/search', [PembelianController::clas
 
 
 Route::resource('data-penjualan', DataTransPenjualanController::class);
+Route::resource('kritik-saran', KritikSaranController::class);
 Route::resource('data_return_customer', DataReturnCustomerController::class);
 Route::get('/data-return-customer/print', [DataReturnCustomerController::class, 'print'])->name('data_return_customer.print');
 
@@ -255,7 +257,7 @@ Route::prefix('temp-detail-penjualan')->group(function () {
 
     Route::get('/items', [TempDetailPenjualanController::class, 'items'])
         ->name('temp-detail-penjualan.items');
-});
+})->middleware('auth');
 Route::get('/select2/barang-kode', [BarangController::class, 'byKode'])->name('select2.barang.kode');
 Route::get('/select2/barang-nama', [BarangController::class, 'byNama'])->name('select2.barang.nama');
 // End of Temp Detail Penjualan Routes
