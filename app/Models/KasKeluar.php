@@ -12,6 +12,8 @@ class KasKeluar extends Model
     protected $table = 'kas_keluars';
     protected $primaryKey = 'id';
     protected $fillable = [
+        'id_cicilan',
+        'id_lainnya',
         'tanggal',
         'jumlah_pengeluaran',
         'keterangan',

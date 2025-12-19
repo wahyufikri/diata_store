@@ -13,7 +13,7 @@ class KasKeluarController extends Controller
      */
     public function index()
     {
-        $keluar = KasKeluar::orderBy('id', 'asc')->get();
+        $keluar = KasKeluar::orderBy('tanggal', 'asc')->get();
         return view('content.buku_kas.index', compact('keluar'));
     }
 

@@ -12,6 +12,7 @@ class KasMasuk extends Model
     protected $table = 'kas_masuks';
     protected $primaryKey = 'id';
     protected $fillable = [
+        'id_penjualan',
         'tanggal',
         'jumlah_penerimaan',
         'keterangan',

@@ -13,7 +13,7 @@ class KasMasukController extends Controller
      */
     public function index()
     {
-        $masuk = KasMasuk::orderBy('id', 'asc')->get();
+        $masuk = KasMasuk::orderBy('tanggal', 'asc')->get();
         return view('content.buku_kas.index', compact('masuk'));
     }
 
