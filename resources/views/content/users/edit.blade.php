@@ -22,14 +22,8 @@
                         <!-- Nama -->
                         <div class="form-group">
                             <label for="name">Nama <span class="text-danger">*</span></label>
-                            <input
-                                type="text"
-                                name="name"
-                                class="form-control @error('name') is-invalid @enderror"
-                                id="name"
-                                placeholder="Masukkan Nama"
-                                value="{{ old('name', $user->name) }}"
-                            />
+                            <input type="text" name="name" class="form-control @error('name') is-invalid @enderror"
+                                id="name" placeholder="Masukkan Nama" value="{{ old('name', $user->name) }}" />
                             @error('name')
                                 <div class="invalid-feedback">
                                     {{ $message }}
@@ -40,14 +34,8 @@
                         <!-- Email -->
                         <div class="form-group">
                             <label for="email">Email <span class="text-danger">*</span></label>
-                            <input
-                                type="email"
-                                name="email"
-                                class="form-control @error('email') is-invalid @enderror"
-                                id="email"
-                                placeholder="Masukkan Email"
-                                value="{{ old('email', $user->email) }}"
-                            />
+                            <input type="email" name="email" class="form-control @error('email') is-invalid @enderror"
+                                id="email" placeholder="Masukkan Email" value="{{ old('email', $user->email) }}" />
                             @error('email')
                                 <div class="invalid-feedback">
                                     {{ $message }}
@@ -57,14 +45,11 @@
 
                         <!-- Password -->
                         <div class="form-group">
-                            <label for="password">Password <small class="text-muted">(Kosongkan jika tidak ingin mengubah)</small></label>
-                            <input
-                                type="password"
-                                name="password"
-                                class="form-control @error('password') is-invalid @enderror"
-                                id="password"
-                                placeholder="Masukkan Password Baru (minimal 8 karakter)"
-                            />
+                            <label for="password">Password <small class="text-muted">(Kosongkan jika tidak ingin
+                                    mengubah)</small></label>
+                            <input type="password" name="password"
+                                class="form-control @error('password') is-invalid @enderror" id="password"
+                                placeholder="Masukkan Password Baru (minimal 8 karakter)" />
                             @error('password')
                                 <div class="invalid-feedback">
                                     {{ $message }}
@@ -75,13 +60,8 @@
                         <!-- Password Confirmation -->
                         <div class="form-group">
                             <label for="password_confirmation">Konfirmasi Password</label>
-                            <input
-                                type="password"
-                                name="password_confirmation"
-                                class="form-control"
-                                id="password_confirmation"
-                                placeholder="Masukkan Ulang Password Baru"
-                            />
+                            <input type="password" name="password_confirmation" class="form-control"
+                                id="password_confirmation" placeholder="Masukkan Ulang Password Baru" />
                         </div>
                     </div>
 
@@ -92,15 +72,18 @@
                         <!-- Role -->
                         <div class="form-group">
                             <label for="role">Role <span class="text-danger">*</span></label>
-                            <select
-                                name="role"
-                                class="form-select form-control @error('role') is-invalid @enderror"
-                                id="role"
-                            >
+                            <select name="role" class="form-select form-control @error('role') is-invalid @enderror"
+                                id="role">
                                 <option value="">-- Pilih Role --</option>
-                                <option value="admin" {{ old('role', $user->detailUser->role ?? '') == 'admin' ? 'selected' : '' }}>Admin</option>
-                                <option value="kasir" {{ old('role', $user->detailUser->role ?? '') == 'kasir' ? 'selected' : '' }}>Kasir</option>
-                                <option value="spv" {{ old('role', $user->detailUser->role ?? '') == 'spv' ? 'selected' : '' }}>Supervisor</option>
+                                <option value="admin"
+                                    {{ old('role', $user->detailUser->role ?? '') == 'admin' ? 'selected' : '' }}>Admin
+                                </option>
+                                <option value="kasir"
+                                    {{ old('role', $user->detailUser->role ?? '') == 'kasir' ? 'selected' : '' }}>Kasir
+                                </option>
+                                <option value="spv"
+                                    {{ old('role', $user->detailUser->role ?? '') == 'spv' ? 'selected' : '' }}>Supervisor
+                                </option>
                             </select>
                             @error('role')
                                 <div class="invalid-feedback">
@@ -112,14 +95,10 @@
                         <!-- Nama Lengkap -->
                         <div class="form-group">
                             <label for="nama_lengkap">Nama Lengkap <span class="text-danger">*</span></label>
-                            <input
-                                type="text"
-                                name="nama_lengkap"
-                                class="form-control @error('nama_lengkap') is-invalid @enderror"
-                                id="nama_lengkap"
+                            <input type="text" name="nama_lengkap"
+                                class="form-control @error('nama_lengkap') is-invalid @enderror" id="nama_lengkap"
                                 placeholder="Masukkan Nama Lengkap"
-                                value="{{ old('nama_lengkap', $user->detailUser->nama_lengkap ?? '') }}"
-                            />
+                                value="{{ old('nama_lengkap', $user->detailUser->nama_lengkap ?? '') }}" />
                             @error('nama_lengkap')
                                 <div class="invalid-feedback">
                                     {{ $message }}
@@ -127,32 +106,37 @@
                             @enderror
                         </div>
 
+                        <!-- Username -->
+                        <div class="form-group">
+                            <label for="username">Username <span class="text-danger">*</span></label>
+                            <input type="text" name="username"
+                                class="form-control @error('username') is-invalid @enderror" id="username"
+                                placeholder="Masukkan Username"
+                                value="{{ old('username', $user->detailUser->username ?? '') }}" />
+                            @error('username')
+                                <div class="invalid-feedback">
+                                    {{ $message }}
+                                </div>
+                            @enderror
+                        </div>
+
+
                         <!-- Gender -->
                         <div class="form-group">
                             <label>Jenis Kelamin <span class="text-danger">*</span></label><br />
                             <div class="d-flex">
                                 <div class="form-check">
-                                    <input
-                                        class="form-check-input @error('jenis_kelamin') is-invalid @enderror"
-                                        type="radio"
-                                        name="jenis_kelamin"
-                                        id="male"
-                                        value="Laki-laki"
-                                        {{ old('jenis_kelamin', $user->detailUser->jenis_kelamin ?? '') == 'Laki-laki' ? 'checked' : '' }}
-                                    />
+                                    <input class="form-check-input @error('jenis_kelamin') is-invalid @enderror"
+                                        type="radio" name="jenis_kelamin" id="male" value="Laki-laki"
+                                        {{ old('jenis_kelamin', $user->detailUser->jenis_kelamin ?? '') == 'Laki-laki' ? 'checked' : '' }} />
                                     <label class="form-check-label" for="male">
                                         Laki-laki
                                     </label>
                                 </div>
                                 <div class="form-check ms-3">
-                                    <input
-                                        class="form-check-input @error('jenis_kelamin') is-invalid @enderror"
-                                        type="radio"
-                                        name="jenis_kelamin"
-                                        id="female"
-                                        value="Perempuan"
-                                        {{ old('jenis_kelamin', $user->detailUser->jenis_kelamin ?? '') == 'Perempuan' ? 'checked' : '' }}
-                                    />
+                                    <input class="form-check-input @error('jenis_kelamin') is-invalid @enderror"
+                                        type="radio" name="jenis_kelamin" id="female" value="Perempuan"
+                                        {{ old('jenis_kelamin', $user->detailUser->jenis_kelamin ?? '') == 'Perempuan' ? 'checked' : '' }} />
                                     <label class="form-check-label" for="female">
                                         Perempuan
                                     </label>
@@ -166,14 +150,10 @@
                         <!-- No Telp -->
                         <div class="form-group">
                             <label for="no_telp">No Telepon <span class="text-danger">*</span></label>
-                            <input
-                                type="text"
-                                name="no_telp"
-                                class="form-control @error('no_telp') is-invalid @enderror"
-                                id="no_telp"
+                            <input type="text" name="no_telp"
+                                class="form-control @error('no_telp') is-invalid @enderror" id="no_telp"
                                 placeholder="Masukkan Nomor Telepon"
-                                value="{{ old('no_telp', $user->detailUser->no_telp ?? '') }}"
-                            />
+                                value="{{ old('no_telp', $user->detailUser->no_telp ?? '') }}" />
                             @error('no_telp')
                                 <div class="invalid-feedback">
                                     {{ $message }}
@@ -184,13 +164,8 @@
                         <!-- Alamat -->
                         <div class="form-group">
                             <label for="alamat">Alamat <span class="text-danger">*</span></label>
-                            <textarea
-                                name="alamat"
-                                class="form-control @error('alamat') is-invalid @enderror"
-                                id="alamat"
-                                rows="3"
-                                placeholder="Masukkan Alamat Lengkap"
-                            >{{ old('alamat', $user->detailUser->alamat ?? '') }}</textarea>
+                            <textarea name="alamat" class="form-control @error('alamat') is-invalid @enderror" id="alamat" rows="3"
+                                placeholder="Masukkan Alamat Lengkap">{{ old('alamat', $user->detailUser->alamat ?? '') }}</textarea>
                             @error('alamat')
                                 <div class="invalid-feedback">
                                     {{ $message }}
@@ -220,7 +195,8 @@
                 }
 
                 // Text inputs
-                const textInputs = ['name', 'email', 'password', 'role', 'nama_lengkap', 'no_telp'];
+                const textInputs = ['name', 'email', 'password', 'role', 'nama_lengkap', 'username', 'no_telp'];
+
                 textInputs.forEach(function(inputId) {
                     const input = document.getElementById(inputId);
                     if (input) {
@@ -262,4 +238,4 @@
             });
         </script>
     @endpush
-@endsection 
+@endsection
