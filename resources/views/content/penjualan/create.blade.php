@@ -98,6 +98,16 @@
             <hr class="my-4">
 
             {{-- INPUT ITEM (2 tombol atas, 1 bawah + diskon dilebarkan) --}}
+            <div class="d-flex gap-3 align-items-center mb-3">
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="inputManual">
+                    <label class="form-check-label" for="inputManual">Input manual</label>
+                </div>
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="printNota">
+                    <label class="form-check-label" for="printNota">Print nota</label>
+                </div>
+            </div>
             <div class="row g-2 align-items-end">
 
                 <div class="col-12 col-md-3 col-lg-2">
@@ -191,8 +201,7 @@
 
                         <div class="col-12 col-md-6">
                             <label class="form-label fw-semibold">Diskon Persen</label>
-                            <input type="number" class="form-control" id="diskon_persen" value="0" min="0"
-                                max="100">
+                            <input type="text" class="form-control" id="diskon_persen" value="0">
                         </div>
 
                         <div class="col-12">
@@ -269,6 +278,131 @@
 @push('custom-js')
     <script>
         // =========================
+        // CART KEY (per tab) - Anti duplicate tab via localStorage lock + heartbeat
+        // =========================
+        function uuidv4Fallback() {
+            return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
+                const r = Math.random() * 16 | 0;
+                const v = c === 'x' ? r : (r & 0x3 | 0x8);
+                return v.toString(16);
+            });
+        }
+
+        function newUUID() {
+            return (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : uuidv4Fallback();
+        }
+
+        const CART_STORAGE_KEY = 'tp_cart_key'; // disimpan di sessionStorage (bisa ikut ter-clone saat duplicate)
+        const LOCK_STORAGE_KEY = 'tp_cart_lock_map'; // disimpan di localStorage (shared antar tab)
+        const TAB_INSTANCE_ID = newUUID(); // unik tiap tab load
+        const HEARTBEAT_MS = 2000; // update tanda hidup
+        const EXPIRE_MS = 20000; // ✅ lebih longgar: 20 detik
+
+        let CART_KEY = null;
+
+        function readLockMap() {
+            try {
+                return JSON.parse(localStorage.getItem(LOCK_STORAGE_KEY) || '{}');
+            } catch {
+                return {};
+            }
+        }
+
+        function writeLockMap(map) {
+            localStorage.setItem(LOCK_STORAGE_KEY, JSON.stringify(map));
+        }
+
+        function pruneLocks(map) {
+            const now = Date.now();
+            for (const [ck, info] of Object.entries(map)) {
+                if (!info || !info.t || (now - info.t) > EXPIRE_MS) {
+                    delete map[ck];
+                }
+            }
+            return map;
+        }
+
+        function getOrCreateCartKeyFromSession() {
+            let k = sessionStorage.getItem(CART_STORAGE_KEY);
+            if (!k) {
+                k = newUUID();
+                sessionStorage.setItem(CART_STORAGE_KEY, k);
+            }
+            return k;
+        }
+
+        function setCartKey(k) {
+            CART_KEY = k;
+            sessionStorage.setItem(CART_STORAGE_KEY, k);
+        }
+
+        function claimCartKeyOnce() {
+            let k = getOrCreateCartKeyFromSession();
+            let map = pruneLocks(readLockMap());
+            const now = Date.now();
+
+            const lock = map[k];
+
+            // jika cart_key sudah dipakai tab lain yang masih hidup => buat key baru
+            if (lock && lock.owner !== TAB_INSTANCE_ID) {
+                if ((now - lock.t) <= EXPIRE_MS) {
+                    k = newUUID();
+                }
+            }
+
+            // claim (tulis lock)
+            map[k] = {
+                owner: TAB_INSTANCE_ID,
+                t: now
+            };
+            writeLockMap(map);
+
+            setCartKey(k);
+            return k;
+        }
+
+        function heartbeat() {
+            if (!CART_KEY) return;
+            let map = pruneLocks(readLockMap());
+            map[CART_KEY] = {
+                owner: TAB_INSTANCE_ID,
+                t: Date.now()
+            };
+            writeLockMap(map);
+        }
+
+        function startCartLock() {
+            claimCartKeyOnce();
+
+            // heartbeat interval
+            setInterval(heartbeat, HEARTBEAT_MS);
+
+            // kalau ada tab lain nulis lock_map, cek apakah cart_key kita bentrok
+            window.addEventListener('storage', (e) => {
+                if (e.key !== LOCK_STORAGE_KEY) return;
+
+                // kalau ternyata cart_key kita sudah diambil tab lain (shouldn't happen),
+                // atau kita duplikasi dan lock sudah ada -> klaim ulang
+                let map = pruneLocks(readLockMap());
+                const lock = map[CART_KEY];
+                if (lock && lock.owner !== TAB_INSTANCE_ID) {
+                    claimCartKeyOnce(); // ganti cart_key tab ini
+                }
+            });
+
+            // cleanup saat tab ditutup
+            window.addEventListener('beforeunload', () => {
+                try {
+                    let map = readLockMap();
+                    if (map[CART_KEY]?.owner === TAB_INSTANCE_ID) {
+                        delete map[CART_KEY];
+                        writeLockMap(map);
+                    }
+                } catch {}
+            });
+        }
+
+        // =========================
         // Helper
         // =========================
         function rupiah(n) {
@@ -279,6 +413,19 @@
         function toNumber(val) {
             const clean = String(val ?? '').replace(/[^\d]/g, '');
             return clean ? Number(clean) : 0;
+        }
+
+        // persen bisa pakai koma: "76,92"
+        function parsePercent(val) {
+            const s = String(val ?? '').replace(',', '.');
+            const n = parseFloat(s);
+            return isNaN(n) ? 0 : n;
+        }
+
+        // tampilkan 2 desimal pakai koma
+        function formatPercent(n) {
+            const fixed = Number(n || 0).toFixed(2);
+            return fixed.replace('.', ',');
         }
 
         const TEMP = {
@@ -297,11 +444,14 @@
             return document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
         }
 
-        function apiGet(url) {
+        function apiGet(url, data = {}) {
             return $.ajax({
                 url,
                 method: 'GET',
                 dataType: 'json',
+                data: Object.assign({}, data, {
+                    cart_key: CART_KEY
+                }),
             });
         }
 
@@ -313,43 +463,94 @@
                 headers: {
                     'X-CSRF-TOKEN': csrf()
                 },
-                data,
+                data: Object.assign({}, data, {
+                    cart_key: CART_KEY
+                }),
             });
         }
 
         // =========================
-        // SUBTOTAL -> TOTAL FINAL (diskon transaksi)
+        // Manual input toggle
         // =========================
-        function hitungTotalFinal() {
-            const subTotal = Number(document.getElementById('sub_total_harga')?.value || 0);
+        function setManualMode(isManual) {
+            const harga = document.getElementById('harga_satuan');
+            const qty = document.getElementById('qty');
 
-            let diskonRp = Number(document.getElementById('diskon_rupiah')?.value || 0);
-            let diskonPct = Number(document.getElementById('diskon_persen')?.value || 0);
+            harga.readOnly = !isManual;
+            qty.readOnly = !isManual;
 
-            // guard
-            diskonRp = Math.max(0, diskonRp);
-            diskonPct = Math.min(Math.max(0, diskonPct), 100);
+            if (!isManual) qty.value = 1;
+        }
 
-            const diskonDariPersen = Math.round(subTotal * (diskonPct / 100));
-            const totalFinal = Math.max(0, subTotal - diskonRp - diskonDariPersen);
+        // =========================
+        // Diskon transaksi (sinkron)
+        // =========================
+        let syncDiskonLock = false;
 
-            // ✅ total akhir
-            document.getElementById('total_harga').value = totalFinal;
-
-            // Panel kanan (sesuaikan teks kalau kamu mau)
-            document.getElementById('tagihan_text').innerText = 'Tagihan: Rp. ' + rupiah(totalFinal);
-
-            hitungKembalian();
+        function getSubTotal() {
+            return Number(document.getElementById('sub_total_harga')?.value || 0);
         }
 
         function hitungKembalian() {
-            // ✅ pakai total akhir
             const total = Number(document.getElementById('total_harga').value || 0);
             const bayar = Number(document.getElementById('bayar').value || 0);
             const kembali = Math.max(0, bayar - total);
 
             document.getElementById('kembalian').value = kembali;
             document.getElementById('kembalian_text').innerText = 'Kembalian: Rp. ' + rupiah(kembali);
+        }
+
+        function hitungTotalFinal() {
+            const subTotal = getSubTotal();
+
+            let diskonRp = Number(document.getElementById('diskon_rupiah')?.value || 0);
+            diskonRp = Math.max(0, diskonRp);
+            if (diskonRp > subTotal) diskonRp = subTotal;
+
+            const totalFinal = Math.max(0, subTotal - diskonRp);
+
+            document.getElementById('diskon_rupiah').value = diskonRp;
+            document.getElementById('total_harga').value = totalFinal;
+
+            document.getElementById('tagihan_text').innerText = 'Tagihan: Rp. ' + rupiah(totalFinal);
+            hitungKembalian();
+        }
+
+        function syncDiskonFromRupiah() {
+            if (syncDiskonLock) return;
+            syncDiskonLock = true;
+
+            const subTotal = getSubTotal();
+
+            let diskonRp = Number(document.getElementById('diskon_rupiah').value || 0);
+            diskonRp = Math.max(0, diskonRp);
+            if (diskonRp > subTotal) diskonRp = subTotal;
+
+            const pct = (subTotal > 0) ? (diskonRp / subTotal) * 100 : 0;
+
+            document.getElementById('diskon_rupiah').value = diskonRp;
+            document.getElementById('diskon_persen').value = formatPercent(pct);
+
+            syncDiskonLock = false;
+            hitungTotalFinal();
+        }
+
+        function syncDiskonFromPersen() {
+            if (syncDiskonLock) return;
+            syncDiskonLock = true;
+
+            const subTotal = getSubTotal();
+
+            let pct = parsePercent(document.getElementById('diskon_persen').value || 0);
+            pct = Math.min(Math.max(pct, 0), 100);
+
+            const diskonRp = Math.round(subTotal * (pct / 100));
+
+            document.getElementById('diskon_rupiah').value = diskonRp;
+            document.getElementById('diskon_persen').value = formatPercent(pct);
+
+            syncDiskonLock = false;
+            hitungTotalFinal();
         }
 
         // =========================
@@ -370,7 +571,7 @@
                     const nama = it.barang?.nama_barang ?? '-';
                     const harga = Number(it.harga_jual || 0);
                     const qty = Number(it.qty || 0);
-                    const disc = Number(it.diskon || 0); // diskon rp per qty
+                    const disc = Number(it.diskon || 0);
                     const sub = Number(it.subtotal || 0);
 
                     const tr = document.createElement('tr');
@@ -396,11 +597,14 @@
                 });
             }
 
-            // ✅ subtotal item masuk ke Sub Total Harga
             document.getElementById('sub_total_harga').value = subTotalServer;
 
-            // ✅ total final dihitung dari subtotal + diskon transaksi
-            hitungTotalFinal();
+            // re-sync diskon
+            const dr = Number(document.getElementById('diskon_rupiah').value || 0);
+            const dp = parsePercent(document.getElementById('diskon_persen').value || 0);
+            if (dr > 0) syncDiskonFromRupiah();
+            else if (dp > 0) syncDiskonFromPersen();
+            else hitungTotalFinal();
         }
 
         function refreshCart() {
@@ -430,10 +634,13 @@
 
         function applyBarangToInputs(data) {
             document.getElementById('id_barang').value = data.id || '';
-            if (data.harga_jual != null) document.getElementById('harga_satuan').value = data.harga_jual;
-
-            // isi stok dari response select2
             if (data.stok != null) document.getElementById('stok').value = data.stok;
+
+            const isManual = document.getElementById('inputManual')?.checked;
+            if (!isManual && data.harga_jual != null) {
+                document.getElementById('harga_satuan').value = data.harga_jual;
+                document.getElementById('qty').value = 1;
+            }
         }
 
         function initSelect2Barang() {
@@ -501,7 +708,7 @@
         }
 
         // =========================
-        // Buttons: add / remove / clear
+        // Buttons
         // =========================
         function clearInputItem() {
             syncLock = true;
@@ -513,28 +720,45 @@
             document.getElementById('stok').value = '';
             document.getElementById('qty').value = 1;
             document.getElementById('diskon').value = 0;
+            document.getElementById('harga_satuan').value = '';
             document.getElementById('kode_barang').focus();
         }
 
+        // =========================
+        // INIT
+        // =========================
         document.addEventListener('DOMContentLoaded', () => {
+            startCartLock(); // ✅ penting agar duplicate tab dapat cart_key baru
+
+            // Debug sementara (hapus jika sudah beres)
+            console.log('[TP] TAB_INSTANCE_ID:', TAB_INSTANCE_ID);
+            console.log('[TP] CART_KEY:', CART_KEY);
+
             initSelect2Barang();
             refreshCart();
 
-            // diskon transaksi => update total otomatis
-            document.getElementById('diskon_rupiah')?.addEventListener('input', hitungTotalFinal);
-            document.getElementById('diskon_persen')?.addEventListener('input', hitungTotalFinal);
+            setManualMode(document.getElementById('inputManual')?.checked);
+            document.getElementById('inputManual')?.addEventListener('change', (e) => {
+                setManualMode(e.target.checked);
+            });
 
-            document.getElementById('bayar').addEventListener('input', hitungKembalian);
+            document.getElementById('diskon_rupiah')?.addEventListener('input', syncDiskonFromRupiah);
+            document.getElementById('diskon_persen')?.addEventListener('input', syncDiskonFromPersen);
 
-            document.getElementById('btnSimpanItem').addEventListener('click', () => {
+            document.getElementById('bayar')?.addEventListener('input', hitungKembalian);
+
+            document.getElementById('btnSimpanItem')?.addEventListener('click', () => {
                 const id_barang = document.getElementById('id_barang').value;
                 const qty = Number(document.getElementById('qty').value || 0);
                 const diskon_persen = Number(document.getElementById('diskon').value || 0);
                 const harga_jual = toNumber(document.getElementById('harga_satuan').value);
+                const stok = Number(document.getElementById('stok').value || 0);
 
                 if (!id_barang) return alert('Pilih barang dulu (kode/nama).');
+                if (harga_jual <= 0) return alert('Harga satuan wajib diisi.');
                 if (qty <= 0) return alert('Qty minimal 1.');
                 if (diskon_persen < 0 || diskon_persen > 100) return alert('Diskon harus 0 - 100.');
+                if (stok > 0 && qty > stok) return alert('Qty melebihi stok.');
 
                 apiPost(TEMP.add, {
                         id_barang,
@@ -547,16 +771,16 @@
                         clearInputItem();
                     })
                     .fail((xhr) => {
-                        // ValidationException biasanya ada di errors.qty
-                        const msg = xhr.responseJSON?.errors?.qty?.[0] || xhr.responseJSON?.message ||
+                        const msg = xhr.responseJSON?.errors?.qty?.[0] ||
+                            xhr.responseJSON?.message ||
                             'Gagal menambah item.';
                         alert(msg);
                     });
             });
 
-            document.getElementById('btnBatalItem').addEventListener('click', clearInputItem);
+            document.getElementById('btnBatalItem')?.addEventListener('click', clearInputItem);
 
-            document.getElementById('btnHapusSemua').addEventListener('click', () => {
+            document.getElementById('btnHapusSemua')?.addEventListener('click', () => {
                 if (!confirm('Yakin hapus semua item?')) return;
 
                 apiPost(TEMP.clear, {})
@@ -564,7 +788,7 @@
                     .fail((xhr) => alert(xhr.responseJSON?.message || 'Gagal hapus semua.'));
             });
 
-            document.getElementById('cartBody').addEventListener('click', (e) => {
+            document.getElementById('cartBody')?.addEventListener('click', (e) => {
                 const btn = e.target.closest('.btn-hapus');
                 if (!btn) return;
 
