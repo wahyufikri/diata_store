@@ -47,6 +47,7 @@ class UserController extends Controller
                 'user_id' => $user->id,
                 'role' => $request->role,
                 'nama_lengkap' => $request->nama_lengkap,
+                'username' => $request->username,
                 'jenis_kelamin' => $request->jenis_kelamin,
                 'no_telp' => $request->no_telp,
                 'alamat' => $request->alamat,
@@ -104,6 +105,7 @@ class UserController extends Controller
             $detailData = [
                 'role' => $request->role,
                 'nama_lengkap' => $request->nama_lengkap,
+                'username' => $request->username,
                 'jenis_kelamin' => $request->jenis_kelamin,
                 'no_telp' => $request->no_telp,
                 'alamat' => $request->alamat,
