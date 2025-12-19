@@ -69,26 +69,31 @@
     </script>
 
     <script>
-        $('#table-pembelian').DataTable({
-            processing: true,
-            serverSide: true,
-            ajax: '{{ route('pembelian.index') }}',
+        $(document).ready(function () {
+            $('#table-pembelian').DataTable({
+                pageLength: 10,
+                ordering: true,
+                searching: true,
+                lengthChange: true,
+                paging: true,
 
-            searching: true,
-            ordering: false,
-            lengthChange: true,
-            paging: true,
+                columnDefs: [
+                    {
+                        targets: [7],
+                        orderable: false
+                    }
+                ],
 
-            columns: [
-                { data: 'DT_RowIndex', searchable: false, orderable: false },
-                { data: 'no_nota', searchable: true, orderable: false },
-                { data: 'tanggal', searchable: false, orderable: false },
-                { data: 'supplier', searchable: false, orderable: false },
-                { data: 'user', searchable: false, orderable: false },
-                { data: 'diskon', searchable: false, orderable: false },
-                { data: 'ppn', searchable: false, orderable: false },
-                { data: 'action', searchable: false, orderable: false },
-            ]
+                language: {
+                    search: "Cari:",
+                    lengthMenu: "Tampilkan _MENU_ data",
+                    info: "Menampilkan _START_ sampai _END_ dari _TOTAL_ data",
+                    paginate: {
+                        previous: "Sebelumnya",
+                        next: "Berikutnya"
+                    }
+                }
+            });
         });
     </script>
 @endpush
