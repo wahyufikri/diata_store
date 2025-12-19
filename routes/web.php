@@ -257,7 +257,7 @@ Route::prefix('temp-detail-penjualan')->group(function () {
 
     Route::get('/items', [TempDetailPenjualanController::class, 'items'])
         ->name('temp-detail-penjualan.items');
-});
+})->middleware('auth');
 Route::get('/select2/barang-kode', [BarangController::class, 'byKode'])->name('select2.barang.kode');
 Route::get('/select2/barang-nama', [BarangController::class, 'byNama'])->name('select2.barang.nama');
 // End of Temp Detail Penjualan Routes
