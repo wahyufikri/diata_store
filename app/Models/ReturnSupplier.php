@@ -28,9 +28,4 @@ class ReturnSupplier extends Model
         return $this->hasMany(DetailReturnSupplier::class, 'id_return_supplier', 'id_return_supplier');
     }
 
-    public function barang()
-    {
-        return $this->belongsTo(Barang::class, 'id_barang', 'id_barang');
-    }
-
 }
