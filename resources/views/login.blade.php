@@ -59,12 +59,12 @@
             @csrf
 
             <div class="mb-3">
-                <label for="name" class="form-label">Username</label>
-                <input type="text" name="name" id="name"
-                    class="form-control @error('name') is-invalid @enderror" placeholder="Masukkan username"
-                    value="{{ old('name') }}">
+                <label for="username" class="form-label">Username</label>
+                <input type="text" name="username" id="username"
+                    class="form-control @error('username') is-invalid @enderror" placeholder="Masukkan username"
+                    value="{{ old('username') }}">
 
-                @error('name')
+                @error('username')
                     <div class="invalid-feedback">{{ $message }}</div>
                 @enderror
             </div>

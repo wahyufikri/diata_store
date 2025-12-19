@@ -14,21 +14,22 @@ class LoginController extends Controller
 
 
     public function authenticate(Request $request)
-    {
-        $credentials = $request->validate([
-           'name' => 'required',
-            'password' => 'required',
-        ]);
+{
+    $credentials = $request->validate([
+        'username' => 'required|string',
+        'password' => 'required|string',
+    ]);
 
-        if (Auth::attempt($credentials)) {
-            $request->session()->regenerate();
-            return redirect()->intended('/');
-        }
+    if (Auth::attempt($credentials)) {
+        $request->session()->regenerate();
 
-        return back()->withErrors([
-            'name','password' => 'username atau password salah.',
-        ]);
+        return redirect()->intended('/');
     }
+
+    return back()->withErrors([
+        'username' => 'Username atau password salah.',
+    ])->withInput($request->only('username'));
+}
 
     public function logout(Request $request)
     {
