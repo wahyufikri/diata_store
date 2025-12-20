@@ -19,7 +19,11 @@ use App\Http\Controllers\DataMemberController;
 use App\Http\Controllers\KategoriBarangController;
 use App\Http\Controllers\BarangController;
 use App\Http\Controllers\DataReturnCustomerController;
+<<<<<<< HEAD
 use App\Http\Controllers\DataTransPenjualanController;
+=======
+use App\Http\Controllers\DataReturnSupplierController;
+>>>>>>> 5f88bd7 (Data Return Supplier fix)
 use App\Http\Controllers\KtgPembayaranController;
 use App\Http\Controllers\StokController;
 
@@ -160,6 +164,15 @@ Route::prefix('return-supplier')->name('return_supplier.')->group(function () {
     Route::post('/store', [ReturnSupplierController::class, 'store'])->name('store');
     Route::post('/cancel', [ReturnSupplierController::class, 'cancel'])->name('cancel');
 });
+
+Route::middleware('auth')->prefix('data-return-supplier')->name('data_return_supplier.')->group(function () {
+    Route::get('/', [DataReturnSupplierController::class, 'index'])->name('index');
+    Route::delete('/{id}', [DataReturnSupplierController::class, 'destroy'])->name('destroy');
+    Route::get('/print', [DataReturnSupplierController::class, 'print'])->name('print');
+});
+
+Route::resource('data_return_supplier', DataReturnSupplierController::class);
+
 // pembelian
 
 

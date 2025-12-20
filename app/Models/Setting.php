@@ -10,7 +10,5 @@ class Setting extends Model
     use HasFactory;
     protected $table = 'settings';     
     protected $primaryKey = 'id_setting';
-    
-    use HasFactory;
     protected $fillable = ['nama_toko','alamat'];
 }
