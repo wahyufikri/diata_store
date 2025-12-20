@@ -182,7 +182,6 @@
 @endsection
 
 @push('script')
-@push('script')
 <script>
 $(document).ready(function () {
     const $cfg = $('#rs-url');

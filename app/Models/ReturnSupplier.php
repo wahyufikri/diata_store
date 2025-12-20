@@ -28,4 +28,14 @@ class ReturnSupplier extends Model
         return $this->hasMany(DetailReturnSupplier::class, 'id_return_supplier', 'id_return_supplier');
     }
 
+    public function user()
+    {
+        return $this->belongsTo(User::class, 'id_user', 'id');
+    }
+
+    public function pembelian()
+    {
+        return $this->hasOne(Pembelian::class, 'no_nota', 'no_data');
+    }
+
 }
