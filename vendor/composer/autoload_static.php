@@ -383,8 +383,8 @@ class ComposerStaticInita674d2d1bb453cc18495bada80ce51a0
         ),
         'Psr\\Http\\Message\\' => 
         array (
-            0 => __DIR__ . '/..' . '/psr/http-factory/src',
-            1 => __DIR__ . '/..' . '/psr/http-message/src',
+            0 => __DIR__ . '/..' . '/psr/http-message/src',
+            1 => __DIR__ . '/..' . '/psr/http-factory/src',
         ),
         'Psr\\Http\\Client\\' => 
         array (
@@ -420,8 +420,8 @@ class ComposerStaticInita674d2d1bb453cc18495bada80ce51a0
         ),
         'Nette\\' => 
         array (
-            0 => __DIR__ . '/..' . '/nette/schema/src',
-            1 => __DIR__ . '/..' . '/nette/utils/src',
+            0 => __DIR__ . '/..' . '/nette/utils/src',
+            1 => __DIR__ . '/..' . '/nette/schema/src',
         ),
         'Monolog\\' => 
         array (
@@ -445,8 +445,8 @@ class ComposerStaticInita674d2d1bb453cc18495bada80ce51a0
         ),
         'League\\Uri\\' => 
         array (
-            0 => __DIR__ . '/..' . '/league/uri',
-            1 => __DIR__ . '/..' . '/league/uri-interfaces',
+            0 => __DIR__ . '/..' . '/league/uri-interfaces',
+            1 => __DIR__ . '/..' . '/league/uri',
         ),
         'League\\MimeTypeDetection\\' => 
         array (
@@ -626,17 +626,24 @@ class ComposerStaticInita674d2d1bb453cc18495bada80ce51a0
         'App\\Http\\Controllers\\BukuKasController' => __DIR__ . '/../..' . '/app/Http/Controllers/BukuKasController.php',
         'App\\Http\\Controllers\\Controller' => __DIR__ . '/../..' . '/app/Http/Controllers/Controller.php',
         'App\\Http\\Controllers\\DataMemberController' => __DIR__ . '/../..' . '/app/Http/Controllers/DataMemberController.php',
+<<<<<<< HEAD
+=======
+        'App\\Http\\Controllers\\DataTransPenjualanController' => __DIR__ . '/../..' . '/app/Http/Controllers/DataTransPenjualanController.php',
+>>>>>>> 19c558730d73ec0b1cf5fbb90e18e53c3b419e77
         'App\\Http\\Controllers\\DetailPembelianController' => __DIR__ . '/../..' . '/app/Http/Controllers/DetailPembelianController.php',
         'App\\Http\\Controllers\\DetailUserController' => __DIR__ . '/../..' . '/app/Http/Controllers/DetailUserController.php',
         'App\\Http\\Controllers\\KasKeluarController' => __DIR__ . '/../..' . '/app/Http/Controllers/KasKeluarController.php',
         'App\\Http\\Controllers\\KasMasukController' => __DIR__ . '/../..' . '/app/Http/Controllers/KasMasukController.php',
         'App\\Http\\Controllers\\KategoriBarangController' => __DIR__ . '/../..' . '/app/Http/Controllers/KategoriBarangController.php',
         'App\\Http\\Controllers\\KategoriPenjualanController' => __DIR__ . '/../..' . '/app/Http/Controllers/KategoriPenjualanController.php',
+        'App\\Http\\Controllers\\KtgPembayaranController' => __DIR__ . '/../..' . '/app/Http/Controllers/KtgPembayaranController.php',
         'App\\Http\\Controllers\\LoginController' => __DIR__ . '/../..' . '/app/Http/Controllers/LoginController.php',
         'App\\Http\\Controllers\\PembelianController' => __DIR__ . '/../..' . '/app/Http/Controllers/PembelianController.php',
         'App\\Http\\Controllers\\PengelolaanModalController' => __DIR__ . '/../..' . '/app/Http/Controllers/PengelolaanModalController.php',
         'App\\Http\\Controllers\\PengembanganUsahaController' => __DIR__ . '/../..' . '/app/Http/Controllers/PengembanganUsahaController.php',
+        'App\\Http\\Controllers\\PenjualanController' => __DIR__ . '/../..' . '/app/Http/Controllers/PenjualanController.php',
         'App\\Http\\Controllers\\PermintaanKonsumenController' => __DIR__ . '/../..' . '/app/Http/Controllers/PermintaanKonsumenController.php',
+        'App\\Http\\Controllers\\ReturnCustomerController' => __DIR__ . '/../..' . '/app/Http/Controllers/ReturnCustomerController.php',
         'App\\Http\\Controllers\\SatuanController' => __DIR__ . '/../..' . '/app/Http/Controllers/SatuanController.php',
         'App\\Http\\Controllers\\SettingController' => __DIR__ . '/../..' . '/app/Http/Controllers/SettingController.php',
         'App\\Http\\Controllers\\StokController' => __DIR__ . '/../..' . '/app/Http/Controllers/StokController.php',
@@ -644,30 +651,45 @@ class ComposerStaticInita674d2d1bb453cc18495bada80ce51a0
         'App\\Http\\Controllers\\TamuSalesController' => __DIR__ . '/../..' . '/app/Http/Controllers/TamuSalesController.php',
         'App\\Http\\Controllers\\UserController' => __DIR__ . '/../..' . '/app/Http/Controllers/UserController.php',
         'App\\Http\\Requests\\BarangRequest' => __DIR__ . '/../..' . '/app/Http/Requests/BarangRequest.php',
+        'App\\Http\\Requests\\BukuKasRequest' => __DIR__ . '/../..' . '/app/Http/Requests/BukuKasRequest.php',
         'App\\Http\\Requests\\DetailUserRequest' => __DIR__ . '/../..' . '/app/Http/Requests/DetailUserRequest.php',
         'App\\Http\\Requests\\KasKeluarRequest' => __DIR__ . '/../..' . '/app/Http/Requests/KasKeluarRequest.php',
         'App\\Http\\Requests\\KasMasukRequest' => __DIR__ . '/../..' . '/app/Http/Requests/KasMasukRequest.php',
         'App\\Http\\Requests\\KategoriBarangRequest' => __DIR__ . '/../..' . '/app/Http/Requests/KategoriBarangRequest.php',
+        'App\\Http\\Requests\\KtgPembayaranRequest' => __DIR__ . '/../..' . '/app/Http/Requests/KtgPembayaranRequest.php',
         'App\\Http\\Requests\\PengelolaanModalRequest' => __DIR__ . '/../..' . '/app/Http/Requests/PengelolaanModalRequest.php',
         'App\\Http\\Requests\\PermintaanKonsumenRequest' => __DIR__ . '/../..' . '/app/Http/Requests/PermintaanKonsumenRequest.php',
+        'App\\Http\\Requests\\ReturnCustomerRequest' => __DIR__ . '/../..' . '/app/Http/Requests/ReturnCustomerRequest.php',
         'App\\Http\\Requests\\SatuanRequest' => __DIR__ . '/../..' . '/app/Http/Requests/SatuanRequest.php',
         'App\\Http\\Requests\\StoreDataMemberRequest' => __DIR__ . '/../..' . '/app/Http/Requests/StoreDataMemberRequest.php',
         'App\\Http\\Requests\\UpdateDataMemberRequest' => __DIR__ . '/../..' . '/app/Http/Requests/UpdateDataMemberRequest.php',
         'App\\Http\\Requests\\UserRequest' => __DIR__ . '/../..' . '/app/Http/Requests/UserRequest.php',
+        'App\\Imports\\BarangImport' => __DIR__ . '/../..' . '/app/Imports/BarangImport.php',
         'App\\Models\\Barang' => __DIR__ . '/../..' . '/app/Models/Barang.php',
         'App\\Models\\BiayaLainnya' => __DIR__ . '/../..' . '/app/Models/BiayaLainnya.php',
         'App\\Models\\CicilanPembayaran' => __DIR__ . '/../..' . '/app/Models/CicilanPembayaran.php',
         'App\\Models\\DataMember' => __DIR__ . '/../..' . '/app/Models/DataMember.php',
         'App\\Models\\DetailPembelian' => __DIR__ . '/../..' . '/app/Models/DetailPembelian.php',
+<<<<<<< HEAD
+=======
+        'App\\Models\\DetailPenjualan' => __DIR__ . '/../..' . '/app/Models/DetailPenjualan.php',
+        'App\\Models\\DetailReturnCustomer' => __DIR__ . '/../..' . '/app/Models/DetailReturnCustomer.php',
+>>>>>>> 19c558730d73ec0b1cf5fbb90e18e53c3b419e77
         'App\\Models\\DetailUser' => __DIR__ . '/../..' . '/app/Models/DetailUser.php',
         'App\\Models\\KasKeluar' => __DIR__ . '/../..' . '/app/Models/KasKeluar.php',
         'App\\Models\\KasMasuk' => __DIR__ . '/../..' . '/app/Models/KasMasuk.php',
         'App\\Models\\KategoriBarang' => __DIR__ . '/../..' . '/app/Models/KategoriBarang.php',
         'App\\Models\\KategoriPenjualan' => __DIR__ . '/../..' . '/app/Models/KategoriPenjualan.php',
+<<<<<<< HEAD
+=======
+        'App\\Models\\KtgPembayaran' => __DIR__ . '/../..' . '/app/Models/KtgPembayaran.php',
+>>>>>>> 19c558730d73ec0b1cf5fbb90e18e53c3b419e77
         'App\\Models\\Pembelian' => __DIR__ . '/../..' . '/app/Models/Pembelian.php',
         'App\\Models\\PengelolaanModal' => __DIR__ . '/../..' . '/app/Models/PengelolaanModal.php',
         'App\\Models\\PengembanganUsaha' => __DIR__ . '/../..' . '/app/Models/PengembanganUsaha.php',
+        'App\\Models\\Penjualan' => __DIR__ . '/../..' . '/app/Models/Penjualan.php',
         'App\\Models\\PermintaanKonsumen' => __DIR__ . '/../..' . '/app/Models/PermintaanKonsumen.php',
+        'App\\Models\\ReturnCustomer' => __DIR__ . '/../..' . '/app/Models/ReturnCustomer.php',
         'App\\Models\\Satuan' => __DIR__ . '/../..' . '/app/Models/Satuan.php',
         'App\\Models\\Setting' => __DIR__ . '/../..' . '/app/Models/Setting.php',
         'App\\Models\\Stok' => __DIR__ . '/../..' . '/app/Models/Stok.php',
