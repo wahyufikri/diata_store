@@ -14,59 +14,22 @@ class DataPembelianController extends Controller
      */
     public function index(Request $request)
 {
-    if ($request->ajax()) {
+    $query = Pembelian::with(['supplier', 'user'])
+        ->orderBy('tanggal', 'desc');
 
-        $data = Pembelian::with(['supplier', 'user'])
-            ->latest();
-
-        return DataTables::of($data)
-            ->addIndexColumn()
-
-            ->addColumn('supplier', function ($row) {
-                return $row->supplier->nama_supplier ?? '-';
-            })
-
-            ->addColumn('user', function ($row) {
-                return $row->user->name ?? '-';
-            })
-
-            ->addColumn('action', function ($row) {
-
-                return '
-                    <!-- DETAIL -->
-                    <a href="' . route('pembelian.detail', $row->id_pembelian) . '"
-                       class="btn btn-info btn-sm" title="Detail">
-                        <i class="fas fa-eye"></i>
-                    </a>
-
-                    <!-- CICILAN -->
-                    <a href="' . route('pembayaran.detail', $row->id_pembelian) . '"
-                       class="btn btn-warning btn-sm" title="Cicilan">
-                        <i class="fas fa-credit-card"></i>
-                    </a>
-
-                    <!-- HAPUS -->
-                    <form action="' . route('pembelian.destroy', $row->id_pembelian) . '"
-                          method="POST"
-                          style="display:inline-block;"
-                          onsubmit="return confirm(\'Yakin ingin menghapus data ini?\')">
-
-                        ' . csrf_field() . '
-                        ' . method_field('DELETE') . '
-
-                        <button type="submit" class="btn btn-danger btn-sm" title="Hapus">
-                            <i class="fas fa-trash"></i>
-                        </button>
-                    </form>
-                ';
-            })
-
-            ->rawColumns(['action'])
-            ->make(true);
+    // FILTER TANGGAL (opsional, tapi disarankan)
+    if ($request->filled('dari') && $request->filled('sampai')) {
+        $query->whereBetween('tanggal', [
+            $request->dari,
+            $request->sampai
+        ]);
     }
 
-    return view('content.data_transaksi_pembelian.index');
+    $data = $query->get();
+
+    return view('content.data_transaksi_pembelian.index', compact('data'));
 }
+
 
 
 
