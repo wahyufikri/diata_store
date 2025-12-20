@@ -18,7 +18,7 @@ class DatabaseSeeder extends Seeder
     {
         // User::factory(10)->create();
 
-        
+
 
 
         KategoriBarang::factory()->createMany([
@@ -52,6 +52,7 @@ class DatabaseSeeder extends Seeder
             SettingSeeder::class,
             UserSeeder::class,
             DetailUserSeeder::class,
+            SupplierSeeder::class,
 
         ]);
     }
