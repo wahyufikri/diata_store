@@ -24,10 +24,10 @@ class SuplierController extends Controller
             'nama_supplier'   => 'required|string|max:50|unique:supliers,nama_supplier',
             'nama_sales'      => 'required|string|max:50',
             'notelp_sales'    => 'required|string|max:15',
-            'alamat'          => 'required|string|max:100',
+            'alamat'          => 'nullable|string|max:100',
             'notelp_supplier' => 'required|string|max:15',
-            'noizin_pt'       => 'required|string|max:100',
-            'npwp'            => 'required|string|max:50|unique:supliers,npwp',
+            'noizin_pt'       => 'nullable|string|max:100',
+            'npwp'            => 'nullable|string|max:50|unique:supliers,npwp',
         ]);
 
         Suplier::create($validated);
@@ -52,10 +52,10 @@ class SuplierController extends Controller
             'nama_supplier'   => 'required|string|max:50|unique:supliers,nama_supplier,' . $id . ',id_supplier',
             'nama_sales'      => 'required|string|max:50',
             'notelp_sales'    => 'required|string|max:15',
-            'alamat'          => 'required|string|max:100',
+            'alamat'          => 'nullable|string|max:100',
             'notelp_supplier' => 'required|string|max:15',
-            'noizin_pt'       => 'required|string|max:100',
-            'npwp'            => 'required|string|max:50|unique:supliers,npwp,' . $id . ',id_supplier',
+            'noizin_pt'       => 'nullable|string|max:100',
+            'npwp'            => 'nullable|string|max:50|unique:supliers,npwp,' . $id . ',id_supplier',
         ]);
 
         $suplier->update($validated);

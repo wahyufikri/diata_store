@@ -7999,10 +7999,10 @@ namespace App\Models {
      *
      * @property \Illuminate\Support\Carbon|null $updated_at
      * @property \Illuminate\Support\Carbon|null $created_at
-     * @property string $npwp
+     * @property string|null $npwp
      * @property string $noizin_pt
      * @property string $notelp_supplier
-     * @property string $alamat
+     * @property string|null $alamat
      * @property string $notelp_sales
      * @property string $nama_sales
      * @property string $nama_supplier
