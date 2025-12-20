@@ -140,19 +140,10 @@ Route::get('pengelolaan-modal/get-user-list', [PengelolaanModalController::class
 Route::get('/kasir/modal/create', [PengelolaanModalController::class, 'kasirCreate'])->name('pengelolaan_modal.kasir_create');
 Route::post('/kasir/modal/store', [PengelolaanModalController::class, 'kasirStore'])->name('pengelolaan_modal.kasir_store');
 
-
-// Return Customer Routes
-Route::get('/return/create', [ReturnCustomerController::class, 'create'])->name('return.create');
-Route::post('/return/add-item', [ReturnCustomerController::class, 'addItem'])->name('return.addItem');
-Route::get('/return/remove-item/{index}', [ReturnCustomerController::class, 'removeItem'])->name('return.removeItem');
-Route::get('/return/clear-items', [ReturnCustomerController::class, 'clearItems'])->name('return.clearItems');
-Route::post('/return/store', [ReturnCustomerController::class, 'store'])->name('return.store');
-
 // Return Supplier
 Route::prefix('return-supplier')->name('return_supplier.')->group(function () {
     Route::get('/', [ReturnSupplierController::class, 'index'])->name('index');
     Route::get('/create', [ReturnSupplierController::class, 'create'])->name('create');
-    Route::get('/{id}', [ReturnSupplierController::class, 'show'])->name('show');
     Route::get('/pembelian/search', [ReturnSupplierController::class, 'searchPembelian'])->name('pembelian.search');
     Route::get('/pembelian/info', [ReturnSupplierController::class, 'pembelianInfo'])->name('pembelian.info');
     Route::get('/pembelian/by-nota', [ReturnSupplierController::class, 'getPembelianByNota'])->name('pembelian.by_nota');
@@ -163,11 +154,10 @@ Route::prefix('return-supplier')->name('return_supplier.')->group(function () {
     Route::post('/cart/clear', [ReturnSupplierController::class, 'cartClear'])->name('cart.clear');
     Route::post('/store', [ReturnSupplierController::class, 'store'])->name('store');
     Route::post('/cancel', [ReturnSupplierController::class, 'cancel'])->name('cancel');
+    Route::get('/supplier/search', [ReturnSupplierController::class, 'searchSupplier'])->name('supplier.search');
+    Route::get('/{id}', [ReturnSupplierController::class, 'show'])->whereNumber('id')->name('show');
 });
 // pembelian
-
-
-
 
 
 Route::middleware('auth')

@@ -3,16 +3,23 @@
 namespace Database\Seeders;
 
 use App\Models\DetailUser;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+use App\Models\User;
 use Illuminate\Database\Seeder;
 
 class DetailUserSeeder extends Seeder
 {
-    /**
-     * Run the database seeds.
-     */
     public function run(): void
     {
-        DetailUser::factory()->count(15)->create();
+        $user = User::where('email', 'admin@gmail.com')->first();
+
+        DetailUser::create([
+            'user_id' => $user->id,
+            'username' => 'admin1',
+            'nama_lengkap' => 'Administrator',
+            'role' => 'admin',
+            'jenis_kelamin' => 'Laki-laki',
+            'no_telp' => '081234567890',
+            'alamat' => 'Alamat Admin',
+        ]);
     }
 }

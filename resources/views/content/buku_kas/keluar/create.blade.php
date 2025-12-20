@@ -17,7 +17,7 @@
                         @csrf
                         <div class="mb-3">
                             <label for="tanggal" class="form-label">Tanggal</label><span class="text-danger">*</span>
-                            <input type="date" class="form-control @error('tanggal') is-invalid @enderror" id="tanggal" name="tanggal" required>
+                            <input type="date" class="form-control @error('tanggal') is-invalid @enderror" id="tanggal" name="tanggal" value="{{ old('tanggal', date('Y-m-d')) }}" required>
                             @error('tanggal')
                                 <p class="text-danger d-block mt-1">{{ $message }}</p>
                             @enderror
