@@ -198,6 +198,10 @@ class PembelianController extends Controller
                     'sub_total'    => (float) $item['sub_total'],
                 ]);
 
+                // ✅ REVISI: update harga beli barang dari transaksi pembelian
+                Barang::where('id_barang', $item['id_barang'])
+                    ->update(['harga_beli' => (float) $item['harga_beli']]);
+
                 // UPDATE STOK (tabel stok: jumlah_stok)
                 $stokRow = Stok::firstOrCreate(
                     ['id_barang' => $item['id_barang']],
@@ -206,6 +210,7 @@ class PembelianController extends Controller
 
                 $stokRow->increment('jumlah_stok', (int) $item['qty']);
             }
+
 
             // 3) SIMPAN CICILAN / DP JIKA ADA BAYAR
             if ($bayarAwal > 0) {
