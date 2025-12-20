@@ -15,22 +15,35 @@ class BukuKasController extends Controller
         $tanggalDari = $request->input('tanggal_dari');
         $tanggalSampai = $request->input('tanggal_sampai');
 
-        $masuk = KasMasuk::select(
-            'id',
-            'tanggal',
-            'keterangan',
-            'jumlah_penerimaan as pemasukan',
-            DB::raw('0 as pengeluaran'),
-            DB::raw("'masuk' as tipe")
+        $masuk = KasMasuk::leftJoin('penjualan', 'kas_masuks.id_penjualan', '=', 'penjualan.id_penjualan')
+            ->select(
+                'kas_masuks.id',
+                'kas_masuks.tanggal',
+                'kas_masuks.keterangan',
+                'kas_masuks.jumlah_penerimaan as pemasukan',
+                DB::raw('0 as pengeluaran'),
+                DB::raw("CONCAT('Penjualan - ', penjualan.no_nota) as sumber"),
+                DB::raw("'masuk' as tipe")
         );
 
-        $keluar = KasKeluar::select(
-            'id',
-            'tanggal',
-            'keterangan',
-            DB::raw('0 as pemasukan'),
-            'jumlah_pengeluaran as pengeluaran',
-            DB::raw("'keluar' as tipe")
+        $keluar = KasKeluar::leftJoin('cicilan_pembayaran', 'kas_keluars.id_cicilan', '=', 'cicilan_pembayaran.id_cicilan')
+            ->leftJoin('biaya_lainnya', 'kas_keluars.id_lainnya', '=', 'biaya_lainnya.id_lainnya')
+            ->select(
+                'kas_keluars.id',
+                'kas_keluars.tanggal',
+                'kas_keluars.keterangan',
+                DB::raw('0 as pemasukan'),
+                'kas_keluars.jumlah_pengeluaran as pengeluaran',
+                DB::raw("
+                    CASE
+                        WHEN kas_keluars.id_cicilan IS NOT NULL
+                            THEN CONCAT('Cicilan - ', kas_keluars.id_cicilan)
+                        WHEN kas_keluars.id_lainnya IS NOT NULL
+                            THEN CONCAT('Biaya Lainnya - ', kas_keluars.id_lainnya)
+                        ELSE 'Pengeluaran'
+                    END as sumber
+                "),
+                DB::raw("'keluar' as tipe")
         );
 
         // Filter tanggal
@@ -62,22 +75,35 @@ class BukuKasController extends Controller
         $tanggalDari = $request->input('tanggal_dari');
         $tanggalSampai = $request->input('tanggal_sampai');
 
-        $masuk = KasMasuk::select(
-            'id',
-            'tanggal',
-            'keterangan',
-            'jumlah_penerimaan as pemasukan',
-            DB::raw('0 as pengeluaran'),
-            DB::raw("'masuk' as tipe")
+        $masuk = KasMasuk::leftJoin('penjualan', 'kas_masuks.id_penjualan', '=', 'penjualan.id_penjualan')
+            ->select(
+                'kas_masuks.id',
+                'kas_masuks.tanggal',
+                'kas_masuks.keterangan',
+                'kas_masuks.jumlah_penerimaan as pemasukan',
+                DB::raw('0 as pengeluaran'),
+                DB::raw("CONCAT('Penjualan - ', penjualan.no_nota) as sumber"),
+                DB::raw("'masuk' as tipe")
         );
 
-        $keluar = KasKeluar::select(
-            'id',
-            'tanggal',
-            'keterangan',
-            DB::raw('0 as pemasukan'),
-            'jumlah_pengeluaran as pengeluaran',
-            DB::raw("'keluar' as tipe")
+        $keluar = KasKeluar::leftJoin('cicilan_pembayaran', 'kas_keluars.id_cicilan', '=', 'cicilan_pembayaran.id_cicilan')
+            ->leftJoin('biaya_lainnya', 'kas_keluars.id_lainnya', '=', 'biaya_lainnya.id_lainnya')
+            ->select(
+                'kas_keluars.id',
+                'kas_keluars.tanggal',
+                'kas_keluars.keterangan',
+                DB::raw('0 as pemasukan'),
+                'kas_keluars.jumlah_pengeluaran as pengeluaran',
+                DB::raw("
+                    CASE
+                        WHEN kas_keluars.id_cicilan IS NOT NULL
+                            THEN CONCAT('Cicilan - ', kas_keluars.id_cicilan)
+                        WHEN kas_keluars.id_lainnya IS NOT NULL
+                            THEN CONCAT('Biaya Lainnya - ', kas_keluars.id_lainnya)
+                        ELSE 'Pengeluaran'
+                    END as sumber
+                "),
+                DB::raw("'keluar' as tipe")
         );
 
         // Filter tanggal

@@ -30,7 +30,8 @@
                             <th width="50" class="text-center">No</th>
                             <th>Kode Barang</th>
                             <th>Nama Barang</th>
-                            <th class="text-end">Harga</th>
+                            <th class="text-end">Harga Satuan</th>
+                            <th class="text-end">Harga Jual</th>
                             <th class="text-center">Quantity</th>
                             <th class="text-end">Subtotal</th>
                         </tr>
@@ -43,7 +44,10 @@
                             <td>{{ $detail->barang->kode_barang ?? '-' }}</td>
                             <td>{{ $detail->barang->nama_barang ?? '-' }}</td>
                             <td class="text-end">
-                                Rp {{ number_format($detail->harga, 0, ',', '.') }}
+                                Rp {{ number_format($detail->harga_satuan, 0, ',', '.') }}
+                            </td>
+                            <td class="text-end">
+                                Rp {{ number_format($detail->harga_jual, 0, ',', '.') }}
                             </td>
                             <td class="text-center">{{ $detail->quantity }}</td>
                             <td class="text-end">
@@ -59,7 +63,7 @@
 
                     <tfoot>
                         <tr class="table-danger">
-                            <th colspan="5" class="text-start">
+                            <th colspan="6" class="text-start">
                                 TOTAL RETURN
                             </th>
                             <th class="text-end">

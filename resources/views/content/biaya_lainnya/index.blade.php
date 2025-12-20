@@ -53,6 +53,30 @@
 @endsection
 
 @push('custom-js')
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <script>
+        function confirmDelete(button) {
+            const form = button.closest('form');
+
+            Swal.fire({
+                title: 'Are you sure?',
+                text: "You won't be able to revert this!",
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#28a745', // hijau
+                cancelButtonColor: '#dc3545', // merah
+                confirmButtonText: 'Yes, delete it!',
+                cancelButtonText: 'Cancel',
+                reverseButtons: false
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    form.submit();
+                }
+            });
+        }
+    </script>
+
     <script>
         setTimeout(() => {
             const alert = document.querySelector('.alert');
@@ -74,14 +98,41 @@
             lengthChange: true,
             paging: true,
 
-            columns: [
-                { data: 'DT_RowIndex', searchable: false, orderable: false },
-                { data: 'tanggal', searchable: false, orderable: false },
-                { data: 'keterangan', searchable: false, orderable: false },
-                { data: 'jumlah', searchable: false, orderable: false },
-                { data: 'created_at', searchable: false, orderable: false },
-                { data: 'updated_at', searchable: false, orderable: false },
-                { data: 'action', searchable: false, orderable: false },
+            columns: [{
+                    data: 'DT_RowIndex',
+                    searchable: false,
+                    orderable: false
+                },
+                {
+                    data: 'tanggal',
+                    searchable: false,
+                    orderable: false
+                },
+                {
+                    data: 'keterangan',
+                    searchable: false,
+                    orderable: false
+                },
+                {
+                    data: 'jumlah',
+                    searchable: false,
+                    orderable: false
+                },
+                {
+                    data: 'created_at',
+                    searchable: false,
+                    orderable: false
+                },
+                {
+                    data: 'updated_at',
+                    searchable: false,
+                    orderable: false
+                },
+                {
+                    data: 'action',
+                    searchable: false,
+                    orderable: false
+                },
             ]
         });
     </script>

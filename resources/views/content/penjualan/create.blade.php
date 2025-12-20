@@ -1,0 +1,804 @@
+@extends('layouts.app')
+
+@push('css')
+    <style>
+        /* Custom width class for the Harga Satuan input */
+        .custom-satuan {
+            width: auto;
+        }
+
+        .custom-diskon {
+            width: auto;
+        }
+
+        .custom-qty {
+            width: auto;
+        }
+
+        @media (min-width: 992px) {
+            .custom-satuan {
+                width: 120px;
+            }
+
+            .custom-diskon {
+                width: 100px;
+            }
+
+            .custom-qty {
+                width: 110px;
+            }
+        }
+    </style>
+@endpush
+
+@section('title', 'Data Penjualan Barang')
+
+@section('content')
+
+    {{-- PAGE HEADER (opsional ala Kaiadmin) --}}
+    <div class="page-header">
+        <h4 class="page-title mb-0">Transaksi Jual <span class="text-muted">(kasir)</span></h4>
+    </div>
+
+    {{-- CARD UTAMA --}}
+    <div class="card">
+        <div class="card-header">
+            <div class="card-title mb-0">Transaksi Jual (kasir)</div>
+        </div>
+
+        <div class="card-body">
+            {{-- INFO TRANSAKSI --}}
+            <div class="row g-3">
+                <div class="col-12 col-lg-6">
+                    <div class="row g-3">
+                        <div class="col-12 col-md-4">
+                            <label class="form-label fw-semibold">No Nota</label>
+                        </div>
+                        <div class="col-12 col-md-8">
+                            <input type="text" class="form-control" value="25121720005" readonly>
+                        </div>
+
+                        <div class="col-12 col-md-4">
+                            <label class="form-label fw-semibold">Tanggal</label>
+                        </div>
+                        <div class="col-12 col-md-8">
+                            <input type="date" class="form-control" value="2025-12-17" readonly>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12 col-lg-6">
+                    <div class="row g-3">
+                        <div class="col-12 col-md-4">
+                            <label class="form-label fw-semibold">Pelanggan</label>
+                        </div>
+                        <div class="col-12 col-md-8">
+                            <select class="form-select">
+                                <option selected disabled>Pilih Pelanggan</option>
+                                <option>Umum</option>
+                                <option>Member - Andi</option>
+                                <option>Member - Sari</option>
+                            </select>
+                        </div>
+
+                        <div class="col-12 col-md-4">
+                            <label class="form-label fw-semibold">Tipe harga</label>
+                        </div>
+                        <div class="col-12 col-md-8">
+                            <select class="form-select">
+                                <option selected>Eceran</option>
+                                <option>Grosir</option>
+                                <option>Member</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <hr class="my-4">
+
+            {{-- INPUT ITEM (2 tombol atas, 1 bawah + diskon dilebarkan) --}}
+            <div class="d-flex gap-3 align-items-center mb-3">
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="inputManual">
+                    <label class="form-check-label" for="inputManual">Input manual</label>
+                </div>
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="printNota">
+                    <label class="form-check-label" for="printNota">Print nota</label>
+                </div>
+            </div>
+            <div class="row g-2 align-items-end">
+
+                <div class="col-12 col-md-3 col-lg-2">
+                    <label class="form-label fw-semibold">Kode Barang</label>
+                    <select class="form-select" id="kode_barang" data-placeholder="Scan / ketik kode"></select>
+                </div>
+
+                <div class="col-12 col-md-5 col-lg-3">
+                    <label class="form-label fw-semibold">Nama Barang</label>
+                    <select class="form-select" id="nama_barang" data-placeholder="Ketik nama barang"></select>
+                </div>
+
+                <input type="hidden" id="id_barang">
+
+                <div class="col-6 col-md-2 col-lg-1">
+                    <label class="form-label fw-semibold">Stok</label>
+                    <input type="text" class="form-control" id="stok" readonly>
+                </div>
+
+                <div class="col-6 col-md-3 col-lg-2 custom-satuan">
+                    <label class="form-label fw-semibold">Harga Satuan (Rp.)</label>
+                    <input type="text" class="form-control" id="harga_satuan">
+                </div>
+
+                <div class="col-6 col-md-2 col-lg-1 custom-qty">
+                    <label class="form-label fw-semibold">Qty</label>
+                    <input type="number" class="form-control" id="qty" value="1" min="1">
+                </div>
+
+                {{-- DISKON: dilebarkan (dari lg-1 -> lg-2) --}}
+                <div class="col-6 col-md-2 col-lg-2 custom-diskon">
+                    <label class="form-label fw-semibold">Diskon (%)</label>
+                    <input type="number" class="form-control" id="diskon" value="0" min="0" max="100">
+                </div>
+
+                {{-- TOMBOL: 2 atas, 1 bawah --}}
+                <div class="col-12 col-lg-2">
+                    <label class="form-label fw-semibold d-none d-lg-block">&nbsp;</label>
+
+                    <div class="d-flex flex-column gap-2">
+                        <div class="d-flex gap-2">
+                            <button type="button" class="btn btn-primary btn-sm w-50" id="btnSimpanItem">Simpan
+                                Item</button>
+                            <button type="button" class="btn btn-warning btn-sm w-50" id="btnBatalItem">Batal Item</button>
+                        </div>
+                        <button type="button" class="btn btn-danger btn-sm w-100" id="btnHapusSemua">Hapus Semua</button>
+                    </div>
+                </div>
+
+            </div>
+
+            {{-- TABEL ITEM --}}
+            <div class="table-responsive mt-4">
+                <table class="table table-bordered table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th style="width:60px">No</th>
+                            <th style="width:160px">Kode Barang</th>
+                            <th>Nama Barang</th>
+                            <th style="width:140px">Harga Satuan</th>
+                            <th style="width:90px">Qty</th>
+                            <th style="width:140px">Disc (Rp)</th>
+                            <th style="width:150px">Harga Akhir</th>
+                            <th style="width:120px">Opsi</th>
+                        </tr>
+                    </thead>
+
+                    {{-- hanya tambah id, tampilan tidak berubah --}}
+                    <tbody id="cartBody">
+                        <tr>
+                            <td colspan="8" class="text-center text-muted py-4">Belum ada item</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            {{-- PEMBAYARAN + SUMMARY --}}
+            <div class="row g-3 mt-2">
+                <div class="col-12 col-lg-4">
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label class="form-label fw-semibold">Sub Total Harga</label>
+                            <input type="text" class="form-control" id="sub_total_harga" readonly>
+                        </div>
+
+                        <div class="col-12 col-md-6">
+                            <label class="form-label fw-semibold">Diskon Rupiah</label>
+                            <input type="number" class="form-control" id="diskon_rupiah" value="0"
+                                min="0">
+                        </div>
+
+                        <div class="col-12 col-md-6">
+                            <label class="form-label fw-semibold">Diskon Persen</label>
+                            <input type="text" class="form-control" id="diskon_persen" value="0">
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label fw-semibold">Total Harga</label>
+                            <input type="text" class="form-control" id="total_harga" readonly>
+                        </div>
+
+                        <div class="col-12 ">
+                            <label class="form-label fw-semibold">Bayar</label>
+                            <input type="number" class="form-control" id="bayar" value="0" min="0">
+                        </div>
+
+                        <div class="col-12 ">
+                            <label class="form-label fw-semibold">Kembalian</label>
+                            <input type="text" class="form-control" id="kembalian" value="0" readonly>
+                        </div>
+
+                        <div class="col-12 col-md-6">
+                            <label class="form-label fw-semibold">Jatuh Tempo</label>
+                            <input type="date" class="form-control" value="">
+                            <div class="form-text">Isi jika metode pembayaran tempo/kredit.</div>
+                        </div>
+
+                        <div class="col-12 col-md-6">
+                            <label class="form-label fw-semibold">Metode Pembayaran</label>
+                            <select class="form-select">
+                                <option selected>Cash</option>
+                                <option>QRIS</option>
+                                <option>Debit</option>
+                                <option>Transfer</option>
+                                <option>Tempo</option>
+                            </select>
+                        </div>
+
+                        <div class="col-12">
+                            <div class="d-flex gap-2">
+                                <button type="button" class="btn btn-primary">Simpan</button>
+                                <button type="button" class="btn btn-danger">Batal</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12 col-lg-8">
+                    <div class="card border shadow-sm">
+                        <div class="card-body p-4 p-lg-5">
+                            <div class="text-start">
+                                {{-- TAGIHAN --}}
+                                <div class="mb-4">
+                                    <div class="fw-bold display-4 text-danger" id="tagihan_text">
+                                        Tagihan: Rp. 0
+                                    </div>
+                                </div>
+
+                                {{-- KEMBALIAN --}}
+                                <div>
+                                    <div class="fw-bold display-4 text-danger" id="kembalian_text">
+                                        Kembalian: Rp. 0
+                                    </div>
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+        </div> {{-- /card-body --}}
+    </div> {{-- /card --}}
+
+@endsection
+
+@push('custom-js')
+    <script>
+        // =========================
+        // CART KEY (per tab) - Anti duplicate tab via localStorage lock + heartbeat
+        // =========================
+        function uuidv4Fallback() {
+            return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
+                const r = Math.random() * 16 | 0;
+                const v = c === 'x' ? r : (r & 0x3 | 0x8);
+                return v.toString(16);
+            });
+        }
+
+        function newUUID() {
+            return (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : uuidv4Fallback();
+        }
+
+        const CART_STORAGE_KEY = 'tp_cart_key'; // disimpan di sessionStorage (bisa ikut ter-clone saat duplicate)
+        const LOCK_STORAGE_KEY = 'tp_cart_lock_map'; // disimpan di localStorage (shared antar tab)
+        const TAB_INSTANCE_ID = newUUID(); // unik tiap tab load
+        const HEARTBEAT_MS = 2000; // update tanda hidup
+        const EXPIRE_MS = 20000; // ✅ lebih longgar: 20 detik
+
+        let CART_KEY = null;
+
+        function readLockMap() {
+            try {
+                return JSON.parse(localStorage.getItem(LOCK_STORAGE_KEY) || '{}');
+            } catch {
+                return {};
+            }
+        }
+
+        function writeLockMap(map) {
+            localStorage.setItem(LOCK_STORAGE_KEY, JSON.stringify(map));
+        }
+
+        function pruneLocks(map) {
+            const now = Date.now();
+            for (const [ck, info] of Object.entries(map)) {
+                if (!info || !info.t || (now - info.t) > EXPIRE_MS) {
+                    delete map[ck];
+                }
+            }
+            return map;
+        }
+
+        function getOrCreateCartKeyFromSession() {
+            let k = sessionStorage.getItem(CART_STORAGE_KEY);
+            if (!k) {
+                k = newUUID();
+                sessionStorage.setItem(CART_STORAGE_KEY, k);
+            }
+            return k;
+        }
+
+        function setCartKey(k) {
+            CART_KEY = k;
+            sessionStorage.setItem(CART_STORAGE_KEY, k);
+        }
+
+        function claimCartKeyOnce() {
+            let k = getOrCreateCartKeyFromSession();
+            let map = pruneLocks(readLockMap());
+            const now = Date.now();
+
+            const lock = map[k];
+
+            // jika cart_key sudah dipakai tab lain yang masih hidup => buat key baru
+            if (lock && lock.owner !== TAB_INSTANCE_ID) {
+                if ((now - lock.t) <= EXPIRE_MS) {
+                    k = newUUID();
+                }
+            }
+
+            // claim (tulis lock)
+            map[k] = {
+                owner: TAB_INSTANCE_ID,
+                t: now
+            };
+            writeLockMap(map);
+
+            setCartKey(k);
+            return k;
+        }
+
+        function heartbeat() {
+            if (!CART_KEY) return;
+            let map = pruneLocks(readLockMap());
+            map[CART_KEY] = {
+                owner: TAB_INSTANCE_ID,
+                t: Date.now()
+            };
+            writeLockMap(map);
+        }
+
+        function startCartLock() {
+            claimCartKeyOnce();
+
+            // heartbeat interval
+            setInterval(heartbeat, HEARTBEAT_MS);
+
+            // kalau ada tab lain nulis lock_map, cek apakah cart_key kita bentrok
+            window.addEventListener('storage', (e) => {
+                if (e.key !== LOCK_STORAGE_KEY) return;
+
+                // kalau ternyata cart_key kita sudah diambil tab lain (shouldn't happen),
+                // atau kita duplikasi dan lock sudah ada -> klaim ulang
+                let map = pruneLocks(readLockMap());
+                const lock = map[CART_KEY];
+                if (lock && lock.owner !== TAB_INSTANCE_ID) {
+                    claimCartKeyOnce(); // ganti cart_key tab ini
+                }
+            });
+
+            // cleanup saat tab ditutup
+            window.addEventListener('beforeunload', () => {
+                try {
+                    let map = readLockMap();
+                    if (map[CART_KEY]?.owner === TAB_INSTANCE_ID) {
+                        delete map[CART_KEY];
+                        writeLockMap(map);
+                    }
+                } catch {}
+            });
+        }
+
+        // =========================
+        // Helper
+        // =========================
+        function rupiah(n) {
+            n = Number(n || 0);
+            return n.toLocaleString('id-ID');
+        }
+
+        function toNumber(val) {
+            const clean = String(val ?? '').replace(/[^\d]/g, '');
+            return clean ? Number(clean) : 0;
+        }
+
+        // persen bisa pakai koma: "76,92"
+        function parsePercent(val) {
+            const s = String(val ?? '').replace(',', '.');
+            const n = parseFloat(s);
+            return isNaN(n) ? 0 : n;
+        }
+
+        // tampilkan 2 desimal pakai koma
+        function formatPercent(n) {
+            const fixed = Number(n || 0).toFixed(2);
+            return fixed.replace('.', ',');
+        }
+
+        const TEMP = {
+            items: "{{ route('temp-detail-penjualan.items') }}",
+            add: "{{ route('temp-detail-penjualan.addItem') }}",
+            remove: "{{ route('temp-detail-penjualan.removeItem') }}",
+            clear: "{{ route('temp-detail-penjualan.clear') }}",
+        };
+
+        const SELECT2 = {
+            kode: "{{ route('select2.barang.kode') }}",
+            nama: "{{ route('select2.barang.nama') }}",
+        };
+
+        function csrf() {
+            return document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
+        }
+
+        function apiGet(url, data = {}) {
+            return $.ajax({
+                url,
+                method: 'GET',
+                dataType: 'json',
+                data: Object.assign({}, data, {
+                    cart_key: CART_KEY
+                }),
+            });
+        }
+
+        function apiPost(url, data) {
+            return $.ajax({
+                url,
+                method: 'POST',
+                dataType: 'json',
+                headers: {
+                    'X-CSRF-TOKEN': csrf()
+                },
+                data: Object.assign({}, data, {
+                    cart_key: CART_KEY
+                }),
+            });
+        }
+
+        // =========================
+        // Manual input toggle
+        // =========================
+        function setManualMode(isManual) {
+            const harga = document.getElementById('harga_satuan');
+            const qty = document.getElementById('qty');
+
+            harga.readOnly = !isManual;
+            qty.readOnly = !isManual;
+
+            if (!isManual) qty.value = 1;
+        }
+
+        // =========================
+        // Diskon transaksi (sinkron)
+        // =========================
+        let syncDiskonLock = false;
+
+        function getSubTotal() {
+            return Number(document.getElementById('sub_total_harga')?.value || 0);
+        }
+
+        function hitungKembalian() {
+            const total = Number(document.getElementById('total_harga').value || 0);
+            const bayar = Number(document.getElementById('bayar').value || 0);
+            const kembali = Math.max(0, bayar - total);
+
+            document.getElementById('kembalian').value = kembali;
+            document.getElementById('kembalian_text').innerText = 'Kembalian: Rp. ' + rupiah(kembali);
+        }
+
+        function hitungTotalFinal() {
+            const subTotal = getSubTotal();
+
+            let diskonRp = Number(document.getElementById('diskon_rupiah')?.value || 0);
+            diskonRp = Math.max(0, diskonRp);
+            if (diskonRp > subTotal) diskonRp = subTotal;
+
+            const totalFinal = Math.max(0, subTotal - diskonRp);
+
+            document.getElementById('diskon_rupiah').value = diskonRp;
+            document.getElementById('total_harga').value = totalFinal;
+
+            document.getElementById('tagihan_text').innerText = 'Tagihan: Rp. ' + rupiah(totalFinal);
+            hitungKembalian();
+        }
+
+        function syncDiskonFromRupiah() {
+            if (syncDiskonLock) return;
+            syncDiskonLock = true;
+
+            const subTotal = getSubTotal();
+
+            let diskonRp = Number(document.getElementById('diskon_rupiah').value || 0);
+            diskonRp = Math.max(0, diskonRp);
+            if (diskonRp > subTotal) diskonRp = subTotal;
+
+            const pct = (subTotal > 0) ? (diskonRp / subTotal) * 100 : 0;
+
+            document.getElementById('diskon_rupiah').value = diskonRp;
+            document.getElementById('diskon_persen').value = formatPercent(pct);
+
+            syncDiskonLock = false;
+            hitungTotalFinal();
+        }
+
+        function syncDiskonFromPersen() {
+            if (syncDiskonLock) return;
+            syncDiskonLock = true;
+
+            const subTotal = getSubTotal();
+
+            let pct = parsePercent(document.getElementById('diskon_persen').value || 0);
+            pct = Math.min(Math.max(pct, 0), 100);
+
+            const diskonRp = Math.round(subTotal * (pct / 100));
+
+            document.getElementById('diskon_rupiah').value = diskonRp;
+            document.getElementById('diskon_persen').value = formatPercent(pct);
+
+            syncDiskonLock = false;
+            hitungTotalFinal();
+        }
+
+        // =========================
+        // Render cart (from server)
+        // =========================
+        function renderCartFromServer(payload) {
+            const items = payload.items || [];
+            const subTotalServer = Number(payload.total || 0);
+
+            const tbody = document.getElementById('cartBody');
+            tbody.innerHTML = '';
+
+            if (items.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="8" class="text-center text-muted py-4">Belum ada item</td></tr>`;
+            } else {
+                items.forEach((it, idx) => {
+                    const kode = it.barang?.kode_barang ?? '-';
+                    const nama = it.barang?.nama_barang ?? '-';
+                    const harga = Number(it.harga_jual || 0);
+                    const qty = Number(it.qty || 0);
+                    const disc = Number(it.diskon || 0);
+                    const sub = Number(it.subtotal || 0);
+
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                    <td>${idx + 1}</td>
+                    <td>${kode}</td>
+                    <td>${nama}</td>
+                    <td class="text-end">${rupiah(harga)}</td>
+                    <td class="text-center">${qty}</td>
+                    <td class="text-end">${rupiah(disc)}</td>
+                    <td class="text-end fw-semibold">${rupiah(sub)}</td>
+                    <td>
+                        <div class="d-flex gap-1">
+                            <button class="btn btn-outline-danger btn-sm btn-hapus"
+                                type="button"
+                                data-id-barang="${it.id_barang}">
+                                Hapus
+                            </button>
+                        </div>
+                    </td>
+                `;
+                    tbody.appendChild(tr);
+                });
+            }
+
+            document.getElementById('sub_total_harga').value = subTotalServer;
+
+            // re-sync diskon
+            const dr = Number(document.getElementById('diskon_rupiah').value || 0);
+            const dp = parsePercent(document.getElementById('diskon_persen').value || 0);
+            if (dr > 0) syncDiskonFromRupiah();
+            else if (dp > 0) syncDiskonFromPersen();
+            else hitungTotalFinal();
+        }
+
+        function refreshCart() {
+            return apiGet(TEMP.items).done(renderCartFromServer);
+        }
+
+        // =========================
+        // Select2: kode <-> nama sync
+        // =========================
+        let syncLock = false;
+
+        function setSelected(selectEl, id, text, extraData = {}) {
+            const option = new Option(text, id, true, true);
+            $(selectEl).append(option).trigger('change');
+
+            const data = Object.assign({
+                id,
+                text
+            }, extraData);
+            $(selectEl).trigger({
+                type: 'select2:select',
+                params: {
+                    data
+                }
+            });
+        }
+
+        function applyBarangToInputs(data) {
+            document.getElementById('id_barang').value = data.id || '';
+            if (data.stok != null) document.getElementById('stok').value = data.stok;
+
+            const isManual = document.getElementById('inputManual')?.checked;
+            if (!isManual && data.harga_jual != null) {
+                document.getElementById('harga_satuan').value = data.harga_jual;
+                document.getElementById('qty').value = 1;
+            }
+        }
+
+        function initSelect2Barang() {
+            $('#kode_barang').select2({
+                width: '100%',
+                placeholder: $('#kode_barang').data('placeholder'),
+                allowClear: true,
+                ajax: {
+                    url: SELECT2.kode,
+                    dataType: 'json',
+                    delay: 250,
+                    data: params => ({
+                        q: params.term
+                    }),
+                    processResults: data => data
+                }
+            });
+
+            $('#nama_barang').select2({
+                width: '100%',
+                placeholder: $('#nama_barang').data('placeholder'),
+                allowClear: true,
+                ajax: {
+                    url: SELECT2.nama,
+                    dataType: 'json',
+                    delay: 250,
+                    data: params => ({
+                        q: params.term
+                    }),
+                    processResults: data => data
+                }
+            });
+
+            $('#kode_barang').on('select2:select', function(e) {
+                if (syncLock) return;
+                const d = e.params.data;
+
+                syncLock = true;
+                applyBarangToInputs(d);
+                setSelected('#nama_barang', d.id, d.nama_barang, d);
+                syncLock = false;
+            });
+
+            $('#nama_barang').on('select2:select', function(e) {
+                if (syncLock) return;
+                const d = e.params.data;
+
+                syncLock = true;
+                applyBarangToInputs(d);
+                setSelected('#kode_barang', d.id, d.kode_barang, d);
+                syncLock = false;
+            });
+
+            $('#kode_barang, #nama_barang').on('select2:clear', function() {
+                if (syncLock) return;
+                syncLock = true;
+
+                $('#kode_barang').val(null).trigger('change');
+                $('#nama_barang').val(null).trigger('change');
+                document.getElementById('id_barang').value = '';
+                document.getElementById('stok').value = '';
+
+                syncLock = false;
+            });
+        }
+
+        // =========================
+        // Buttons
+        // =========================
+        function clearInputItem() {
+            syncLock = true;
+            $('#kode_barang').val(null).trigger('change');
+            $('#nama_barang').val(null).trigger('change');
+            syncLock = false;
+
+            document.getElementById('id_barang').value = '';
+            document.getElementById('stok').value = '';
+            document.getElementById('qty').value = 1;
+            document.getElementById('diskon').value = 0;
+            document.getElementById('harga_satuan').value = '';
+            document.getElementById('kode_barang').focus();
+        }
+
+        // =========================
+        // INIT
+        // =========================
+        document.addEventListener('DOMContentLoaded', () => {
+            startCartLock(); // ✅ penting agar duplicate tab dapat cart_key baru
+
+            // Debug sementara (hapus jika sudah beres)
+            console.log('[TP] TAB_INSTANCE_ID:', TAB_INSTANCE_ID);
+            console.log('[TP] CART_KEY:', CART_KEY);
+
+            initSelect2Barang();
+            refreshCart();
+
+            setManualMode(document.getElementById('inputManual')?.checked);
+            document.getElementById('inputManual')?.addEventListener('change', (e) => {
+                setManualMode(e.target.checked);
+            });
+
+            document.getElementById('diskon_rupiah')?.addEventListener('input', syncDiskonFromRupiah);
+            document.getElementById('diskon_persen')?.addEventListener('input', syncDiskonFromPersen);
+
+            document.getElementById('bayar')?.addEventListener('input', hitungKembalian);
+
+            document.getElementById('btnSimpanItem')?.addEventListener('click', () => {
+                const id_barang = document.getElementById('id_barang').value;
+                const qty = Number(document.getElementById('qty').value || 0);
+                const diskon_persen = Number(document.getElementById('diskon').value || 0);
+                const harga_jual = toNumber(document.getElementById('harga_satuan').value);
+                const stok = Number(document.getElementById('stok').value || 0);
+
+                if (!id_barang) return alert('Pilih barang dulu (kode/nama).');
+                if (harga_jual <= 0) return alert('Harga satuan wajib diisi.');
+                if (qty <= 0) return alert('Qty minimal 1.');
+                if (diskon_persen < 0 || diskon_persen > 100) return alert('Diskon harus 0 - 100.');
+                if (stok > 0 && qty > stok) return alert('Qty melebihi stok.');
+
+                apiPost(TEMP.add, {
+                        id_barang,
+                        qty,
+                        diskon_persen,
+                        harga_jual
+                    })
+                    .done((payload) => {
+                        renderCartFromServer(payload);
+                        clearInputItem();
+                    })
+                    .fail((xhr) => {
+                        const msg = xhr.responseJSON?.errors?.qty?.[0] ||
+                            xhr.responseJSON?.message ||
+                            'Gagal menambah item.';
+                        alert(msg);
+                    });
+            });
+
+            document.getElementById('btnBatalItem')?.addEventListener('click', clearInputItem);
+
+            document.getElementById('btnHapusSemua')?.addEventListener('click', () => {
+                if (!confirm('Yakin hapus semua item?')) return;
+
+                apiPost(TEMP.clear, {})
+                    .done(() => refreshCart())
+                    .fail((xhr) => alert(xhr.responseJSON?.message || 'Gagal hapus semua.'));
+            });
+
+            document.getElementById('cartBody')?.addEventListener('click', (e) => {
+                const btn = e.target.closest('.btn-hapus');
+                if (!btn) return;
+
+                const id_barang = btn.getAttribute('data-id-barang');
+                apiPost(TEMP.remove, {
+                        id_barang
+                    })
+                    .done(renderCartFromServer)
+                    .fail((xhr) => alert(xhr.responseJSON?.message || 'Gagal hapus item.'));
+            });
+        });
+    </script>
+@endpush

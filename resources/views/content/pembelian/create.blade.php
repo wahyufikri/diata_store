@@ -37,12 +37,15 @@
           <div class="col-md-4">
             <div class="form-group">
               <label>Supplier</label>
-              <select name="id_supplier" form="form-simpan" class="form-control" required>
-                <option value="">-- pilih supplier --</option>
-                @foreach($suppliers as $s)
-                  <option value="{{ $s->id_supplier }}">{{ $s->nama_supplier }}</option>
-                @endforeach
-              </select>
+                <select name="id_supplier" class="form-control" required form="form-simpan">
+                  <option value="">-- pilih supplier --</option>
+                  @foreach($suppliers as $s)
+                    <option value="{{ $s->id_supplier }}"
+                      {{ (old('id_supplier') ?? session('pembelian_id_supplier')) == $s->id_supplier ? 'selected' : '' }}>
+                      {{ $s->nama_supplier }}
+                    </option>
+                  @endforeach
+                </select>
             </div>
           </div>
         </div>
@@ -397,6 +400,23 @@
 
   // init
   recalc();
+  const supplierSelect = document.querySelector('select[name="id_supplier"]');
+
+  supplierSelect.addEventListener('change', async () => {
+    await fetch("{{ route('pembelian.session.supplier') }}", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-CSRF-TOKEN": "{{ csrf_token() }}",
+        "Accept": "application/json"
+      },
+      body: JSON.stringify({ id_supplier: supplierSelect.value })
+    });
+  });
+
+
+
+  
 
 
 </script>

@@ -7,26 +7,19 @@ use App\Models\Suplier;
 use App\Models\Barang;
 use App\Models\CicilanPembayaran;
 use App\Models\DetailPembelian;
-use App\Models\Stok; 
+use App\Models\Stok;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\JsonResponse;
+use App\Models\KasKeluar;
+
 
 
 class PembelianController extends Controller
 {
 
-    public function index()
-    {
-        $pembelian = Pembelian::query()
-            ->with('suplier') // pastikan relasi di model Pembelian ada: suplier()
-            ->orderByDesc('tanggal')
-            ->orderByDesc('id_pembelian')
-            ->paginate(10);
 
-        return view('content.pembelian.index', compact('pembelian'));
-    }
 
     public function show($id)
     {
@@ -100,7 +93,7 @@ class PembelianController extends Controller
                 'id_barang'   => $barang->id_barang,
                 'kode_barang' => $barang->kode_barang ?? '-',
                 'nama_barang' => $barang->nama_barang ?? '-',
-                'stok'        => $stokTotal, 
+                'stok'        => $stokTotal,
                 'qty'         => $qty,
                 'harga_beli'  => $harga,
                 'diskon'      => $diskon,
@@ -198,6 +191,10 @@ class PembelianController extends Controller
                     'sub_total'    => (float) $item['sub_total'],
                 ]);
 
+                // ✅ REVISI: update harga beli barang dari transaksi pembelian
+                Barang::where('id_barang', $item['id_barang'])
+                    ->update(['harga_beli' => (float) $item['harga_beli']]);
+
                 // UPDATE STOK (tabel stok: jumlah_stok)
                 $stokRow = Stok::firstOrCreate(
                     ['id_barang' => $item['id_barang']],
@@ -207,20 +204,32 @@ class PembelianController extends Controller
                 $stokRow->increment('jumlah_stok', (int) $item['qty']);
             }
 
+
             // 3) SIMPAN CICILAN / DP JIKA ADA BAYAR
-            if ($bayarAwal > 0) {
-                CicilanPembayaran::create([
-                    'id_pembelian'  => $pembelian->id_pembelian,
-                    'tanggal_bayar' => now()->toDateString(),
-                    'jumlah_bayar'  => $bayarAwal,
-                    'keterangan'    => $request->keterangan_bayar ?: 'DP',
-                ]);
-            }
+        if ($bayarAwal > 0) {
+
+            // 3A) Simpan cicilan / DP
+            CicilanPembayaran::create([
+                'id_pembelian'  => $pembelian->id_pembelian,
+                'tanggal_bayar' => now()->toDateString(),
+                'jumlah_bayar'  => $bayarAwal,
+                'keterangan'    => $request->keterangan_bayar ?: 'DP',
+            ]);
+
+            // 3B) CATAT KE BUKU KAS (KAS KELUAR)
+            KasKeluar::create([
+                'tanggal'            => now()->toDateString(),
+                'jumlah_pengeluaran' => $bayarAwal,
+                'keterangan'         => 'Pembelian ' . $pembelian->no_nota . 
+                                        ' - Supplier ID: ' . $request->id_supplier,
+            ]);
+        }
+
         });
 
         session()->forget('cart_pembelian');
 
-        return redirect()->route('pembelian.create')
+        return redirect()->route('pembelian.index')
             ->with('success', 'Transaksi pembelian berhasil disimpan.');
     }
 
@@ -304,6 +313,18 @@ class PembelianController extends Controller
 
         return response()->json(['ok' => true, 'data' => $data]);
     }
+
+    public function setSupplierSession(Request $request)
+    {
+        $request->validate([
+            'id_supplier' => 'nullable'
+        ]);
+
+        session(['pembelian_id_supplier' => $request->id_supplier]);
+
+        return response()->json(['ok' => true]);
+    }
+
 
 
 

@@ -18,7 +18,7 @@ class Pembelian extends Model
         'ppn',
     ];
 
-    public function suplier()
+    public function supplier()
     {
         return $this->belongsTo(Suplier::class, 'id_supplier', 'id_supplier');
     }

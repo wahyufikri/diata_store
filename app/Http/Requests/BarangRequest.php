@@ -81,7 +81,7 @@ class BarangRequest extends FormRequest
                 'required',
                 'numeric',
                 'regex:/^\d{1,3}(\.\d{1,2})?$/', // Allow up to 2 decimal places
-                'between:0,100',
+                'min:0',
             ],
 
             'harga_grosir' => [
@@ -152,7 +152,7 @@ class BarangRequest extends FormRequest
             // persentase_keuntungan
             'persentase_keuntungan.required' => 'Persentase keuntungan wajib diisi.',
             'persentase_keuntungan.numeric'  => 'Persentase keuntungan harus berupa angka.',
-            'persentase_keuntungan.between'  => 'Persentase keuntungan harus antara 0 sampai 100%.',
+            'persentase_keuntungan.min'      => 'Persentase keuntungan tidak boleh bernilai negatif9.',
 
             // harga_grosir
             'harga_grosir.required' => 'Harga grosir wajib diisi.',

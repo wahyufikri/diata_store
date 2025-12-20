@@ -7,11 +7,20 @@
 <h1>Data Transaksi Penjualan</h1>
 
 <div class="card">
-    {{-- <div class="card-header">
+    <div class="card-header">
         <div class="card-title">
-            Transaksi Penjualan <b>Bulan Ini</b>
+            <h4>Transaksi Penjualan</h4>
         </div>
-    </div> --}}
+        <div>
+            <a href="{{ route('penjualan.create')}}">
+                <button class="btn btn-primary btn-sm">
+                    <i class="fa fa-plus"></i>
+                    Tambah Penjualan
+                </button>
+            </a>
+
+        </div>
+    </div>
 
     <div class="card-body">
 

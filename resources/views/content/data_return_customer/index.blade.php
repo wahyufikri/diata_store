@@ -8,6 +8,7 @@
     {{-- JUDUL --}}
     <div class="d-flex justify-content-between align-items-center mb-4">
         <h1>Data Return Customer</h1>
+
     </div>
 
     {{-- FILTER TANGGAL --}}
@@ -64,6 +65,15 @@
     <div class="card">
         <div class="card-header">
             <h4 class="card-title mb-0">Daftar Return Customer</h4>
+            <div>
+            <a href="{{ route('return.create') }}">
+                <button class="btn btn-primary btn-sm">
+                    <i class="fa fa-plus"></i>
+                    Tambah Return Customer
+                </button>
+            </a>
+
+        </div>
         </div>
 
         <div class="card-body">
@@ -78,84 +88,71 @@
                             <th>No Nota</th>
                             <th>Tanggal</th>
                             <th>Kasir</th>
-                            <th class="text-end">Total Harga</th>
-                            <th class="text-end">Diskon</th>
-                            {{-- <th class="text-end">PPn</th> --}}
-                            <th class="text-end">Total Bayar</th>
-                            {{-- <th width="80" class="text-center">Aksi</th> --}}
+                            <th class="text-center">Total Harga Normal</th>
+                            <th class="text-end">Diskon </th>
+                            <th class="text-end">Total Bayar Return</th>
+                            <th>Aksi</th>
                         </tr>
                     </thead>
 
                     <tbody>
                         @forelse($penjualanWithReturn as $index => $penjualan)
+                        @php
+                            $return = $penjualan->returnCustomers->first();
+                            $totalReturn = $return->total_return ?? 0;
+                        @endphp
                         <tr>
                             <td class="text-center">{{ $index + 1 }}</td>
-                            <td><a href="{{ route('data_return_customer.show', $penjualan->returnCustomers->first()->id_return_customer) }}">{{ $penjualan->no_nota }}</a></td>
+                            <td>
+                                <a href="{{ route('data_return_customer.show', $return->id_return_customer) }}">
+                                    {{ $penjualan->no_nota }}
+                                </a>
+                            </td>
                             <td>{{ \Carbon\Carbon::parse($penjualan->tanggal)->format('d/m/Y') }}</td>
                             <td>{{ $penjualan->user->name ?? '-' }}</td>
-                            {{-- <td class="text-end">
-                                Rp {{ number_format($penjualan->total_harga, 0, ',', '.') }}
-                            </td> --}}
-                            @php
-                                $totalReturn = $penjualan->returnCustomers->first()->total_return ?? 0;
-                            @endphp
 
+                            {{-- TOTAL HARGA NORMAL --}}
+                            <td class="text-end">
+                                Rp {{ number_format($penjualan->total_harga_normal_return ?? 0, 0, ',', '.') }}
+                            </td>
+
+                            {{-- DISKON RETURN (HASIL HITUNG CONTROLLER) --}}
+                            <td class="text-end">
+                                Rp {{ number_format($penjualan->diskon_return ?? 0, 0, ',', '.') }}
+                            </td>
+
+                            {{-- TOTAL BAYAR RETURN (UANG DIKEMBALIKAN) --}}
                             <td class="text-end">
                                 Rp {{ number_format($totalReturn, 0, ',', '.') }}
                             </td>
+                            <td class="text-center">
+                                <form action="{{ route('data_return_customer.destroy', $return->id_return_customer) }}"
+                                    method="POST"
+                                    class="form-delete d-inline">
+                                    @csrf
+                                    @method('DELETE')
 
-                            {{-- <td class="text-end">
-                                {{ number_format($penjualan->diskon, 0, ',', '.') }} %
-                            </td> --}}
-                            <td class="text-end">
-                                @php
-                                    $jumlahDiskon = ($penjualan->diskon / 100) * $penjualan->total_harga;
-                                @endphp
-
-                                {{ number_format($penjualan->diskon, 0) }}%
-                                <br>
-                                <small class="text-muted">
-                                    (Rp {{ number_format($jumlahDiskon, 0, ',', '.') }})
-                                </small>
+                                    <button type="submit" class="btn btn-danger btn-sm">
+                                        <i class="fa fa-trash"></i>
+                                    </button>
+                                </form>
                             </td>
-
-                            {{-- <td class="text-end">
-                                Rp {{ number_format($penjualan->ppn, 0, ',', '.') }}
-                            </td> --}}
-                            {{-- <td class="text-end">
-                                Rp {{ number_format($penjualan->total_bayar, 0, ',', '.') }}
-                            </td> --}}
-                            <td class="text-end">
-                                Rp {{ number_format($totalReturn, 0, ',', '.') }}
-                            </td>
-                            {{-- <td class="text-center">
-                                <button type="button" class="btn btn-info btn-icon btn-icon-sm">
-                                    <a
-                                        href="{{ route('data_return_customer.show', $penjualan->returnCustomers->first()->id_return_customer) }}"
-                                        data-bs-toggle="tooltip"
-                                        title="Detail Return"
-                                    >
-                                    <i class="fa fa-eye text-white"></i>
-                                </a>
-                                </button>
-                            </td> --}}
                         </tr>
                         @empty
                         <tr>
-                            <td colspan="9" class="text-center">
+                            <td colspan="7" class="text-center">
                                 Tidak ada data return customer
                             </td>
                         </tr>
                         @endforelse
                     </tbody>
 
+
                     <tfoot>
                         <tr class="table-primary">
-                            <th colspan="4" class="text-start">
-                                TOTAL RETURN
-                            </th>
+                            <th colspan="4" class="text-start">TOTAL</th>
                             <th class="text-end">
-                                Rp {{ number_format($grandTotalReturn, 0, ',', '.') }}
+                                Rp {{ number_format($grandTotalHargaNormalReturn, 0, ',', '.') }}
                             </th>
                             <th class="text-end">
                                 Rp {{ number_format($grandTotalDiskon, 0, ',', '.') }}
@@ -163,6 +160,7 @@
                             <th class="text-end">
                                 Rp {{ number_format($grandTotalReturn, 0, ',', '.') }}
                             </th>
+                            <th></th>
                         </tr>
                     </tfoot>
                 </table>
@@ -204,6 +202,34 @@
             columnDefs: [
                 { orderable: false, targets: [0, 7] }
             ]
+        });
+    });
+
+    $(document).on('submit', '.form-delete', function (e) {
+        e.preventDefault();
+
+        let form = this;
+
+        swal({
+            title: "Yakin hapus data ini?",
+            text: "Data return customer akan dihapus permanen!",
+            icon: "warning",
+            buttons: {
+                cancel: {
+                    text: "Batal",
+                    visible: true,
+                    className: "btn btn-secondary"
+                },
+                confirm: {
+                    text: "Ya, Hapus",
+                    className: "btn btn-danger"
+                }
+            },
+            dangerMode: true,
+        }).then((willDelete) => {
+            if (willDelete) {
+                form.submit();
+            }
         });
     });
 </script>
