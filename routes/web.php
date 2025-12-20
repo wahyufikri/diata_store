@@ -19,11 +19,8 @@ use App\Http\Controllers\DataMemberController;
 use App\Http\Controllers\KategoriBarangController;
 use App\Http\Controllers\BarangController;
 use App\Http\Controllers\DataReturnCustomerController;
-<<<<<<< HEAD
 use App\Http\Controllers\DataTransPenjualanController;
-=======
 use App\Http\Controllers\DataReturnSupplierController;
->>>>>>> 5f88bd7 (Data Return Supplier fix)
 use App\Http\Controllers\KtgPembayaranController;
 use App\Http\Controllers\StokController;
 
