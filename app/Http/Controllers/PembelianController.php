@@ -12,6 +12,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\JsonResponse;
+use App\Models\KasKeluar;
+
 
 
 class PembelianController extends Controller
@@ -204,14 +206,25 @@ class PembelianController extends Controller
 
 
             // 3) SIMPAN CICILAN / DP JIKA ADA BAYAR
-            if ($bayarAwal > 0) {
-                CicilanPembayaran::create([
-                    'id_pembelian'  => $pembelian->id_pembelian,
-                    'tanggal_bayar' => now()->toDateString(),
-                    'jumlah_bayar'  => $bayarAwal,
-                    'keterangan'    => $request->keterangan_bayar ?: 'DP',
-                ]);
-            }
+        if ($bayarAwal > 0) {
+
+            // 3A) Simpan cicilan / DP
+            CicilanPembayaran::create([
+                'id_pembelian'  => $pembelian->id_pembelian,
+                'tanggal_bayar' => now()->toDateString(),
+                'jumlah_bayar'  => $bayarAwal,
+                'keterangan'    => $request->keterangan_bayar ?: 'DP',
+            ]);
+
+            // 3B) CATAT KE BUKU KAS (KAS KELUAR)
+            KasKeluar::create([
+                'tanggal'            => now()->toDateString(),
+                'jumlah_pengeluaran' => $bayarAwal,
+                'keterangan'         => 'Pembelian ' . $pembelian->no_nota . 
+                                        ' - Supplier ID: ' . $request->id_supplier,
+            ]);
+        }
+
         });
 
         session()->forget('cart_pembelian');
