@@ -303,4 +303,64 @@ class BarangController extends Controller
             return back()->with('error', 'Import dibatalkan: ' . $e->getMessage());
         }
     }
+    public function byKode(Request $request)
+    {
+        $q = trim((string) $request->get('q', ''));
+
+        $rows = Barang::query()
+            ->leftJoin('stok', 'stok.id_barang', '=', 'barang.id_barang')
+            ->select(
+                'barang.id_barang',
+                'barang.kode_barang',
+                'barang.nama_barang',
+                'barang.harga_jual',
+                DB::raw('COALESCE(stok.jumlah_stok, 0) as jumlah_stok')
+            )
+            ->when($q !== '', fn($qr) => $qr->where('barang.kode_barang', 'like', "%{$q}%"))
+            ->orderBy('barang.kode_barang')
+            ->limit(20)
+            ->get();
+
+        return response()->json([
+            'results' => $rows->map(fn($b) => [
+                'id'         => $b->id_barang,
+                'text'       => $b->kode_barang,
+                'kode_barang'=> $b->kode_barang,
+                'nama_barang'=> $b->nama_barang,
+                'harga_jual' => (int) $b->harga_jual,
+                'stok'       => (int) $b->jumlah_stok,
+            ])
+        ]);
+    }
+
+    public function byNama(Request $request)
+    {
+        $q = trim((string) $request->get('q', ''));
+
+        $rows = Barang::query()
+            ->leftJoin('stok', 'stok.id_barang', '=', 'barang.id_barang')
+            ->select(
+                'barang.id_barang',
+                'barang.kode_barang',
+                'barang.nama_barang',
+                'barang.harga_jual',
+                DB::raw('COALESCE(stok.jumlah_stok, 0) as jumlah_stok')
+            )
+            ->when($q !== '', fn($qr) => $qr->where('barang.nama_barang', 'like', "%{$q}%"))
+            ->orderBy('barang.nama_barang')
+            ->limit(20)
+            ->get();
+
+        return response()->json([
+            'results' => $rows->map(fn($b) => [
+                'id'         => $b->id_barang,
+                'text'       => $b->nama_barang,
+                'kode_barang'=> $b->kode_barang,
+                'nama_barang'=> $b->nama_barang,
+                'harga_jual' => (int) $b->harga_jual,
+                'stok'       => (int) $b->jumlah_stok,
+            ])
+        ]);
+    }
+
 }

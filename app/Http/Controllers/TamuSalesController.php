@@ -97,7 +97,7 @@ class TamuSalesController extends Controller
         TamuSales::create([
             'nama_sales' => $request->nama_sales,
             'perusahaan' => $request->perusahaan,
-            'produk' => $request->perusahaan,
+            'produk' => $request->produk,
             'no_hp'      => $request->no_hp,
             'tanggal'    => $request->tanggal,
         ]);

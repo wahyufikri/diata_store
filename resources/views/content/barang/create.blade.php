@@ -128,7 +128,7 @@
                         {{-- Persentase Keuntungan --}}
                         <div class="form-group mb-3">
                             <label for="persentase_keuntungan">Persentase Keuntungan (%)</label>
-                            <input type="number" step="0.01" min="0" max="100"
+                            <input type="number" step="0.01" min="0"
                                 class="form-control @error('persentase_keuntungan') is-invalid @enderror"
                                 id="persentase_keuntungan" name="persentase_keuntungan" placeholder="Masukkan persentase"
                                 value="{{ old('persentase_keuntungan') }}" required>

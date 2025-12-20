@@ -46,7 +46,7 @@
                         :
                         Rp {{
                             number_format(
-                                $pembelian->total_pembelian
+                                $pembelian->details->sum('sub_total')
                                 - $pembelian->cicilan->sum('jumlah_bayar'),
                                 0, ',', '.'
                             )

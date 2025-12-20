@@ -14,7 +14,12 @@ class Penjualan extends Model
         'tanggal',
         'id_member',
         'id_ktg_pembayaran',
-        'diskon',
+        'diskon_persen',
+        'sub_total_pembayaran',
+        'diskon_rupiah',
+        'total_pembayaran',
+        'jumlah_bayar',
+        'kembalian',
     ];
     public $timestamps = true;
     public function user()
@@ -41,6 +46,11 @@ class Penjualan extends Model
     public function detailPenjualan()
     {
         return $this->hasMany(DetailPenjualan::class, 'id_penjualan', 'id_penjualan');
+    }
+
+    public function kasMasuk()
+    {
+        return $this->hasOne(KasMasuk::class, 'id_penjualan', 'id_penjualan');
     }
 
 }

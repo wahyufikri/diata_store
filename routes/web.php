@@ -22,6 +22,8 @@ use App\Http\Controllers\CicilanController;
 use App\Http\Controllers\DataTransPenjualanController;
 use App\Http\Controllers\InfoRokokController;
 use App\Http\Controllers\DataPembelianController;
+use App\Http\Controllers\DataReturnCustomerController;
+use App\Http\Controllers\KritikSaranController;
 use App\Http\Controllers\KtgPembayaranController;
 use App\Http\Controllers\StokController;
 
@@ -29,10 +31,14 @@ use App\Http\Controllers\PermintaanKonsumenController;
 
 use App\Http\Controllers\SatuanController;
 use App\Http\Controllers\PengelolaanModalController;
+use App\Http\Controllers\ReturnCustomerController;
+use App\Http\Controllers\ReturnSupplierController;
 
 use App\Http\Controllers\PembelianController;
 
-use App\Http\Controllers\ReturnCustomerController;
+
+use App\Http\Controllers\PenjualanController;
+use App\Http\Controllers\TempDetailPenjualanController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -57,7 +63,7 @@ Route::resource('pengembangan_usaha', PengembanganUsahaController::class);
 Route::resource('kategori-penjualan', KategoriPenjualanController::class);
 
 Route::get('/form',function () {
-    return view('input-form');
+    return view('template');
 });
 Route::get('/table', function () {
     return view('table');
@@ -126,14 +132,31 @@ Route::resource('barang',BarangController::class);
 Route::resource('stok',StokController::class)->except(['create','store','show','edit','update','destroy']);
 
 Route::resource('pengelolaan_modal', PengelolaanModalController::class);
+Route::get('pengelolaan-modal/get-user-list', [PengelolaanModalController::class, 'getUserList'])
+    ->name('pengelolaan_modal.get-user-list');
+
 
 Route::get('/kasir/modal/create', [PengelolaanModalController::class, 'kasirCreate'])->name('pengelolaan_modal.kasir_create');
 Route::post('/kasir/modal/store', [PengelolaanModalController::class, 'kasirStore'])->name('pengelolaan_modal.kasir_store');
 
+// Return Supplier
+Route::prefix('return-supplier')->name('return_supplier.')->group(function () {
+    Route::get('/', [ReturnSupplierController::class, 'index'])->name('index');
+    Route::get('/create', [ReturnSupplierController::class, 'create'])->name('create');
+    Route::get('/pembelian/search', [ReturnSupplierController::class, 'searchPembelian'])->name('pembelian.search');
+    Route::get('/pembelian/info', [ReturnSupplierController::class, 'pembelianInfo'])->name('pembelian.info');
+    Route::get('/pembelian/by-nota', [ReturnSupplierController::class, 'getPembelianByNota'])->name('pembelian.by_nota');
+    Route::get('/pembelian/barang', [ReturnSupplierController::class, 'listBarangByPembelian'])->name('pembelian.barang');
+    Route::get('/barang/search', [ReturnSupplierController::class, 'searchBarangByPembelian'])->name('barang.search');
+    Route::post('/cart/add', [ReturnSupplierController::class, 'cartAdd'])->name('cart.add');
+    Route::post('/cart/remove', [ReturnSupplierController::class, 'cartRemove'])->name('cart.remove');
+    Route::post('/cart/clear', [ReturnSupplierController::class, 'cartClear'])->name('cart.clear');
+    Route::post('/store', [ReturnSupplierController::class, 'store'])->name('store');
+    Route::post('/cancel', [ReturnSupplierController::class, 'cancel'])->name('cancel');
+    Route::get('/supplier/search', [ReturnSupplierController::class, 'searchSupplier'])->name('supplier.search');
+    Route::get('/{id}', [ReturnSupplierController::class, 'show'])->whereNumber('id')->name('show');
+});
 // pembelian
-
-
-
 
 
 Route::middleware('auth')
@@ -165,6 +188,9 @@ Route::middleware('auth')->get('/ajax/barang/search', [PembelianController::clas
 
 
 Route::resource('data-penjualan', DataTransPenjualanController::class);
+Route::resource('kritik-saran', KritikSaranController::class);
+Route::resource('data_return_customer', DataReturnCustomerController::class);
+Route::get('/data-return-customer/print', [DataReturnCustomerController::class, 'print'])->name('data_return_customer.print');
 
 // Return Customer Routes
 Route::middleware(['auth'])->group(function () {
@@ -179,12 +205,16 @@ Route::middleware(['auth'])->group(function () {
     Route::post('/return/set-penjualan', [ReturnCustomerController::class, 'setPenjualan'])->name('return.setPenjualan');
     Route::get('/return/search-barang-penjualan', [ReturnCustomerController::class, 'searchBarangFromPenjualan'])->name('return.searchBarangFromPenjualan');
     Route::post('/return/get-barang-penjualan', [ReturnCustomerController::class, 'getBarangFromPenjualan'])->name('return.getBarangFromPenjualan');
+
 });
 
 // kategori pembayaran routes
 Route::resource('ktg-pembayaran',KtgPembayaranController::class);
 //end kategori pembayaran routes
 
+//penjualan routes
+Route::resource('penjualan', PenjualanController::class);
+//end penjualan routes
 // Informasi Rokok Route
 Route::get('/informasi-rokok', [InfoRokokController::class, 'index'])->name('info-rokok.index');
 Route::get('/info-rokok/export-excel', [InfoRokokController::class, 'exportExcel'])->name('info-rokok.excel');
@@ -206,3 +236,25 @@ Route::resource('pembelian.cicilan', CicilanController::class)->only(['create', 
 
 
 
+// Temp Detail Penjualan Routes
+Route::prefix('temp-detail-penjualan')->group(function () {
+    Route::post('/add-item', [TempDetailPenjualanController::class, 'addItem'])
+        ->name('temp-detail-penjualan.addItem');
+
+    Route::post('/remove-item', [TempDetailPenjualanController::class, 'removeItem'])
+        ->name('temp-detail-penjualan.removeItem');
+
+    Route::post('/clear', [TempDetailPenjualanController::class, 'clear'])
+        ->name('temp-detail-penjualan.clear');
+
+    Route::get('/items', [TempDetailPenjualanController::class, 'items'])
+        ->name('temp-detail-penjualan.items');
+})->middleware('auth');
+Route::get('/select2/barang-kode', [BarangController::class, 'byKode'])->name('select2.barang.kode');
+Route::get('/select2/barang-nama', [BarangController::class, 'byNama'])->name('select2.barang.nama');
+// End of Temp Detail Penjualan Routes
+
+//     // nanti untuk data transaksi pembelian
+//     Route::get('/', [PembelianController::class, 'index'])->name('index');
+//     Route::get('/{id}', [PembelianController::class, 'show'])->name('show');
+// });

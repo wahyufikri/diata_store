@@ -12,7 +12,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('detail_return_customers', function (Blueprint $table) {
-            $table->id();
+            $table->id('id_dtl_return_customer');
             $table->foreignId('id_return_customer')->constrained('return_customers')->references('id_return_customer')->onUpdate('cascade')->onDelete('cascade');
             $table->foreignId('id_barang')->constrained('barang')->references('id_barang')->onUpdate('cascade')->onDelete('cascade');
             $table->integer('quantity');
