@@ -2,12 +2,13 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Barang;
-use App\Models\DetailReturnCustomer;
 use App\Models\Penjualan;
 use App\Models\ReturnCustomer;
+use App\Models\Setting;
+use App\Models\Stok;
 use Illuminate\Http\Request;
 use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\Support\Facades\DB;
 
 class DataReturnCustomerController extends Controller
 {
@@ -20,12 +21,14 @@ class DataReturnCustomerController extends Controller
                 'user',
                 'member',
                 'ktgPembayaran',
-                'returnCustomers',
+                'returnCustomers.detailReturnCustomers.barang',
                 'detailPenjualan.barang'
             ])
             ->whereHas('returnCustomers');
 
-        // FILTER TANGGAL
+        /* ===============================
+         | FILTER TANGGAL
+         =============================== */
         if ($request->filled('tanggal_dari') && $request->filled('tanggal_sampai')) {
             $query->whereBetween('tanggal', [
                 $request->tanggal_dari,
@@ -37,24 +40,71 @@ class DataReturnCustomerController extends Controller
             ->orderBy('id_penjualan', 'desc')
             ->get();
 
-        // Hitung total
-        $grandTotalHarga = $penjualanWithReturn->sum('total_harga');
-        $grandTotalDiskon = $penjualanWithReturn->sum(function($penjualan) {
-            return ($penjualan->diskon / 100) * $penjualan->total_harga;
-        });
-        $grandTotalBayar = $penjualanWithReturn->sum('total_bayar');
+        /* ===============================
+         | HITUNG DISKON RETURN (BENAR)
+         | diskon = (harga normal - harga return) * qty
+         =============================== */
+        $penjualanWithReturn->map(function ($penjualan) {
 
-        // Hitung total return dari semua transaksi
-        $grandTotalReturn = $penjualanWithReturn->sum(function($penjualan) {
+        $totalDiskonReturn = 0;
+        $totalHargaNormalReturn = 0;
+
+        $return = $penjualan->returnCustomers->first();
+
+        if ($return) {
+            foreach ($return->detailReturnCustomers as $detailReturn) {
+
+                $detailPenjualan = $penjualan->detailPenjualan
+                    ->where('id_barang', $detailReturn->id_barang)
+                    ->first();
+
+                if ($detailPenjualan) {
+                    $hargaNormal = $detailPenjualan->harga_jual; // sebelum diskon
+                    $hargaReturn = $detailReturn->harga_jual;    // setelah diskon
+                    $qtyReturn   = $detailReturn->quantity;
+
+                    // TOTAL HARGA NORMAL
+                    $totalHargaNormalReturn += $hargaNormal * $qtyReturn;
+
+                    // DISKON
+                    $diskonPerItem = $hargaNormal - $hargaReturn;
+                    if ($diskonPerItem > 0) {
+                        $totalDiskonReturn += $diskonPerItem * $qtyReturn;
+                    }
+                }
+            }
+        }
+
+        // inject ke object
+        $penjualan->total_harga_normal_return = $totalHargaNormalReturn;
+        $penjualan->diskon_return = $totalDiskonReturn;
+
+        return $penjualan;
+    });
+
+
+        /* ===============================
+         | GRAND TOTAL
+         =============================== */
+        $grandTotalHarga = $penjualanWithReturn->sum('total_harga');
+        $grandTotalBayar = $penjualanWithReturn->sum('total_bayar');
+        $grandTotalHargaNormalReturn = $penjualanWithReturn->sum(
+            'total_harga_normal_return'
+        );
+
+        $grandTotalReturn = $penjualanWithReturn->sum(function ($penjualan) {
             return $penjualan->returnCustomers->first()->total_return ?? 0;
         });
+
+        $grandTotalDiskon = $penjualanWithReturn->sum('diskon_return');
 
         return view('content.data_return_customer.index', compact(
             'penjualanWithReturn',
             'grandTotalHarga',
             'grandTotalDiskon',
             'grandTotalBayar',
-            'grandTotalReturn'
+            'grandTotalReturn',
+            'grandTotalHargaNormalReturn'
         ));
     }
 
@@ -63,16 +113,17 @@ class DataReturnCustomerController extends Controller
      */
     public function print(Request $request)
     {
+        /* ===============================
+        | QUERY DATA PENJUALAN + RETURN
+        =============================== */
         $query = Penjualan::with([
-                'user',
-                'member',
-                'ktgPembayaran',
-                'returnCustomers',
-                'detailPenjualan.barang'
-            ])
-            ->whereHas('returnCustomers');
+            'user',
+            'member',
+            'ktgPembayaran',
+            'returnCustomers.detailReturnCustomers.barang',
+            'detailPenjualan.barang'
+        ])->whereHas('returnCustomers');
 
-        // FILTER TANGGAL
         $tanggalDari = null;
         $tanggalSampai = null;
 
@@ -90,31 +141,89 @@ class DataReturnCustomerController extends Controller
             ->orderBy('id_penjualan', 'desc')
             ->get();
 
-        // Hitung total untuk PDF
-        $grandTotalHarga = $penjualanWithReturn->sum('total_harga');
-        $grandTotalDiskon = $penjualanWithReturn->sum(function($penjualan) {
-            return ($penjualan->diskon / 100) * $penjualan->total_harga;
+        /* ===============================
+        | HITUNG TOTAL NORMAL & DISKON
+        =============================== */
+        $penjualanWithReturn->map(function ($penjualan) {
+
+            $totalHargaNormalReturn = 0;
+            $totalDiskonReturn = 0;
+
+            $return = $penjualan->returnCustomers->first();
+
+            if ($return) {
+                foreach ($return->detailReturnCustomers as $detailReturn) {
+
+                    $detailPenjualan = $penjualan->detailPenjualan
+                        ->where('id_barang', $detailReturn->id_barang)
+                        ->first();
+
+                    if ($detailPenjualan) {
+                        $hargaNormal = $detailPenjualan->harga_jual;
+                        $hargaReturn = $detailReturn->harga_jual;
+                        $qty         = $detailReturn->quantity;
+
+                        // TOTAL HARGA NORMAL
+                        $totalHargaNormalReturn += $hargaNormal * $qty;
+
+                        // DISKON
+                        $diskonPerItem = $hargaNormal - $hargaReturn;
+                        if ($diskonPerItem > 0) {
+                            $totalDiskonReturn += $diskonPerItem * $qty;
+                        }
+                    }
+                }
+            }
+
+            // inject ke object
+            $penjualan->total_harga_normal_return = $totalHargaNormalReturn;
+            $penjualan->diskon_return = $totalDiskonReturn;
+
+            return $penjualan;
         });
-        $grandTotalBayar = $penjualanWithReturn->sum('total_bayar');
-        $grandTotalReturn = $penjualanWithReturn->sum(function($penjualan) {
+
+        /* ===============================
+        | GRAND TOTAL
+        =============================== */
+        $grandTotalHargaNormalReturn = $penjualanWithReturn
+            ->sum('total_harga_normal_return');
+
+        $grandTotalDiskon = $penjualanWithReturn
+            ->sum('diskon_return');
+
+        $grandTotalReturn = $penjualanWithReturn->sum(function ($penjualan) {
             return $penjualan->returnCustomers->first()->total_return ?? 0;
         });
 
-        $pdf = Pdf::loadView('content.data_return_customer.pdf.print', compact(
-            'penjualanWithReturn',
-            'tanggalDari',
-            'tanggalSampai',
-            'grandTotalHarga',
-            'grandTotalDiskon',
-            'grandTotalBayar',
-            'grandTotalReturn'
-        ));
+        /* ===============================
+        | AMBIL SETTING TOKO
+        =============================== */
+        $settings = Setting::first();
 
-        $pdf->setPaper('a4', 'landscape');
+        /* ===============================
+        | GENERATE PDF
+        =============================== */
+        $pdf = Pdf::loadView(
+            'content.data_return_customer.pdf.print',
+            compact(
+                'penjualanWithReturn',
+                'tanggalDari',
+                'tanggalSampai',
+                'grandTotalHargaNormalReturn',
+                'grandTotalDiskon',
+                'grandTotalReturn',
+                'settings'
+            )
+        )->setPaper('a4', 'landscape');
 
-        return $pdf->stream('laporan-return-customer-' . date('Y-m-d') . '.pdf');
+        return $pdf->stream(
+            'laporan-return-customer-' . date('Y-m-d') . '.pdf'
+        );
     }
 
+    /**
+     * Detail Return Customer
+     */
     public function show($id)
     {
         $returnCustomer = ReturnCustomer::with([
@@ -130,5 +239,39 @@ class DataReturnCustomerController extends Controller
         return view('content.data_return_customer.show', compact('returnCustomer'));
     }
 
-    // ... methods lainnya tetap sama
+    /**
+     * Delete Return Customer
+     */
+    public function destroy($id)
+    {
+        DB::beginTransaction();
+
+        try {
+            $returnCustomer = ReturnCustomer::with('detailReturnCustomers')
+                ->findOrFail($id);
+
+            // KEMBALIKAN STOK
+            foreach ($returnCustomer->detailReturnCustomers as $detail) {
+                Stok::where('id_barang', $detail->id_barang)
+                    ->decrement('jumlah_stok', $detail->quantity);
+            }
+
+            // HAPUS DETAIL
+            $returnCustomer->detailReturnCustomers()->delete();
+
+            // HAPUS HEADER
+            $returnCustomer->delete();
+
+            DB::commit();
+
+            return redirect()
+                ->route('data_return_customer.index')
+                ->with('success', 'Return customer berhasil dihapus');
+
+        } catch (\Exception $e) {
+            DB::rollBack();
+
+            return back()->with('error', $e->getMessage());
+        }
+    }
 }

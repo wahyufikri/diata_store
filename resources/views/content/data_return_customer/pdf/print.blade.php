@@ -107,8 +107,8 @@
     {{-- HEADER --}}
     <div class="header">
         <h2>LAPORAN DATA RETURN CUSTOMER</h2>
-        <h3>NAZEA MART 22</h3>
-        <p>Jl.Marapalam Indah No.08, Kota Padang</p>
+        <h3>{{ $settings['nama_toko'] ?? '-' }}</h3>
+        <p>{{ $settings['alamat'] ?? '-' }}</p>
     </div>
 
     {{-- INFO FILTER --}}
@@ -145,44 +145,55 @@
                 <th>No Nota</th>
                 <th>Tanggal</th>
                 <th>Kasir</th>
-                <th>Total Harga</th>
-                <th>Diskon</th>
-                <th>Total Return</th>
+                <th>Total Harga Normal</th>
+                <th class="text-end">Diskon </th>
+                <th class="text-end">Total Bayar Return</th>
             </tr>
         </thead>
         <tbody>
             @forelse($penjualanWithReturn as $index => $penjualan)
-                @php
-                    $jumlahDiskon = ($penjualan->diskon / 100) * $penjualan->total_harga;
-                    $totalReturn = $penjualan->returnCustomers->first()->total_return ?? 0;
-                @endphp
-                <tr>
-                    <td class="text-center">{{ $index + 1 }}</td>
-                    <td>{{ $penjualan->no_nota }}</td>
-                    <td class="text-center">{{ \Carbon\Carbon::parse($penjualan->tanggal)->format('d/m/Y') }}</td>
-                    <td>{{ $penjualan->user->name ?? '-' }}</td>
-                    {{-- <td class="text-end">Rp {{ number_format($penjualan->total_harga, 0, ',', '.') }}</td> --}}
-                    <td class="text-end">Rp {{ number_format($grandTotalHarga, 0, ',', '.') }}</td>
-                    <td class="text-center">
-                        {{ number_format($penjualan->diskon, 0) }}%
-                        (Rp {{ number_format($jumlahDiskon, 0, ',', '.') }})
-                    </td>
-                    <td class="text-end">Rp {{ number_format($totalReturn, 0, ',', '.') }}</td>
-                </tr>
+            @php
+                $return = $penjualan->returnCustomers->first();
+                $totalReturn = $return->total_return ?? 0;
+            @endphp
+            <tr>
+                <td class="text-center">{{ $index + 1 }}</td>
+                <td>{{ $penjualan->no_nota }}</td>
+                <td class="text-center">{{ \Carbon\Carbon::parse($penjualan->tanggal)->format('d/m/Y') }}</td>
+                <td>{{ $penjualan->user->name ?? '-' }}</td>
+
+                <td class="text-end">
+                    Rp {{ number_format($penjualan->total_harga_normal_return ?? 0, 0, ',', '.')  }}
+                </td>
+
+                <td class="text-end">
+                    Rp {{ number_format($penjualan->diskon_return ?? 0, 0, ',', '.') }}
+                </td>
+
+                <td class="text-end">
+                    Rp {{ number_format($totalReturn, 0, ',', '.') }}
+                </td>
+            </tr>
             @empty
-                <tr>
-                    <td colspan="7" class="text-center">Tidak ada data return customer</td>
-                </tr>
+            <tr>
+                <td colspan="7" class="text-center">Tidak ada data return customer</td>
+            </tr>
             @endforelse
         </tbody>
+
         @if($penjualanWithReturn->count() > 0)
         <tfoot>
             <tr style="background-color: #e8f5e9; font-weight: bold;">
-                <td colspan="4" class="text-end">TOTAL RETURN</td>
-                {{-- <td class="text-end">Rp {{ number_format($grandTotalHarga, 0, ',', '.') }}</td> --}}
-                <td class="text-end">Rp {{ number_format($grandTotalReturn, 0, ',', '.') }}</td>
-                <td class="text-end">Rp {{ number_format($grandTotalDiskon, 0, ',', '.') }}</td>
-                <td class="text-end">Rp {{ number_format($grandTotalReturn, 0, ',', '.') }}</td>
+                <td colspan="4" class="text-end">TOTAL</td>
+                <td class="text-end">
+                    Rp {{ number_format($grandTotalHargaNormalReturn, 0, ',', '.') }}
+                </td>
+                <td class="text-end">
+                    Rp {{ number_format($grandTotalDiskon, 0, ',', '.') }}
+                </td>
+                <td class="text-end">
+                    Rp {{ number_format($grandTotalReturn, 0, ',', '.') }}
+                </td>
             </tr>
         </tfoot>
         @endif

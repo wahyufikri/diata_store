@@ -13,7 +13,8 @@ class DetailReturnCustomer extends Model
         'id_return_customer',
         'id_barang',
         'quantity',
-        'harga',
+        'harga_satuan',
+        'harga_jual',
         'subtotal',
     ];
 
