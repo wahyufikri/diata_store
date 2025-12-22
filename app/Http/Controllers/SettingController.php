@@ -13,7 +13,7 @@ class SettingController extends Controller
     public function index()
     {
         //
-        $setting = Setting::orderByDesc('id_Setting')->first();
+        $setting = Setting::orderByDesc('id_setting')->first();
         return view('content.setting.index', compact('setting'));
     }
 

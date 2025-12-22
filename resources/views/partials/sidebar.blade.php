@@ -159,8 +159,8 @@
                         <p>Pembelian</p>
                     </a>
                 </li>
-                <li class="nav-item {{ request()->routeIs('return_supplier.*') ? 'active' : '' }}">
-                    <a href="{{ route('return_supplier.index') }}">
+                <li class="nav-item {{ request()->routeIs('data_return_supplier.*') ? 'active' : '' }}">
+                    <a href="{{ route('data_return_supplier.index') }}">
                         <i class="fas fa-undo-alt"></i>
                         <p>Return Supplier</p>
                     </a>
