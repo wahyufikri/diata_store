@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Setting;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Http\Request;
 
 class SettingController extends Controller
@@ -34,10 +35,33 @@ class SettingController extends Controller
         $validated = $request->validate([
             'nama_toko' => ['required', 'string', 'max:30'],
             'alamat'    => ['required', 'string', 'max:255'],
+            'logo'      => 'nullable|mimes:jpg,jpeg,png,webp,gif,pdf|max:5120',
         ]);
 
-        Setting::create($validated);
+        $setting = Setting::orderByDesc('id_setting')->first();
 
+    // handle upload file logo (gambar/pdf)
+        if ($request->hasFile('logo')) {
+
+            // hapus file lama (kalau ada)
+            if ($setting && $setting->logo && Storage::disk('public')->exists($setting->logo)) {
+                Storage::disk('public')->delete($setting->logo);
+            }
+
+            // simpan file baru, ambil path untuk disimpan ke DB
+            $validated['logo'] = $request->file('logo')->store('logos', 'public');
+        } else {
+            // kalau tidak upload logo baru, jangan null-kan logo lama saat update
+            if ($setting) {
+                unset($validated['logo']);
+            }
+        }
+
+        if ($setting) {
+            $setting->update($validated);
+        } else {
+            Setting::create($validated);
+        }
         return redirect()
             ->route('setting.index')
             ->with('success', 'Setting toko berhasil disimpan.');
