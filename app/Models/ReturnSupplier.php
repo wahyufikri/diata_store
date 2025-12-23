@@ -18,7 +18,7 @@ class ReturnSupplier extends Model
         'total',
         'id_user'
 
-    ]; 
+    ];
 
     public function supplier(){
         return $this->belongsTo(Suplier::class, 'id_supplier', 'id_supplier');
