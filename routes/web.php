@@ -15,6 +15,7 @@ use App\Http\Controllers\DataMemberController;
 use App\Http\Controllers\KategoriBarangController;
 use App\Http\Controllers\BarangController;
 use App\Http\Controllers\CicilanController;
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DataTransPenjualanController;
 use App\Http\Controllers\InfoRokokController;
 use App\Http\Controllers\DataPembelianController;
@@ -32,6 +33,8 @@ use App\Http\Controllers\PembelianController;
 use App\Http\Controllers\PendapatanController;
 use App\Http\Controllers\PenjualanController;
 use App\Http\Controllers\TempDetailPenjualanController;
+use App\Http\Controllers\LaporanPembelianController;
+
 use Illuminate\Support\Facades\Route;
 
 // ==================== PUBLIC ROUTES ====================
@@ -48,9 +51,7 @@ Route::post('/tamu-sales-form', [TamuSalesController::class, 'submitForm'])
 // ==================== AUTHENTICATED ROUTES ====================
 Route::middleware(['auth'])->group(function () {
     // Dashboard
-    Route::get('/', function () {
-        return view('dashboard');
-    })->name('dashboard');
+    Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
 
     // Template Routes (for testing/development)
     Route::get('/form', function () {
@@ -271,20 +272,28 @@ Route::middleware(['auth', 'role:admin,kasir'])->group(function () {
     Route::get('/ajax/barang/search', [PembelianController::class, 'ajaxBarangSearch'])
         ->name('ajax.barang.search');
 
-    // Temp Detail Penjualan Routes
-    Route::prefix('temp-detail-penjualan')->group(function () {
-        Route::post('/add-item', [TempDetailPenjualanController::class, 'addItem'])
-            ->name('temp-detail-penjualan.addItem');
-        Route::post('/remove-item', [TempDetailPenjualanController::class, 'removeItem'])
-            ->name('temp-detail-penjualan.removeItem');
-        Route::post('/clear', [TempDetailPenjualanController::class, 'clear'])
-            ->name('temp-detail-penjualan.clear');
-        Route::get('/items', [TempDetailPenjualanController::class, 'items'])
-            ->name('temp-detail-penjualan.items');
-    });
+// Temp Detail Penjualan Routes
+Route::prefix('temp-detail-penjualan')->group(function () {
+    Route::post('/add-item', [TempDetailPenjualanController::class, 'addItem'])
+        ->name('temp-detail-penjualan.addItem');
 
+    Route::post('/remove-item', [TempDetailPenjualanController::class, 'removeItem'])
+        ->name('temp-detail-penjualan.removeItem');
+
+    Route::post('/clear', [TempDetailPenjualanController::class, 'clear'])
+        ->name('temp-detail-penjualan.clear');
+
+    Route::get('/items', [TempDetailPenjualanController::class, 'items'])
+        ->name('temp-detail-penjualan.items');
+    })->middleware('auth');
     Route::get('/select2/barang-kode', [BarangController::class, 'byKode'])->name('select2.barang.kode');
     Route::get('/select2/barang-nama', [BarangController::class, 'byNama'])->name('select2.barang.nama');
+
+Route::middleware(['auth'])->group(function () {
+    Route::get('/laporan/pembelian', [LaporanPembelianController::class, 'index'])->name('laporan.pembelian.index');
+    Route::get('/laporan/pembelian/detail', [LaporanPembelianController::class, 'detail'])->name('laporan.pembelian.detail');
+    Route::post('/laporan/pembelian/validasi', [LaporanPembelianController::class, 'updateValidasi'])->name('laporan.pembelian.validasi');
+    Route::get('/laporan/pembelian/pdf', [LaporanPembelianController::class, 'pdf'])->name('laporan.pembelian.pdf');
 });
 
 
@@ -310,3 +319,5 @@ Route::middleware(['auth', 'role:admin,kasir,spv'])->group(function () {
     // Catatan Kehadiran - Semua role
     // Route untuk catatan kehadiran bisa ditambahkan di sini
 });
+
+

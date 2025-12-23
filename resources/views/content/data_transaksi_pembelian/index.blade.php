@@ -56,8 +56,8 @@
                         <th>Tanggal</th>
                         <th>Supplier</th>
                         <th>Kasir</th>
-                        <th>Diskon (%)</th>
-                        <th>PPN (%)</th>
+                        <th>Sudah Bayar</th>
+                        <th>Belum Bayar</th>
                         <th width="15%">Action</th>
                     </tr>
                 </thead>
@@ -70,8 +70,8 @@
                             <td>{{ $item->tanggal }}</td>
                             <td>{{ $item->supplier->nama_supplier ?? '-' }}</td>
                             <td>{{ $item->user->name ?? '-' }}</td>
-                            <td>{{ $item->diskon }}%</td>
-                            <td>{{ $item->ppn }}%</td>
+                            <td>{{ $item->cicilan->where('keterangan', 'DP')->sum('jumlah_bayar'), 0, ',', '.' }}</td>
+                            <td>{{ $item->details->sum('sub_total') - $item->cicilan->sum('jumlah_bayar'), 0, ',', '.' }}</td>
                             <td>
                                 <div class="d-flex gap-1">
                                     <a href="{{ route('pembelian.detail', $item->id_pembelian) }}"
