@@ -2589,8 +2589,24 @@ namespace App\Models {
     /**
      * App\Models\DetailReturnSupplier
      *
+     * @property \Illuminate\Support\Carbon|null $updated_at
+     * @property \Illuminate\Support\Carbon|null $created_at
+     * @property float $subtotal
+     * @property float $harga
+     * @property mixed $qty
+     * @property mixed $id_barang
+     * @property mixed $id_return_supplier
+     * @property int $id_dtl_return_supplier
      * @property-read \App\Models\ReturnSupplier $returnSupplier
      * @property-read \App\Models\Barang $barang
+     * @method static \Illuminate\Database\Eloquent\Builder<DetailReturnSupplier>|DetailReturnSupplier whereIdDtlReturnSupplier($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<DetailReturnSupplier>|DetailReturnSupplier whereIdReturnSupplier($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<DetailReturnSupplier>|DetailReturnSupplier whereIdBarang($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<DetailReturnSupplier>|DetailReturnSupplier whereQty($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<DetailReturnSupplier>|DetailReturnSupplier whereHarga($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<DetailReturnSupplier>|DetailReturnSupplier whereSubtotal($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<DetailReturnSupplier>|DetailReturnSupplier whereCreatedAt($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<DetailReturnSupplier>|DetailReturnSupplier whereUpdatedAt($value)
      * @method static \Illuminate\Database\Eloquent\Builder<DetailReturnSupplier>|DetailReturnSupplier newModelQuery()
      * @method static \Illuminate\Database\Eloquent\Builder<DetailReturnSupplier>|DetailReturnSupplier newQuery()
      * @method static \Illuminate\Database\Eloquent\Builder<DetailReturnSupplier>|DetailReturnSupplier query()
