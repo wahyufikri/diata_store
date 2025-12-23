@@ -12,7 +12,7 @@
 
         <div class="card-body">
 
-            <form action="{{ route('setting.store') }}" method="POST" class="mt-3">
+            <form action="{{ route('setting.store') }}" method="POST" class="mt-3" enctype="multipart/form-data">
                 @csrf
 
                 <div class="mb-3 row">
@@ -49,10 +49,49 @@
                     </div>
                 </div>
 
+                <div class="mb-3 row">
+                    <label for="logo" class="col-sm-2 col-form-label fw-bold">Logo (Gambar/PDF)</label>
+                    <div class="col-sm-10">
+
+                        @if (!empty($setting?->logo))
+                            @php
+                                $ext = strtolower(pathinfo($setting->logo, PATHINFO_EXTENSION));
+                                $url = asset('storage/' . $setting->logo);
+                            @endphp
+
+                            <div class="mb-2">
+                                @if (in_array($ext, ['jpg','jpeg','png','webp','gif']))
+                                    <img src="{{ $url }}" alt="Logo" style="height:70px; object-fit:contain;">
+                                @elseif ($ext === 'pdf')
+                                    <a href="{{ $url }}" target="_blank" class="btn btn-sm btn-outline-primary">
+                                        Lihat PDF Logo
+                                    </a>
+                                @else
+                                    <a href="{{ $url }}" target="_blank">Buka file</a>
+                                @endif
+                            </div>
+                        @endif
+
+                        <input
+                            type="file"
+                            id="logo"
+                            name="logo"
+                            class="form-control @error('logo') is-invalid @enderror"
+                            accept="image/*,.pdf"
+                        >
+                        <small class="text-muted">Format: jpg/png/webp/gif/pdf, max 5MB</small>
+
+                        @error('logo')
+                            <div><small class="text-danger">{{ $message }}</small></div>
+                        @enderror
+                    </div>
+                </div>
+
                 <button type="submit" class="btn btn-primary">
                     Simpan
                 </button>
             </form>
+
         </div>
     </div>
 @endsection

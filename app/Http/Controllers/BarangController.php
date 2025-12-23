@@ -59,6 +59,7 @@ class BarangController extends Controller
                                 <i class="fa fa-eye"></i>
                             </a>';
 
+                    if (hasRole(['admin']))
                     $button .=
                         '<a href="' .
                         route('barang.edit', $data->id_barang) .
@@ -67,6 +68,7 @@ class BarangController extends Controller
                                 <i class="fa fa-pen"></i>
                             </a>';
 
+                    if (hasRole(['admin']))
                     $button .=
                         '<form action="' .
                         route('barang.destroy', $data->id_barang) .

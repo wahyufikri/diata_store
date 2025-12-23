@@ -102,7 +102,9 @@
             </div>
 
             <div class="card-action">
+                @if (hasRole(['admin']))
                 <a href="{{ route('barang.edit', $dataBarang->id_barang) }}" class="btn btn-success">Edit</a>
+                @endif
                 <a href="{{ route('barang.index') }}" class="btn btn-danger">Kembali</a>
             </div>
         </div>
