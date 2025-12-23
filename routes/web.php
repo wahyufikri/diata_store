@@ -250,6 +250,9 @@ Route::prefix('temp-detail-penjualan')->group(function () {
 
     Route::get('/items', [TempDetailPenjualanController::class, 'items'])
         ->name('temp-detail-penjualan.items');
+
+    Route::post('/nota', [PenjualanController::class, 'previewNota'])
+        ->name('trigger-nota');
 })->middleware('auth');
 Route::get('/select2/barang-kode', [Select2Controller::class, 'byKode'])->name('select2.barang.kode');
 Route::get('/select2/barang-nama', [Select2Controller::class, 'byNama'])->name('select2.barang.nama');
