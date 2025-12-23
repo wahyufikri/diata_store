@@ -29,6 +29,7 @@ use App\Http\Controllers\PengelolaanModalController;
 use App\Http\Controllers\ReturnCustomerController;
 use App\Http\Controllers\ReturnSupplierController;
 use App\Http\Controllers\PembelianController;
+use App\Http\Controllers\PendapatanController;
 use App\Http\Controllers\PenjualanController;
 use App\Http\Controllers\TempDetailPenjualanController;
 use Illuminate\Support\Facades\Route;
@@ -115,14 +116,15 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::put('/buku-kas/keluar/update/{id}', [KasKeluarController::class, 'update'])->name('kas-keluar.update');
     Route::delete('/buku-kas/keluar/destroy/{id}', [KasKeluarController::class, 'destroy'])->name('kas-keluar.delete');
 
+    // Laporan Pendapatan
+    Route::get('/laporan-pendapatan', [PendapatanController::class, 'index'])->name('pendapatan.index');
+    Route::get('laporan-pendapatan/cetak', [PendapatanController::class, 'cetak'])->name('pendapatan.cetak');
+
     // Backup - Admin only
     // Route untuk backup bisa ditambahkan di sini
 
     // Log Activity - Admin only
     // Route untuk log activity bisa ditambahkan di sini
-
-    // Laporan - Admin only
-    // Route Laporan bisa ditambahkan di sini
 });
 
 // ==================== KASIR ONLY ROUTES ====================
@@ -238,6 +240,8 @@ Route::middleware(['auth', 'role:admin,kasir'])->group(function () {
         Route::post('/cart/clear', [ReturnSupplierController::class, 'cartClear'])->name('cart.clear');
         Route::post('/store', [ReturnSupplierController::class, 'store'])->name('store');
         Route::post('/cancel', [ReturnSupplierController::class, 'cancel'])->name('cancel');
+        Route::get('/supplier/search', [ReturnSupplierController::class, 'searchSupplier'])->name('supplier.search');
+        Route::get('/{id}', [ReturnSupplierController::class, 'show'])->whereNumber('id')->name('show');
     });
 
     Route::prefix('data-return-supplier')->name('data_return_supplier.')->group(function () {
@@ -245,7 +249,6 @@ Route::middleware(['auth', 'role:admin,kasir'])->group(function () {
         Route::delete('/{id}', [DataReturnSupplierController::class, 'destroy'])->name('destroy');
         Route::get('/print', [DataReturnSupplierController::class, 'print'])->name('print');
     });
-    Route::resource('data_return_supplier', DataReturnSupplierController::class);
 
     // Transaksi Return Customer
     Route::get('/return', [ReturnCustomerController::class, 'create'])->name('return.create');

@@ -366,7 +366,6 @@ class ReturnSupplierController extends Controller
             session()->forget($this->draftKey);
         });
 
-        return redirect()->route('data_return_supplier.index')->with('success', 'Transaksi berhasil disimpan');
+        return redirect()->route('return_supplier.index')->with('success', 'Transaksi berhasil disimpan');
     }
 }
-
