@@ -130,9 +130,9 @@
                         <td>Rp {{ number_format($item['subtotal']) }}</td>
                         <td>
                             <a href="{{ route('return.removeItem', $i) }}"
-                               class="btn btn-danger btn-sm"
-                               onclick="return confirm('Hapus item ini?')">
-                                <i class="fa fa-trash"></i>
+                                class="btn btn-danger btn-sm"
+                                onclick="confirmDeleteItem(event, this)">
+                                    <i class="fa fa-trash"></i>
                             </a>
                         </td>
                     </tr>
@@ -155,8 +155,13 @@
                 </button>
 
                 <a href="{{ route('return.clearItems') }}"
-                   class="btn btn-danger">
-                    Batal
+                    class="btn btn-danger"
+                    onclick="confirmCancel(event, '{{ route('return.clearItems') }}')">
+                        Batal
+                </a>
+
+                <a href="{{ url('/data_return_customer') }}" class="btn" style="background:#6c757d;color:white;">
+                    Kembali
                 </a>
             </div>
         </form>
