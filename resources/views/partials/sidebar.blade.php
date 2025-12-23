@@ -81,7 +81,10 @@
                 </li>
 
                 <li class="nav-item {{ request()->routeIs('return_supplier.*') ? 'active' : '' }}">
-                    <a href="{{ route('return_supplier.index') }}"><i class="fas fa-redo-alt"></i><p>Return Supplier</p></a>
+                    <a href="{{ route('data_return_supplier.index') }}">
+                        <i class="fas fa-redo-alt"></i>
+                        <p>Data Return Supplier</p>
+                    </a>
                 </li>
                 @endif
 
