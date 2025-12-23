@@ -15,6 +15,7 @@ use App\Http\Controllers\DataMemberController;
 use App\Http\Controllers\KategoriBarangController;
 use App\Http\Controllers\BarangController;
 use App\Http\Controllers\CicilanController;
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DataTransPenjualanController;
 use App\Http\Controllers\InfoRokokController;
 use App\Http\Controllers\DataPembelianController;
@@ -47,9 +48,7 @@ Route::post('/tamu-sales-form', [TamuSalesController::class, 'submitForm'])
 // ==================== AUTHENTICATED ROUTES ====================
 Route::middleware(['auth'])->group(function () {
     // Dashboard
-    Route::get('/', function () {
-        return view('dashboard');
-    })->name('dashboard');
+    Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
 
     // Template Routes (for testing/development)
     Route::get('/form', function () {
