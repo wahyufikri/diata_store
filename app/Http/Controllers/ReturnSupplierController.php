@@ -57,7 +57,7 @@ class ReturnSupplierController extends Controller
         $cart  = session($this->cartKey, []);
         $subtotal = array_sum(array_map(fn($x) => (float)$x['subtotal'], $cart));
 
-        $suppliers = Suplier::orderBy('nama_supplier')->get(); // ✅ wajib
+        $suppliers = Suplier::orderBy('nama_supplier')->get(); 
 
         return view('content.return_supplier.create', compact('draft', 'cart', 'subtotal', 'suppliers'));
     }
@@ -67,7 +67,7 @@ class ReturnSupplierController extends Controller
         $data = ReturnSupplier::with(['supplier', 'details.barang'])
             ->findOrFail($id);
 
-        return view('content.return_supplier.show', compact('data'));
+        return view('content.data_return_supplier.index', compact('data'));
     }
 
     public function searchSupplier(Request $request)
@@ -104,7 +104,6 @@ class ReturnSupplierController extends Controller
             ->orderBy('tanggal', 'desc')
             ->limit(10)
             ->get(['id_pembelian', 'no_nota', 'id_supplier', 'tanggal']);
-
         return response()->json($rows);
     }
 
@@ -366,7 +365,6 @@ class ReturnSupplierController extends Controller
             session()->forget($this->draftKey);
         });
 
-        return redirect()->route('data_return_supplier.index')->with('success', 'Transaksi berhasil disimpan');
+        return redirect()->route('return_supplier.index')->with('success', 'Transaksi berhasil disimpan');
     }
 }
-

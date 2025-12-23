@@ -69,7 +69,7 @@
                 <li class="nav-section"><h4 class="text-section">Data Transaksi</h4></li>
 
                 <li class="nav-item {{ request()->routeIs('data-penjualan.*') ? 'active' : '' }}">
-                    <a href="/data-penjualan"><i class="fas fa-file-invoice"></i><p>Data Penjualan</p></a>
+                    <a href="/data-penjualan"><i class="fas fa-shopping-cart"></i><p>Data Penjualan</p></a>
                 </li>
 
                 <li class="nav-item {{ request()->routeIs('data-pembelian.*') ? 'active' : '' }}">
@@ -80,25 +80,8 @@
                     <a href="/data_return_customer"><i class="fas fa-undo-alt"></i><p>Return Customer</p></a>
                 </li>
 
-                <li class="nav-item {{ request()->routeIs('return_supplier.*') ? 'active' : '' }}">
-                    <a href="{{ route('return_supplier.index') }}"><i class="fas fa-redo-alt"></i><p>Return Supplier</p></a>
-                </li>
-                @endif
-
-
-
-                {{-- ================= STOK & INVENTORI ================= --}}
-
-
-                @if(hasRole(['admin']))
-                <li class="nav-section"><h4 class="text-section">Stok & Inventori</h4></li>
-
-                <li class="nav-item {{ request()->routeIs('stok.*') ? 'active' : '' }}">
-                    <a href="{{ route('stok.index') }}"><i class="fas fa-warehouse"></i><p>Stok Barang</p></a>
-                </li>
-
-                <li class="nav-item {{ request()->routeIs('pengelolaan_modal.*') ? 'active' : '' }}">
-                    <a href="/pengelolaan_modal"><i class="fas fa-money-bill-wave"></i><p>Modal</p></a>
+                <li class="nav-item {{ request()->routeIs('data_return_supplier.*') ? 'active' : '' }}">
+                    <a href="{{ route('data_return_supplier.index') }}"><i class="fas fa-redo-alt"></i><p>Return Supplier</p></a>
                 </li>
                 @endif
 
@@ -117,6 +100,30 @@
                 @if(hasRole(['admin','kasir']))
                 <li class="nav-item {{ request()->routeIs('biaya-lainnya.*') ? 'active' : '' }}">
                     <a href="/biaya-lainnya"><i class="fas fa-coins"></i><p>Biaya Lainnya</p></a>
+                </li>
+                @endif
+
+                {{-- ================= LAPORAN ================= --}}
+
+                @if(hasRole(['admin']))
+                <li class="nav-section"><h4 class="text-section">Laporan</h4></li>
+
+                <li class="nav-item {{ request()->routeIs('laporan-pendapatan.*') ? 'active' : '' }}">
+                    <a href="/laporan-pendapatan"><i class="fas fa-file-invoice"></i><p>Laporan Pendapatan</p></a>
+                </li>
+                @endif
+
+                {{-- ================= STOK & INVENTORI ================= --}}
+
+                @if(hasRole(['admin']))
+                <li class="nav-section"><h4 class="text-section">Stok & Inventori</h4></li>
+
+                <li class="nav-item {{ request()->routeIs('stok.*') ? 'active' : '' }}">
+                    <a href="{{ route('stok.index') }}"><i class="fas fa-warehouse"></i><p>Stok Barang</p></a>
+                </li>
+
+                <li class="nav-item {{ request()->routeIs('pengelolaan_modal.*') ? 'active' : '' }}">
+                    <a href="/pengelolaan_modal"><i class="fas fa-money-bill-wave"></i><p>Modal</p></a>
                 </li>
                 @endif
 
