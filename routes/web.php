@@ -154,7 +154,9 @@ Route::prefix('return-supplier')->name('return_supplier.')->group(function () {
     Route::post('/cart/clear', [ReturnSupplierController::class, 'cartClear'])->name('cart.clear');
     Route::post('/store', [ReturnSupplierController::class, 'store'])->name('store');
     Route::post('/cancel', [ReturnSupplierController::class, 'cancel'])->name('cancel');
-});
+    Route::get('/supplier/search', [ReturnSupplierController::class, 'searchSupplier'])->name('supplier.search');
+    Route::get('/{id}', [ReturnSupplierController::class, 'show'])->whereNumber('id')->name('show');}
+);
 Route::get('/supplier/search', [ReturnSupplierController::class, 'searchSupplier'])->name('supplier.search');
 
 Route::middleware('auth')->prefix('data-return-supplier')->name('data_return_supplier.')->group(function () {
