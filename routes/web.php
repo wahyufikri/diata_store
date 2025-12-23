@@ -39,6 +39,8 @@ use App\Http\Controllers\PembelianController;
 
 use App\Http\Controllers\PenjualanController;
 use App\Http\Controllers\TempDetailPenjualanController;
+use App\Http\Controllers\LaporanPembelianController;
+
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -258,3 +260,13 @@ Route::get('/select2/barang-nama', [BarangController::class, 'byNama'])->name('s
 //     Route::get('/', [PembelianController::class, 'index'])->name('index');
 //     Route::get('/{id}', [PembelianController::class, 'show'])->name('show');
 // });
+
+
+
+
+Route::middleware(['auth'])->group(function () {
+    Route::get('/laporan/pembelian', [LaporanPembelianController::class, 'index'])->name('laporan.pembelian.index');
+    Route::get('/laporan/pembelian/detail', [LaporanPembelianController::class, 'detail'])->name('laporan.pembelian.detail');
+    Route::post('/laporan/pembelian/validasi', [LaporanPembelianController::class, 'updateValidasi'])->name('laporan.pembelian.validasi');
+    Route::get('/laporan/pembelian/pdf', [LaporanPembelianController::class, 'pdf'])->name('laporan.pembelian.pdf');
+});
