@@ -1306,10 +1306,12 @@ namespace App\Models {
      * @property float $subtotal
      * @property float $harga
      * @property mixed $quantity
+     * @property mixed $id_barang
      * @property mixed $id_return_customer
-     * @property mixed $id
-     * @method static \Illuminate\Database\Eloquent\Builder<DataReturnCustomers>|DataReturnCustomers whereId($value)
+     * @property int $id_dtl_return_customer
+     * @method static \Illuminate\Database\Eloquent\Builder<DataReturnCustomers>|DataReturnCustomers whereIdDtlReturnCustomer($value)
      * @method static \Illuminate\Database\Eloquent\Builder<DataReturnCustomers>|DataReturnCustomers whereIdReturnCustomer($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<DataReturnCustomers>|DataReturnCustomers whereIdBarang($value)
      * @method static \Illuminate\Database\Eloquent\Builder<DataReturnCustomers>|DataReturnCustomers whereQuantity($value)
      * @method static \Illuminate\Database\Eloquent\Builder<DataReturnCustomers>|DataReturnCustomers whereHarga($value)
      * @method static \Illuminate\Database\Eloquent\Builder<DataReturnCustomers>|DataReturnCustomers whereSubtotal($value)
@@ -1620,6 +1622,7 @@ namespace App\Models {
      *
      * @property \Illuminate\Support\Carbon|null $updated_at
      * @property \Illuminate\Support\Carbon|null $created_at
+     * @property bool $is_valid
      * @property float $sub_total
      * @property float $diskon
      * @property float $harga_beli
@@ -1636,6 +1639,7 @@ namespace App\Models {
      * @method static \Illuminate\Database\Eloquent\Builder<DetailPembelian>|DetailPembelian whereHargaBeli($value)
      * @method static \Illuminate\Database\Eloquent\Builder<DetailPembelian>|DetailPembelian whereDiskon($value)
      * @method static \Illuminate\Database\Eloquent\Builder<DetailPembelian>|DetailPembelian whereSubTotal($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<DetailPembelian>|DetailPembelian whereIsValid($value)
      * @method static \Illuminate\Database\Eloquent\Builder<DetailPembelian>|DetailPembelian whereCreatedAt($value)
      * @method static \Illuminate\Database\Eloquent\Builder<DetailPembelian>|DetailPembelian whereUpdatedAt($value)
      * @method static \Illuminate\Database\Eloquent\Builder<DetailPembelian>|DetailPembelian newModelQuery()
@@ -2269,12 +2273,14 @@ namespace App\Models {
      * @property float $subtotal
      * @property float $harga
      * @property mixed $quantity
+     * @property mixed $id_barang
      * @property mixed $id_return_customer
-     * @property int $id
+     * @property mixed $id_dtl_return_customer
      * @property-read \App\Models\ReturnCustomer $returnCustomer
      * @property-read \App\Models\Barang $barang
-     * @method static \Illuminate\Database\Eloquent\Builder<DetailReturnCustomer>|DetailReturnCustomer whereId($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<DetailReturnCustomer>|DetailReturnCustomer whereIdDtlReturnCustomer($value)
      * @method static \Illuminate\Database\Eloquent\Builder<DetailReturnCustomer>|DetailReturnCustomer whereIdReturnCustomer($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<DetailReturnCustomer>|DetailReturnCustomer whereIdBarang($value)
      * @method static \Illuminate\Database\Eloquent\Builder<DetailReturnCustomer>|DetailReturnCustomer whereQuantity($value)
      * @method static \Illuminate\Database\Eloquent\Builder<DetailReturnCustomer>|DetailReturnCustomer whereHarga($value)
      * @method static \Illuminate\Database\Eloquent\Builder<DetailReturnCustomer>|DetailReturnCustomer whereSubtotal($value)
@@ -3233,10 +3239,14 @@ namespace App\Models {
      * @property string|null $keterangan
      * @property float $jumlah_pengeluaran
      * @property string $tanggal
+     * @property mixed $id_lainnya
+     * @property mixed $id_cicilan
      * @property int $id
      * @property-read \App\Models\CicilanPembayaran $cicilan
      * @property-read \App\Models\BiayaLainnya $biaya_lainnya
      * @method static \Illuminate\Database\Eloquent\Builder<KasKeluar>|KasKeluar whereId($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<KasKeluar>|KasKeluar whereIdCicilan($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<KasKeluar>|KasKeluar whereIdLainnya($value)
      * @method static \Illuminate\Database\Eloquent\Builder<KasKeluar>|KasKeluar whereTanggal($value)
      * @method static \Illuminate\Database\Eloquent\Builder<KasKeluar>|KasKeluar whereJumlahPengeluaran($value)
      * @method static \Illuminate\Database\Eloquent\Builder<KasKeluar>|KasKeluar whereKeterangan($value)
@@ -3550,9 +3560,11 @@ namespace App\Models {
      * @property string|null $keterangan
      * @property float $jumlah_penerimaan
      * @property string $tanggal
+     * @property mixed $id_penjualan
      * @property int $id
      * @property-read \App\Models\Penjualan $penjualan
      * @method static \Illuminate\Database\Eloquent\Builder<KasMasuk>|KasMasuk whereId($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<KasMasuk>|KasMasuk whereIdPenjualan($value)
      * @method static \Illuminate\Database\Eloquent\Builder<KasMasuk>|KasMasuk whereTanggal($value)
      * @method static \Illuminate\Database\Eloquent\Builder<KasMasuk>|KasMasuk whereJumlahPenerimaan($value)
      * @method static \Illuminate\Database\Eloquent\Builder<KasMasuk>|KasMasuk whereKeterangan($value)
@@ -4493,7 +4505,19 @@ namespace App\Models {
     /**
      * App\Models\KritikSaran
      *
+     * @property \Illuminate\Support\Carbon|null $updated_at
+     * @property \Illuminate\Support\Carbon|null $created_at
+     * @property mixed $created_by
+     * @property string|null $saran
+     * @property string|null $kritik
+     * @property int $id_kritik_saran
      * @property-read \App\Models\User $user
+     * @method static \Illuminate\Database\Eloquent\Builder<KritikSaran>|KritikSaran whereIdKritikSaran($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<KritikSaran>|KritikSaran whereKritik($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<KritikSaran>|KritikSaran whereSaran($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<KritikSaran>|KritikSaran whereCreatedBy($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<KritikSaran>|KritikSaran whereCreatedAt($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<KritikSaran>|KritikSaran whereUpdatedAt($value)
      * @method static \Illuminate\Database\Eloquent\Builder<KritikSaran>|KritikSaran newModelQuery()
      * @method static \Illuminate\Database\Eloquent\Builder<KritikSaran>|KritikSaran newQuery()
      * @method static \Illuminate\Database\Eloquent\Builder<KritikSaran>|KritikSaran query()
@@ -6072,10 +6096,14 @@ namespace App\Models {
      *
      * @property \Illuminate\Support\Carbon|null $updated_at
      * @property \Illuminate\Support\Carbon|null $created_at
-     * @property float|null $diskon
+     * @property float $kembalian
+     * @property float $jumlah_bayar
+     * @property float $total_pembayaran
+     * @property float|null $diskon_rupiah
+     * @property float $sub_total_pembayaran
+     * @property float|null $diskon_persen
      * @property mixed $id_ktg_pembayaran
      * @property mixed $id_member
-     * @property mixed $id_barang
      * @property string $tanggal
      * @property string $no_nota
      * @property mixed $id_user
@@ -6093,10 +6121,14 @@ namespace App\Models {
      * @method static \Illuminate\Database\Eloquent\Builder<Penjualan>|Penjualan whereIdUser($value)
      * @method static \Illuminate\Database\Eloquent\Builder<Penjualan>|Penjualan whereNoNota($value)
      * @method static \Illuminate\Database\Eloquent\Builder<Penjualan>|Penjualan whereTanggal($value)
-     * @method static \Illuminate\Database\Eloquent\Builder<Penjualan>|Penjualan whereIdBarang($value)
      * @method static \Illuminate\Database\Eloquent\Builder<Penjualan>|Penjualan whereIdMember($value)
      * @method static \Illuminate\Database\Eloquent\Builder<Penjualan>|Penjualan whereIdKtgPembayaran($value)
-     * @method static \Illuminate\Database\Eloquent\Builder<Penjualan>|Penjualan whereDiskon($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<Penjualan>|Penjualan whereDiskonPersen($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<Penjualan>|Penjualan whereSubTotalPembayaran($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<Penjualan>|Penjualan whereDiskonRupiah($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<Penjualan>|Penjualan whereTotalPembayaran($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<Penjualan>|Penjualan whereJumlahBayar($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<Penjualan>|Penjualan whereKembalian($value)
      * @method static \Illuminate\Database\Eloquent\Builder<Penjualan>|Penjualan whereCreatedAt($value)
      * @method static \Illuminate\Database\Eloquent\Builder<Penjualan>|Penjualan whereUpdatedAt($value)
      * @method static \Illuminate\Database\Eloquent\Builder<Penjualan>|Penjualan newModelQuery()
@@ -6717,18 +6749,20 @@ namespace App\Models {
      *
      * @property \Illuminate\Support\Carbon|null $updated_at
      * @property \Illuminate\Support\Carbon|null $created_at
+     * @property float $total_return
      * @property string $tanggal
-     * @property mixed $id_barang
-     * @property string $no_nota
+     * @property mixed $id_penjualan
+     * @property mixed $id_user
      * @property int $id_return_customer
      * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\DetailReturnCustomer> $detailReturnCustomers
      * @property-read int|null $detailReturnCustomers_count
      * @property-read \App\Models\User $user
      * @property-read \App\Models\Penjualan $penjualan
      * @method static \Illuminate\Database\Eloquent\Builder<ReturnCustomer>|ReturnCustomer whereIdReturnCustomer($value)
-     * @method static \Illuminate\Database\Eloquent\Builder<ReturnCustomer>|ReturnCustomer whereNoNota($value)
-     * @method static \Illuminate\Database\Eloquent\Builder<ReturnCustomer>|ReturnCustomer whereIdBarang($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<ReturnCustomer>|ReturnCustomer whereIdUser($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<ReturnCustomer>|ReturnCustomer whereIdPenjualan($value)
      * @method static \Illuminate\Database\Eloquent\Builder<ReturnCustomer>|ReturnCustomer whereTanggal($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<ReturnCustomer>|ReturnCustomer whereTotalReturn($value)
      * @method static \Illuminate\Database\Eloquent\Builder<ReturnCustomer>|ReturnCustomer whereCreatedAt($value)
      * @method static \Illuminate\Database\Eloquent\Builder<ReturnCustomer>|ReturnCustomer whereUpdatedAt($value)
      * @method static \Illuminate\Database\Eloquent\Builder<ReturnCustomer>|ReturnCustomer newModelQuery()
@@ -7674,14 +7708,12 @@ namespace App\Models {
      *
      * @property \Illuminate\Support\Carbon|null $updated_at
      * @property \Illuminate\Support\Carbon|null $created_at
-     * @property string|null $logo
      * @property string $alamat
      * @property string $nama_toko
      * @property int $id_setting
      * @method static \Illuminate\Database\Eloquent\Builder<Setting>|Setting whereIdSetting($value)
      * @method static \Illuminate\Database\Eloquent\Builder<Setting>|Setting whereNamaToko($value)
      * @method static \Illuminate\Database\Eloquent\Builder<Setting>|Setting whereAlamat($value)
-     * @method static \Illuminate\Database\Eloquent\Builder<Setting>|Setting whereLogo($value)
      * @method static \Illuminate\Database\Eloquent\Builder<Setting>|Setting whereCreatedAt($value)
      * @method static \Illuminate\Database\Eloquent\Builder<Setting>|Setting whereUpdatedAt($value)
      * @method static \Illuminate\Database\Eloquent\Builder<Setting>|Setting newModelQuery()
@@ -8303,10 +8335,10 @@ namespace App\Models {
      *
      * @property \Illuminate\Support\Carbon|null $updated_at
      * @property \Illuminate\Support\Carbon|null $created_at
-     * @property string $npwp
-     * @property string $noizin_pt
+     * @property string|null $npwp
+     * @property string|null $noizin_pt
      * @property string $notelp_supplier
-     * @property string $alamat
+     * @property string|null $alamat
      * @property string $notelp_sales
      * @property string $nama_sales
      * @property string $nama_supplier
@@ -8945,7 +8977,27 @@ namespace App\Models {
     /**
      * App\Models\TempDetailPenjualan
      *
+     * @property \Illuminate\Support\Carbon|null $updated_at
+     * @property \Illuminate\Support\Carbon|null $created_at
+     * @property mixed $subtotal
+     * @property float $diskon
+     * @property mixed $harga_jual
+     * @property mixed $qty
+     * @property mixed $id_barang
+     * @property string $cart_key
+     * @property mixed $id_user
+     * @property int $id_temp_detail
      * @property-read \App\Models\Barang $barang
+     * @method static \Illuminate\Database\Eloquent\Builder<TempDetailPenjualan>|TempDetailPenjualan whereIdTempDetail($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<TempDetailPenjualan>|TempDetailPenjualan whereIdUser($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<TempDetailPenjualan>|TempDetailPenjualan whereCartKey($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<TempDetailPenjualan>|TempDetailPenjualan whereIdBarang($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<TempDetailPenjualan>|TempDetailPenjualan whereQty($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<TempDetailPenjualan>|TempDetailPenjualan whereHargaJual($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<TempDetailPenjualan>|TempDetailPenjualan whereDiskon($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<TempDetailPenjualan>|TempDetailPenjualan whereSubtotal($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<TempDetailPenjualan>|TempDetailPenjualan whereCreatedAt($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<TempDetailPenjualan>|TempDetailPenjualan whereUpdatedAt($value)
      * @method static \Illuminate\Database\Eloquent\Builder<TempDetailPenjualan>|TempDetailPenjualan newModelQuery()
      * @method static \Illuminate\Database\Eloquent\Builder<TempDetailPenjualan>|TempDetailPenjualan newQuery()
      * @method static \Illuminate\Database\Eloquent\Builder<TempDetailPenjualan>|TempDetailPenjualan query()
