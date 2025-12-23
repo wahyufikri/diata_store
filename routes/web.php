@@ -247,7 +247,7 @@ Route::prefix('return-supplier')->name('return_supplier.')->group(function () {
 
     Route::get('/select2/barang-kode', [BarangController::class, 'byKode'])->name('select2.barang.kode');
     Route::get('/select2/barang-nama', [BarangController::class, 'byNama'])->name('select2.barang.nama');
-});
+
 
 
 // ==================== ADMIN, KASIR & SPV ROUTES ====================
