@@ -17,6 +17,7 @@ class DetailUser extends Model
         'jenis_kelamin',
         'no_telp',
         'alamat',
+        'last_modal_date'
     ];
 
     public function user()

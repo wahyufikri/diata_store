@@ -18,6 +18,7 @@
                 </div>
 
                 {{-- ROW 2 : TOOLBAR --}}
+                @if (hasRole(['admin','kasir']))
                 <div class="row g-2 align-items-center">
 
                     {{-- KIRI: IMPORT --}}
@@ -55,6 +56,7 @@
                     </div>
 
                 </div>
+                @endif
 
             </div>
         </div>
