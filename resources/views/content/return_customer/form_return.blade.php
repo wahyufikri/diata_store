@@ -5,135 +5,163 @@
     <div class="card-header">
         <h4 class="card-title">Return Customer</h4>
     </div>
+
     <div class="card-body">
         <form method="POST" action="{{ route('return.store') }}">
             @csrf
 
+            {{-- =======================
+                NO NOTA & TANGGAL
+            ======================= --}}
             <div class="row">
                 <div class="col-md-4">
-                    <label>No Nota Penjualan</label><span class="text-danger">*</span>
-                    <select name="no_nota" id="no_nota" class="form-control select2-nota @error('no_nota') is-invalid @enderror" required>
+                    <label>No Nota Penjualan <span class="text-danger">*</span></label>
+                    <select id="no_nota"
+                            name="no_nota"
+                            class="form-control select2-nota"
+                            required>
                         @if(session('penjualan_data'))
-                            @php $pData = session('penjualan_data'); @endphp
-                            <option value="{{ $pData['no_nota'] }}" selected>
-                                {{ $pData['no_nota'] }} - {{ $pData['tanggal'] }} ({{ $pData['member'] }})
+                            @php $p = session('penjualan_data'); @endphp
+                            <option selected>
+                                {{ $p['no_nota'] }} - {{ $p['tanggal'] }} ({{ $p['member'] }})
                             </option>
                         @else
                             <option value="">-- Pilih No Nota --</option>
                         @endif
                     </select>
-                    <input type="hidden" id="id_penjualan" name="id_penjualan" value="{{ session('id_penjualan_selected') }}">
-                    @error('no_nota')
-                        <div class="invalid-feedback">{{ $message }}</div>
-                    @enderror
+
+                    <input type="hidden"
+                           name="id_penjualan"
+                           id="id_penjualan"
+                           value="{{ session('id_penjualan_selected') }}">
                 </div>
 
                 <div class="col-md-4">
-                    <label>Tanggal</label><span class="text-danger">*</span>
-                    <input type="date" name="tanggal"
+                    <label>Tanggal <span class="text-danger">*</span></label>
+                    <input type="date"
+                           name="tanggal"
                            value="{{ date('Y-m-d') }}"
-                           class="form-control @error('tanggal') is-invalid @enderror" required>
+                           class="form-control"
+                           required>
                 </div>
             </div>
 
-            <hr class="my-4">
+            <hr>
 
-            <div class="row my-3">
+            {{-- =======================
+                INPUT BARANG
+            ======================= --}}
+            <div class="row align-items-end">
                 <div class="col-md-3">
                     <label>Kode Barang</label>
-                    <input type="text" id="kode_barang" class="form-control @error('kode_barang') is-invalid @enderror" {{ session('id_penjualan_selected') ? '' : 'disabled' }}>
-                    @error('kode_barang')
-                        <div class="invalid-feedback">
-                            {{ $message }}
-                        </div>
-                    @enderror
+                    <input type="text"
+                           id="kode_barang"
+                           class="form-control"
+                           {{ session('id_penjualan_selected') ? '' : 'disabled' }}>
                 </div>
 
                 <div class="col-md-3">
                     <label>Nama Barang</label>
-                    <select id="nama_barang" class="form-control select2-barang @error('nama_barang') is-invalid @enderror" {{ session('id_penjualan_selected') ? '' : 'disabled' }}>
+                    <select id="nama_barang"
+                            class="form-control select2-barang"
+                            {{ session('id_penjualan_selected') ? '' : 'disabled' }}>
                         <option value="">Pilih Barang</option>
                     </select>
-                    @error('nama_barang')
-                        <div class="invalid-feedback">
-                            {{ $message }}
-                        </div>
-                    @enderror
                 </div>
 
-                <div class="col-md-1">
+                <div class="col-md-2">
                     <label>Qty Jual</label>
-                    <input type="text" id="qty_jual" class="form-control @error('qty_jual') is-invalid @enderror" readonly>
-                    @error('qty_jual')
-                        <div class="invalid-feedback">
-                            {{ $message }}
-                        </div>
-                    @enderror
+                    <input type="text"
+                           id="qty_jual"
+                           class="form-control"
+                           readonly>
                 </div>
 
-                <div class="col-md-1">
+                <div class="col-md-2">
                     <label>Qty Return</label>
-                    <input type="number" id="qty" class="form-control @error('qty') is-invalid @enderror" min="1" {{ session('id_penjualan_selected') ? '' : 'disabled' }}>
-                    @error('qty')
-                        <div class="invalid-feedback">
-                            {{ $message }}
-                        </div>
-                    @enderror
+                    <input type="number"
+                           id="qty"
+                           class="form-control"
+                           min="1"
+                           {{ session('id_penjualan_selected') ? '' : 'disabled' }}>
                 </div>
 
-                <div class="col-md-3 mt-4 d-flex gap-2">
-                    <button type="button" id="btnTambah" class="btn btn-secondary" {{ session('id_penjualan_selected') ? '' : 'disabled' }}>
-                        Tambah Item
+                <div class="col-md-2 d-flex gap-2">
+                    <button type="button"
+                            id="btnTambah"
+                            class="btn btn-secondary"
+                            {{ session('id_penjualan_selected') ? '' : 'disabled' }}>
+                        Tambah
                     </button>
-                    <button type="button" id="btnHapus" class="btn btn-warning" {{ session('id_penjualan_selected') ? '' : 'disabled' }}>
-                        Clear Item
-                    </button>
+
+                    <a href="{{ route('return.clearItems') }}"
+                       class="btn btn-warning">
+                        Clear
+                    </a>
                 </div>
             </div>
 
-            <table class="table table-bordered">
-                <thead>
+            {{-- =======================
+                TABEL RETURN
+            ======================= --}}
+            <table class="table table-bordered mt-4">
+                <thead class="table-light">
                     <tr>
                         <th>No</th>
                         <th>Kode</th>
                         <th>Nama</th>
-                        <th>Qty Return</th>
-                        <th>Harga</th>
+                        <th>Qty</th>
+                        <th>Harga Return</th>
                         <th>Subtotal</th>
                         <th>Aksi</th>
                     </tr>
                 </thead>
+
                 <tbody>
-                    @php $total_return = 0; @endphp
-                    @foreach(session('return_items', []) as $i => $item)
-                        @php $total_return += $item['subtotal']; @endphp
-                        <tr>
-                            <td>{{ $i+1 }}</td>
-                            <td>{{ $item['kode_barang'] }}</td>
-                            <td>{{ $item['nama_barang'] }}</td>
-                            <td>{{ $item['quantity'] }}</td>
-                            <td>{{ number_format($item['harga']) }}</td>
-                            <td>{{ number_format($item['subtotal']) }}</td>
-                            <td>
-                                <a href="{{ route('return.removeItem', $i) }}"
+                @php $total = 0; @endphp
+                @foreach(session('return_items', []) as $i => $item)
+                    @php $total += $item['subtotal']; @endphp
+                    <tr>
+                        <td>{{ $i+1 }}</td>
+                        <td>{{ $item['kode_barang'] }}</td>
+                        <td>{{ $item['nama_barang'] }}</td>
+                        <td>{{ $item['quantity'] }}</td>
+                        <td>Rp {{ number_format($item['harga_jual']) }}</td>
+                        <td>Rp {{ number_format($item['subtotal']) }}</td>
+                        <td>
+                            <a href="{{ route('return.removeItem', $i) }}"
                                 class="btn btn-danger btn-sm"
                                 onclick="confirmDeleteItem(event, this)">
                                     <i class="fa fa-trash"></i>
-                                </a>
-                            </td>
-                        </tr>
-                    @endforeach
+                            </a>
+                        </td>
+                    </tr>
+                @endforeach
                 </tbody>
             </table>
 
-            <h5>Total : Rp {{ number_format($total_return) }}</h5>
+            <h5 class="mt-3">
+                Total Return : <strong>Rp {{ number_format($total) }}</strong>
+            </h5>
 
-            <div class="col-md-2 mt-4 d-flex gap-2">
-                <button type="submit" class="btn btn-primary" {{ session('id_penjualan_selected') ? '' : 'disabled' }}>Simpan</button>
+            {{-- =======================
+                ACTION
+            ======================= --}}
+            <div class="mt-4 d-flex gap-2">
+                <button type="submit"
+                        class="btn btn-primary"
+                        {{ session('id_penjualan_selected') ? '' : 'disabled' }}>
+                    Simpan Return
+                </button>
+
                 <a href="{{ route('return.clearItems') }}"
                     class="btn btn-danger"
                     onclick="confirmCancel(event, '{{ route('return.clearItems') }}')">
-                    Batal
+                        Batal
+                </a>
+
+                <a href="{{ url('/data_return_customer') }}" class="btn" style="background:#6c757d;color:white;">
+                    Kembali
                 </a>
             </div>
         </form>

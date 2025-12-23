@@ -4,7 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Models\Pembelian;
 use App\Models\CicilanPembayaran;
+use App\Models\KasKeluar;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class CicilanController extends Controller
 {
@@ -33,35 +35,48 @@ class CicilanController extends Controller
      * Simpan pembayaran cicilan
      */
     public function store(Request $request, $id)
-    {
-        $request->validate([
-            'tanggal_bayar' => 'required|date',
-            'jumlah_bayar'  => 'required|numeric|min:1',
-            'keterangan'    => 'required|string'
-        ]);
+{
+    $request->validate([
+        'tanggal_bayar' => 'required|date',
+        'jumlah_bayar'  => 'required|numeric|min:1',
+        'keterangan'    => 'required|string'
+    ]);
+
+    DB::transaction(function () use ($request, $id) {
 
         $pembelian = Pembelian::with('cicilan', 'details')->findOrFail($id);
 
         $totalDibayar = $pembelian->cicilan->sum('jumlah_bayar');
-        $sisaBayar    = $pembelian->details->sum('sub_total') - $totalDibayar;
+        $totalPembelian = $pembelian->details->sum('sub_total');
+        $sisaBayar = $totalPembelian - $totalDibayar;
 
         if ($request->jumlah_bayar > $sisaBayar) {
-            return back()
-                ->withInput()
-                ->with('error', 'Jumlah pembayaran melebihi sisa pembayaran');
+            abort(400, 'Jumlah pembayaran melebihi sisa pembayaran');
         }
 
-        CicilanPembayaran::create([
+        // 1️⃣ SIMPAN CICILAN
+        $cicilan = CicilanPembayaran::create([
             'id_pembelian'  => $pembelian->id_pembelian,
             'tanggal_bayar' => $request->tanggal_bayar,
             'jumlah_bayar'  => $request->jumlah_bayar,
             'keterangan'    => $request->keterangan,
         ]);
 
-        return redirect()
-            ->route('pembayaran.detail', $pembelian->id_pembelian)
-            ->with('success', 'Pembayaran berhasil disimpan');
-    }
+        // 2️⃣ SIMPAN KE KAS KELUAR
+        KasKeluar::create([
+            'id_cicilan'         => $cicilan->id_cicilan ?? $cicilan->id,
+            'id_lainnya'         => null,
+            'tanggal'            => $request->tanggal_bayar,
+            'jumlah_pengeluaran' => $request->jumlah_bayar,
+            'keterangan'         => $request->keterangan
+        ]);
+
+    });
+
+    return redirect()
+        ->route('pembayaran.detail', $id)
+        ->with('success', 'Pembayaran berhasil disimpan & Kas Keluar tercatat');
+}
 
     /**
      * Hapus pembayaran cicilan

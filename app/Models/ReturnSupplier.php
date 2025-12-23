@@ -18,7 +18,7 @@ class ReturnSupplier extends Model
         'total',
         'id_user'
 
-    ]; 
+    ];
 
     public function supplier(){
         return $this->belongsTo(Suplier::class, 'id_supplier', 'id_supplier');
@@ -26,6 +26,21 @@ class ReturnSupplier extends Model
 
     public function details(){
         return $this->hasMany(DetailReturnSupplier::class, 'id_return_supplier', 'id_return_supplier');
+    }
+
+    public function barang()
+    {
+        return $this->belongsTo(Barang::class, 'id_barang', 'id_barang');
+    }
+    
+    public function user()
+    {
+        return $this->belongsTo(User::class, 'id_user', 'id');
+    }
+
+    public function pembelian()
+    {
+        return $this->hasOne(Pembelian::class, 'no_nota', 'no_data');
     }
 
 }
