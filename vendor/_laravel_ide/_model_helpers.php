@@ -2591,6 +2591,8 @@ namespace App\Models {
      * @property mixed $id_barang
      * @property mixed $id_return_supplier
      * @property int $id_dtl_return_supplier
+     * @property-read \App\Models\ReturnSupplier $returnSupplier
+     * @property-read \App\Models\Barang $barang
      * @method static \Illuminate\Database\Eloquent\Builder<DetailReturnSupplier>|DetailReturnSupplier whereIdDtlReturnSupplier($value)
      * @method static \Illuminate\Database\Eloquent\Builder<DetailReturnSupplier>|DetailReturnSupplier whereIdReturnSupplier($value)
      * @method static \Illuminate\Database\Eloquent\Builder<DetailReturnSupplier>|DetailReturnSupplier whereIdBarang($value)
@@ -7043,6 +7045,9 @@ namespace App\Models {
      * @property-read \App\Models\Suplier $supplier
      * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\DetailReturnSupplier> $details
      * @property-read int|null $details_count
+     * @property-read \App\Models\Barang $barang
+     * @property-read \App\Models\User $user
+     * @property-read \App\Models\Pembelian $pembelian
      * @method static \Illuminate\Database\Eloquent\Builder<ReturnSupplier>|ReturnSupplier whereIdReturnSupplier($value)
      * @method static \Illuminate\Database\Eloquent\Builder<ReturnSupplier>|ReturnSupplier whereNoData($value)
      * @method static \Illuminate\Database\Eloquent\Builder<ReturnSupplier>|ReturnSupplier whereIdSupplier($value)

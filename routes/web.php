@@ -24,6 +24,7 @@ use App\Http\Controllers\InfoRokokController;
 use App\Http\Controllers\DataPembelianController;
 use App\Http\Controllers\DataReturnCustomerController;
 use App\Http\Controllers\DataReturnSupplierController;
+use App\Http\Controllers\KritikSaranController;
 use App\Http\Controllers\KtgPembayaranController;
 use App\Http\Controllers\StokController;
 
@@ -154,6 +155,7 @@ Route::prefix('return-supplier')->name('return_supplier.')->group(function () {
     Route::post('/store', [ReturnSupplierController::class, 'store'])->name('store');
     Route::post('/cancel', [ReturnSupplierController::class, 'cancel'])->name('cancel');
 });
+Route::get('/supplier/search', [ReturnSupplierController::class, 'searchSupplier'])->name('supplier.search');
 
 Route::middleware('auth')->prefix('data-return-supplier')->name('data_return_supplier.')->group(function () {
     Route::get('/', [DataReturnSupplierController::class, 'index'])->name('index');
