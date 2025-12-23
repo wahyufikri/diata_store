@@ -25,20 +25,10 @@
             <div class="card-title">Data Modal</div>
             <div class="card-tools d-flex gap-2">
 
-                {{-- FILTER KASIR/USER --}}
-                {{-- <select name="id_user" id="id_user" class="form-control"
-                    data-placeholder="Filter by Kasir">
-                </select> --}}
-
-                {{-- TOMBOL EXPORT --}}
-                {{-- <button id="btn-export-excel" class="btn btn-success btn-sm">
-                    <i class="fas fa-file-excel"></i> Export Excel
-                </button> --}}
-
                 {{-- TOMBOL TAMBAH --}}
-                <a href="{{ route('pengelolaan_modal.create') }}" class="btn btn-primary btn-sm">
+                {{-- <a href="{{ route('pengelolaan_modal.create') }}" class="btn btn-primary btn-sm">
                     <i class="fas fa-plus"></i> Tambah Data
-                </a>
+                </a> --}}
             </div>
         </div>
 
