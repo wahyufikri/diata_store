@@ -97,9 +97,7 @@
                     <a href="{{ route('stok.index') }}"><i class="fas fa-warehouse"></i><p>Stok Barang</p></a>
                 </li>
 
-                <li class="nav-item {{ request()->routeIs('pengelolaan_modal.*') ? 'active' : '' }}">
-                    <a href="/pengelolaan_modal"><i class="fas fa-money-bill-wave"></i><p>Modal</p></a>
-                </li>
+
                 @endif
 
                 {{-- ================= TRANSAKSI (ADMIN & KASIR) ================= --}}
@@ -124,6 +122,12 @@
 
                 @if(hasRole(['admin','kasir']))
                 <li class="nav-section"><h4 class="text-section">Pencatatan</h4></li>
+                @endif
+
+                @if(hasRole(['admin']))
+                 <li class="nav-item {{ request()->routeIs('pengelolaan_modal.*') ? 'active' : '' }}">
+                    <a href="/pengelolaan_modal"><i class="fas fa-money-bill-wave"></i><p>Modal</p></a>
+                </li>
                 @endif
 
                 @if(hasRole(['admin','kasir']))
