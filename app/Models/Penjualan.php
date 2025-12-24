@@ -20,6 +20,8 @@ class Penjualan extends Model
         'total_pembayaran',
         'jumlah_bayar',
         'kembalian',
+        'total_kotor',
+        'total_diskon',
     ];
     public $timestamps = true;
     public function user()

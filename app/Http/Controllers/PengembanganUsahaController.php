@@ -30,7 +30,12 @@ class PengembanganUsahaController extends Controller
 
         $data = $query->orderBy('tanggal', 'asc')->get();
 
-        return view('content.pengembangan_usaha.index', compact('data'));
+        $from = $request->input('from', now()->startOfMonth()->toDateString());
+        $to   = $request->input('to', now()->endOfMonth()->toDateString());
+
+        if ($to < $from) $to = $from;
+
+        return view('content.pengembangan_usaha.index', compact('data', 'from', 'to'));
     }
 
 

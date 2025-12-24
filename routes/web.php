@@ -23,6 +23,7 @@ use App\Http\Controllers\DataReturnCustomerController;
 use App\Http\Controllers\DataReturnSupplierController;
 use App\Http\Controllers\KritikSaranController;
 use App\Http\Controllers\KtgPembayaranController;
+use App\Http\Controllers\LaporanLabaRugiController;
 use App\Http\Controllers\StokController;
 use App\Http\Controllers\PermintaanKonsumenController;
 use App\Http\Controllers\SatuanController;
@@ -32,6 +33,7 @@ use App\Http\Controllers\ReturnSupplierController;
 use App\Http\Controllers\PembelianController;
 use App\Http\Controllers\PendapatanController;
 use App\Http\Controllers\PenjualanController;
+use App\Http\Controllers\Select2Controller;
 use App\Http\Controllers\TempDetailPenjualanController;
 use App\Http\Controllers\LaporanPembelianController;
 
@@ -170,11 +172,11 @@ Route::middleware(['auth', 'role:spv'])->group(function () {
 // ==================== ADMIN & KASIR ROUTES ====================
 Route::middleware(['auth', 'role:admin,kasir'])->group(function () {
 
-    Route::get('barang/kategori-barang', [BarangController::class, 'kategoriBarangSelect2'])
+    Route::get('barang/kategori-barang', [Select2Controller::class, 'kategoriBarangSelect2'])
         ->name('barang.kategori-barang');
-    Route::get('barang/kategori-penjualan', [BarangController::class, 'kategoriPenjualanSelect2'])
+    Route::get('barang/kategori-penjualan', [Select2Controller::class, 'kategoriPenjualanSelect2'])
         ->name('barang.kategori-penjualan');
-    Route::get('barang/satuan', [BarangController::class, 'satuanSelect2'])
+    Route::get('barang/satuan', [Select2Controller::class, 'satuanSelect2'])
         ->name('barang.satuan');
     Route::get('barang/export-excel', [BarangController::class, 'exportExcel'])
         ->name('barang.export-excel');
@@ -285,9 +287,14 @@ Route::middleware(['auth', 'role:admin,kasir'])->group(function () {
 
         Route::get('/items', [TempDetailPenjualanController::class, 'items'])
             ->name('temp-detail-penjualan.items');
-        })->middleware('auth');
-        Route::get('/select2/barang-kode', [BarangController::class, 'byKode'])->name('select2.barang.kode');
-        Route::get('/select2/barang-nama', [BarangController::class, 'byNama'])->name('select2.barang.nama');
+        
+    Route::post('/nota', [PenjualanController::class, 'previewNota'])
+        ->name('trigger-nota');
+})->middleware('auth');
+        Route::get('/select2/barang-kode', [Select2Controller::class, 'byKode'])->name('select2.barang.kode');
+        Route::get('/select2/barang-nama', [Select2Controller::class, 'byNama'])->name('select2.barang.nama');
+Route::get('/select2/member', [Select2Controller::class, 'member'])->name('select2.member');
+Route::get('/select2/pembayaran', [Select2Controller::class, 'pembayaran'])->name('select2.pembayaran');
 
     Route::middleware(['auth'])->group(function () {
         Route::get('/laporan/pembelian', [LaporanPembelianController::class, 'index'])->name('laporan.pembelian.index');
@@ -295,7 +302,6 @@ Route::middleware(['auth', 'role:admin,kasir'])->group(function () {
         Route::post('/laporan/pembelian/validasi', [LaporanPembelianController::class, 'updateValidasi'])->name('laporan.pembelian.validasi');
         Route::get('/laporan/pembelian/pdf', [LaporanPembelianController::class, 'pdf'])->name('laporan.pembelian.pdf');
     });
-});
 });
 
 
@@ -321,3 +327,11 @@ Route::middleware(['auth', 'role:admin,kasir'])->group(function () {
         // Catatan Kehadiran - Semua role
         // Route untuk catatan kehadiran bisa ditambahkan di sini
 });
+
+
+// laporan laba rugi
+Route::get('/laporan-laba-rugi', [LaporanLabaRugiController::class, 'index'])->name('laba_rugi.index');
+Route::get('laporan-laba-rugi/cetak', [LaporanLabaRugiController::class, 'cetak'])->name('laba_rugi.cetak');
+
+
+

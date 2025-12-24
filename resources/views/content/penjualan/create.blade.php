@@ -47,239 +47,254 @@
         </div>
 
         <div class="card-body">
-            {{-- INFO TRANSAKSI --}}
-            <div class="row g-3">
-                <div class="col-12 col-lg-6">
-                    <div class="row g-3">
-                        <div class="col-12 col-md-4">
-                            <label class="form-label fw-semibold">No Nota</label>
-                        </div>
-                        <div class="col-12 col-md-8">
-                            <input type="text" class="form-control" value="25121720005" readonly>
-                        </div>
 
-                        <div class="col-12 col-md-4">
-                            <label class="form-label fw-semibold">Tanggal</label>
+            {{-- ✅ FORM START --}}
+            <form id="formPenjualan" action="{{ route('penjualan.store') }}" method="POST">
+                @csrf
+
+                {{-- ✅ hidden cart_key untuk store() --}}
+                <input type="hidden" id="cart_key" name="cart_key">
+
+                {{-- INFO TRANSAKSI --}}
+                <div class="row g-3">
+                    <div class="col-12 col-lg-6">
+                        <div class="row g-3">
+                            <div class="col-12 col-md-4">
+                                <label class="form-label fw-semibold">No Nota</label>
+                            </div>
+                            <div class="col-12 col-md-8">
+                                {{-- ✅ tambah name --}}
+                                <input type="text" class="form-control" id="no_nota" name="no_nota"
+                                    value="{{ $noNota ?? '' }}" readonly>
+                            </div>
+
+                            <div class="col-12 col-md-4">
+                                <label class="form-label fw-semibold">Tanggal</label>
+                            </div>
+                            <div class="col-12 col-md-8">
+                                {{-- ✅ tambah name --}}
+                                <input type="date" class="form-control" id="tanggal" name="tanggal"
+                                    value="{{ $today ?? date('Y-m-d') }}">
+                            </div>
                         </div>
-                        <div class="col-12 col-md-8">
-                            <input type="date" class="form-control" value="2025-12-17" readonly>
+                    </div>
+
+                    <div class="col-12 col-lg-6">
+                        <div class="row g-3">
+                            {{-- Pelanggan --}}
+                            <div class="col-12 col-md-4">
+                                <label class="form-label fw-semibold mb-0">Pelanggan</label>
+                            </div>
+                            <div class="col-12 col-md-8">
+                                {{-- ✅ tambah name --}}
+                                <select class="form-select" id="id_member" name="id_member"
+                                    data-placeholder="Pilih member (atau Umum)"></select>
+                                <input type="hidden" id="member_text" value="">
+                            </div>
+
+                            {{-- Tipe Harga Item (tidak perlu dikirim ke store) --}}
+                            <div class="col-12 col-md-4">
+                                <label class="form-label fw-semibold mb-0">Tipe Harga Item</label>
+                            </div>
+                            <div class="col-12 col-md-8">
+                                <select class="form-select" id="tipe_harga_item">
+                                    <option value="eceran" selected>Eceran</option>
+                                    <option value="grosir">Grosir</option>
+                                </select>
+                            </div>
                         </div>
                     </div>
                 </div>
 
-                <div class="col-12 col-lg-6">
-                    <div class="row g-3">
-                        <div class="col-12 col-md-4">
-                            <label class="form-label fw-semibold">Pelanggan</label>
-                        </div>
-                        <div class="col-12 col-md-8">
-                            <select class="form-select">
-                                <option selected disabled>Pilih Pelanggan</option>
-                                <option>Umum</option>
-                                <option>Member - Andi</option>
-                                <option>Member - Sari</option>
-                            </select>
-                        </div>
+                <hr class="my-4">
 
-                        <div class="col-12 col-md-4">
-                            <label class="form-label fw-semibold">Tipe harga</label>
-                        </div>
-                        <div class="col-12 col-md-8">
-                            <select class="form-select">
-                                <option selected>Eceran</option>
-                                <option>Grosir</option>
-                                <option>Member</option>
-                            </select>
-                        </div>
+                {{-- INPUT ITEM --}}
+                <div class="d-flex gap-3 align-items-center mb-3">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="inputManual">
+                        <label class="form-check-label" for="inputManual">Input manual</label>
                     </div>
-                </div>
-            </div>
-
-            <hr class="my-4">
-
-            {{-- INPUT ITEM (2 tombol atas, 1 bawah + diskon dilebarkan) --}}
-            <div class="d-flex gap-3 align-items-center mb-3">
-                <div class="form-check">
-                    <input class="form-check-input" type="checkbox" id="inputManual">
-                    <label class="form-check-label" for="inputManual">Input manual</label>
-                </div>
-                <div class="form-check">
-                    <input class="form-check-input" type="checkbox" id="printNota">
-                    <label class="form-check-label" for="printNota">Print nota</label>
-                </div>
-            </div>
-            <div class="row g-2 align-items-end">
-
-                <div class="col-12 col-md-3 col-lg-2">
-                    <label class="form-label fw-semibold">Kode Barang</label>
-                    <select class="form-select" id="kode_barang" data-placeholder="Scan / ketik kode"></select>
-                </div>
-
-                <div class="col-12 col-md-5 col-lg-3">
-                    <label class="form-label fw-semibold">Nama Barang</label>
-                    <select class="form-select" id="nama_barang" data-placeholder="Ketik nama barang"></select>
-                </div>
-
-                <input type="hidden" id="id_barang">
-
-                <div class="col-6 col-md-2 col-lg-1">
-                    <label class="form-label fw-semibold">Stok</label>
-                    <input type="text" class="form-control" id="stok" readonly>
-                </div>
-
-                <div class="col-6 col-md-3 col-lg-2 custom-satuan">
-                    <label class="form-label fw-semibold">Harga Satuan (Rp.)</label>
-                    <input type="text" class="form-control" id="harga_satuan">
-                </div>
-
-                <div class="col-6 col-md-2 col-lg-1 custom-qty">
-                    <label class="form-label fw-semibold">Qty</label>
-                    <input type="number" class="form-control" id="qty" value="1" min="1">
-                </div>
-
-                {{-- DISKON: dilebarkan (dari lg-1 -> lg-2) --}}
-                <div class="col-6 col-md-2 col-lg-2 custom-diskon">
-                    <label class="form-label fw-semibold">Diskon (%)</label>
-                    <input type="number" class="form-control" id="diskon" value="0" min="0" max="100">
-                </div>
-
-                {{-- TOMBOL: 2 atas, 1 bawah --}}
-                <div class="col-12 col-lg-2">
-                    <label class="form-label fw-semibold d-none d-lg-block">&nbsp;</label>
-
-                    <div class="d-flex flex-column gap-2">
-                        <div class="d-flex gap-2">
-                            <button type="button" class="btn btn-primary btn-sm w-50" id="btnSimpanItem">Simpan
-                                Item</button>
-                            <button type="button" class="btn btn-warning btn-sm w-50" id="btnBatalItem">Batal Item</button>
-                        </div>
-                        <button type="button" class="btn btn-danger btn-sm w-100" id="btnHapusSemua">Hapus Semua</button>
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="printNota">
+                        <label class="form-check-label" for="printNota">Print nota</label>
                     </div>
                 </div>
 
-            </div>
+                <div class="row g-2 align-items-end">
+                    <div class="col-12 col-md-3 col-lg-2">
+                        <label class="form-label fw-semibold">Kode Barang</label>
+                        <select class="form-select" id="kode_barang" data-placeholder="Scan / ketik kode"></select>
+                    </div>
 
-            {{-- TABEL ITEM --}}
-            <div class="table-responsive mt-4">
-                <table class="table table-bordered table-hover align-middle">
-                    <thead class="table-light">
-                        <tr>
-                            <th style="width:60px">No</th>
-                            <th style="width:160px">Kode Barang</th>
-                            <th>Nama Barang</th>
-                            <th style="width:140px">Harga Satuan</th>
-                            <th style="width:90px">Qty</th>
-                            <th style="width:140px">Disc (Rp)</th>
-                            <th style="width:150px">Harga Akhir</th>
-                            <th style="width:120px">Opsi</th>
-                        </tr>
-                    </thead>
+                    <div class="col-12 col-md-5 col-lg-3">
+                        <label class="form-label fw-semibold">Nama Barang</label>
+                        <select class="form-select" id="nama_barang" data-placeholder="Ketik nama barang"></select>
+                    </div>
 
-                    {{-- hanya tambah id, tampilan tidak berubah --}}
-                    <tbody id="cartBody">
-                        <tr>
-                            <td colspan="8" class="text-center text-muted py-4">Belum ada item</td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
+                    <input type="hidden" id="id_barang">
 
-            {{-- PEMBAYARAN + SUMMARY --}}
-            <div class="row g-3 mt-2">
-                <div class="col-12 col-lg-4">
-                    <div class="row g-3">
-                        <div class="col-12">
-                            <label class="form-label fw-semibold">Sub Total Harga</label>
-                            <input type="text" class="form-control" id="sub_total_harga" readonly>
-                        </div>
+                    <div class="col-6 col-md-2 col-lg-1">
+                        <label class="form-label fw-semibold">Stok</label>
+                        <input type="text" class="form-control" id="stok" readonly>
+                    </div>
 
-                        <div class="col-12 col-md-6">
-                            <label class="form-label fw-semibold">Diskon Rupiah</label>
-                            <input type="number" class="form-control" id="diskon_rupiah" value="0"
-                                min="0">
-                        </div>
+                    <div class="col-6 col-md-3 col-lg-2 custom-satuan">
+                        <label class="form-label fw-semibold">Harga Satuan (Rp.)</label>
+                        <input type="text" class="form-control" id="harga_satuan">
+                    </div>
 
-                        <div class="col-12 col-md-6">
-                            <label class="form-label fw-semibold">Diskon Persen</label>
-                            <input type="text" class="form-control" id="diskon_persen" value="0">
-                        </div>
+                    <div class="col-6 col-md-2 col-lg-1 custom-qty">
+                        <label class="form-label fw-semibold">Qty</label>
+                        <input type="number" class="form-control" id="qty" value="1" min="1">
+                    </div>
 
-                        <div class="col-12">
-                            <label class="form-label fw-semibold">Total Harga</label>
-                            <input type="text" class="form-control" id="total_harga" readonly>
-                        </div>
+                    <div class="col-6 col-md-2 col-lg-2 custom-diskon">
+                        <label class="form-label fw-semibold">Diskon (%)</label>
+                        <input type="number" class="form-control" id="diskon" value="0" min="0"
+                            max="100">
+                    </div>
 
-                        <div class="col-12 ">
-                            <label class="form-label fw-semibold">Bayar</label>
-                            <input type="number" class="form-control" id="bayar" value="0" min="0">
-                        </div>
-
-                        <div class="col-12 ">
-                            <label class="form-label fw-semibold">Kembalian</label>
-                            <input type="text" class="form-control" id="kembalian" value="0" readonly>
-                        </div>
-
-                        <div class="col-12 col-md-6">
-                            <label class="form-label fw-semibold">Jatuh Tempo</label>
-                            <input type="date" class="form-control" value="">
-                            <div class="form-text">Isi jika metode pembayaran tempo/kredit.</div>
-                        </div>
-
-                        <div class="col-12 col-md-6">
-                            <label class="form-label fw-semibold">Metode Pembayaran</label>
-                            <select class="form-select">
-                                <option selected>Cash</option>
-                                <option>QRIS</option>
-                                <option>Debit</option>
-                                <option>Transfer</option>
-                                <option>Tempo</option>
-                            </select>
-                        </div>
-
-                        <div class="col-12">
+                    <div class="col-12 col-lg-2">
+                        <label class="form-label fw-semibold d-none d-lg-block">&nbsp;</label>
+                        <div class="d-flex flex-column gap-2">
                             <div class="d-flex gap-2">
-                                <button type="button" class="btn btn-primary">Simpan</button>
-                                <button type="button" class="btn btn-danger">Batal</button>
+                                <button type="button" class="btn btn-primary btn-sm w-50" id="btnSimpanItem">Simpan
+                                    Item</button>
+                                <button type="button" class="btn btn-warning btn-sm w-50" id="btnBatalItem">Batal
+                                    Item</button>
                             </div>
+                            <button type="button" class="btn btn-danger btn-sm w-100" id="btnHapusSemua">Hapus
+                                Semua</button>
                         </div>
                     </div>
                 </div>
 
-                <div class="col-12 col-lg-8">
-                    <div class="card border shadow-sm">
-                        <div class="card-body p-4 p-lg-5">
-                            <div class="text-start">
-                                {{-- TAGIHAN --}}
-                                <div class="mb-4">
-                                    <div class="fw-bold display-4 text-danger" id="tagihan_text">
-                                        Tagihan: Rp. 0
-                                    </div>
-                                </div>
+                {{-- TABEL ITEM --}}
+                <div class="table-responsive mt-4">
+                    <table class="table table-bordered table-hover align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th style="width:60px">No</th>
+                                <th style="width:160px">Kode Barang</th>
+                                <th>Nama Barang</th>
+                                <th style="width:140px">Harga Satuan</th>
+                                <th style="width:90px">Qty</th>
+                                <th style="width:140px">Disc (Rp)</th>
+                                <th style="width:150px">Harga Akhir</th>
+                                <th style="width:120px">Opsi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="cartBody">
+                            <tr>
+                                <td colspan="8" class="text-center text-muted py-4">Belum ada item</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
 
-                                {{-- KEMBALIAN --}}
-                                <div>
-                                    <div class="fw-bold display-4 text-danger" id="kembalian_text">
-                                        Kembalian: Rp. 0
-                                    </div>
-                                </div>
+                {{-- PEMBAYARAN + SUMMARY --}}
+                <div class="row g-3 mt-2">
+                    <div class="col-12 col-lg-4">
+                        <div class="row g-3">
+                            <div class="col-12">
+                                <label class="form-label fw-semibold">Sub Total Harga</label>
+                                {{-- ✅ name harus sub_total_pembayaran sesuai request --}}
+                                <input type="text" class="form-control" id="sub_total_harga"
+                                    name="sub_total_pembayaran" readonly>
+                            </div>
 
+                            <div class="col-12 col-md-6">
+                                <label class="form-label fw-semibold">Diskon Rupiah</label>
+                                {{-- ✅ tambah name --}}
+                                <input type="number" class="form-control" id="diskon_rupiah" name="diskon_rupiah"
+                                    value="0" min="0">
+                            </div>
+
+                            <div class="col-12 col-md-6">
+                                <label class="form-label fw-semibold">Diskon Persen</label>
+                                {{-- ✅ tambah name --}}
+                                <input type="text" class="form-control" id="diskon_persen" name="diskon_persen"
+                                    value="0">
+                            </div>
+
+                            <div class="col-12">
+                                <label class="form-label fw-semibold">Total Harga</label>
+                                {{-- ✅ name total_pembayaran --}}
+                                <input type="text" class="form-control" id="total_harga" name="total_pembayaran"
+                                    readonly>
+                            </div>
+
+                            <div class="col-12 ">
+                                <label class="form-label fw-semibold">Bayar</label>
+                                {{-- ✅ name jumlah_bayar --}}
+                                <input type="number" class="form-control" id="bayar" name="jumlah_bayar"
+                                    value="0" min="0">
+                            </div>
+
+                            <div class="col-12 ">
+                                <label class="form-label fw-semibold">Kembalian</label>
+                                {{-- ✅ name kembalian --}}
+                                <input type="text" class="form-control" id="kembalian" name="kembalian"
+                                    value="0" readonly>
+                            </div>
+
+                            <div class="col-12 col-md-6">
+                                <label class="form-label fw-semibold">Jatuh Tempo</label>
+                                {{-- optional: kalau belum dipakai, biarkan tanpa name --}}
+                                <input type="date" class="form-control" value="">
+                                <div class="form-text">Isi jika metode pembayaran tempo/kredit.</div>
+                            </div>
+
+                            <div class="col-12 col-md-6">
+                                <label class="form-label fw-semibold">Metode Pembayaran</label>
+                                {{-- ✅ tambah name --}}
+                                <select class="form-select" id="id_ktg_pembayaran" name="id_ktg_pembayaran"
+                                    data-placeholder="Pilih metode pembayaran"></select>
+                            </div>
+
+                            <div class="col-12">
+                                <div class="d-flex gap-2">
+                                    {{-- ✅ submit --}}
+                                    <button type="submit" class="btn btn-primary"
+                                        id="btnSimpanPenjualan">Simpan</button>
+                                    <button type="button" class="btn btn-danger">Batal</button>
+                                </div>
                             </div>
                         </div>
                     </div>
+
+                    <div class="col-12 col-lg-8">
+                        <div class="card border shadow-sm">
+                            <div class="card-body p-4 p-lg-5">
+                                <div class="text-start">
+                                    <div class="mb-4">
+                                        <div class="fw-bold display-4 text-danger" id="tagihan_text">
+                                            Tagihan: Rp. 0
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <div class="fw-bold display-4 text-danger" id="kembalian_text">
+                                            Kembalian: Rp. 0
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
                 </div>
+            </form>
+            {{-- ✅ FORM END --}}
 
-            </div>
-
-        </div> {{-- /card-body --}}
-    </div> {{-- /card --}}
-
+        </div>
+    </div>
 @endsection
 
 @push('custom-js')
     <script>
-        // =========================
-        // CART KEY (per tab) - Anti duplicate tab via localStorage lock + heartbeat
-        // =========================
+        /* =========================
+         * CART KEY (per tab) - Anti duplicate tab via localStorage lock + heartbeat
+         * ========================= */
         function uuidv4Fallback() {
             return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
                 const r = Math.random() * 16 | 0;
@@ -292,13 +307,14 @@
             return (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : uuidv4Fallback();
         }
 
-        const CART_STORAGE_KEY = 'tp_cart_key'; // disimpan di sessionStorage (bisa ikut ter-clone saat duplicate)
-        const LOCK_STORAGE_KEY = 'tp_cart_lock_map'; // disimpan di localStorage (shared antar tab)
-        const TAB_INSTANCE_ID = newUUID(); // unik tiap tab load
-        const HEARTBEAT_MS = 2000; // update tanda hidup
-        const EXPIRE_MS = 20000; // ✅ lebih longgar: 20 detik
+        const CART_STORAGE_KEY = 'tp_cart_key';
+        const LOCK_STORAGE_KEY = 'tp_cart_lock_map';
+        const TAB_INSTANCE_ID = newUUID();
+        const HEARTBEAT_MS = 2000;
+        const EXPIRE_MS = 20000;
 
         let CART_KEY = null;
+        let LAST_BARANG = null;
 
         function readLockMap() {
             try {
@@ -315,9 +331,7 @@
         function pruneLocks(map) {
             const now = Date.now();
             for (const [ck, info] of Object.entries(map)) {
-                if (!info || !info.t || (now - info.t) > EXPIRE_MS) {
-                    delete map[ck];
-                }
+                if (!info || !info.t || (now - info.t) > EXPIRE_MS) delete map[ck];
             }
             return map;
         }
@@ -334,6 +348,10 @@
         function setCartKey(k) {
             CART_KEY = k;
             sessionStorage.setItem(CART_STORAGE_KEY, k);
+
+            // ✅ penting: hidden input form ikut update
+            const el = document.getElementById('cart_key');
+            if (el) el.value = k;
         }
 
         function claimCartKeyOnce() {
@@ -343,14 +361,10 @@
 
             const lock = map[k];
 
-            // jika cart_key sudah dipakai tab lain yang masih hidup => buat key baru
             if (lock && lock.owner !== TAB_INSTANCE_ID) {
-                if ((now - lock.t) <= EXPIRE_MS) {
-                    k = newUUID();
-                }
+                if ((now - lock.t) <= EXPIRE_MS) k = newUUID();
             }
 
-            // claim (tulis lock)
             map[k] = {
                 owner: TAB_INSTANCE_ID,
                 t: now
@@ -374,23 +388,19 @@
         function startCartLock() {
             claimCartKeyOnce();
 
-            // heartbeat interval
             setInterval(heartbeat, HEARTBEAT_MS);
 
-            // kalau ada tab lain nulis lock_map, cek apakah cart_key kita bentrok
             window.addEventListener('storage', (e) => {
                 if (e.key !== LOCK_STORAGE_KEY) return;
-
-                // kalau ternyata cart_key kita sudah diambil tab lain (shouldn't happen),
-                // atau kita duplikasi dan lock sudah ada -> klaim ulang
                 let map = pruneLocks(readLockMap());
                 const lock = map[CART_KEY];
                 if (lock && lock.owner !== TAB_INSTANCE_ID) {
-                    claimCartKeyOnce(); // ganti cart_key tab ini
+                    claimCartKeyOnce();
+                    refreshCart();
+                    triggerNota();
                 }
             });
 
-            // cleanup saat tab ditutup
             window.addEventListener('beforeunload', () => {
                 try {
                     let map = readLockMap();
@@ -402,9 +412,9 @@
             });
         }
 
-        // =========================
-        // Helper
-        // =========================
+        /* =========================
+         * Helper
+         * ========================= */
         function rupiah(n) {
             n = Number(n || 0);
             return n.toLocaleString('id-ID');
@@ -415,14 +425,12 @@
             return clean ? Number(clean) : 0;
         }
 
-        // persen bisa pakai koma: "76,92"
         function parsePercent(val) {
             const s = String(val ?? '').replace(',', '.');
             const n = parseFloat(s);
             return isNaN(n) ? 0 : n;
         }
 
-        // tampilkan 2 desimal pakai koma
         function formatPercent(n) {
             const fixed = Number(n || 0).toFixed(2);
             return fixed.replace('.', ',');
@@ -438,6 +446,12 @@
         const SELECT2 = {
             kode: "{{ route('select2.barang.kode') }}",
             nama: "{{ route('select2.barang.nama') }}",
+            member: "{{ route('select2.member') }}",
+            pembayaran: "{{ route('select2.pembayaran') }}",
+        };
+
+        const NOTA = {
+            trigger: "{{ route('trigger-nota') }}",
         };
 
         function csrf() {
@@ -469,22 +483,29 @@
             });
         }
 
-        // =========================
-        // Manual input toggle
-        // =========================
+        function apiPostNota(url, data) {
+            return $.ajax({
+                url,
+                method: 'POST',
+                dataType: 'json',
+                headers: {
+                    'X-CSRF-TOKEN': csrf()
+                },
+                data: Object.assign({}, data),
+            });
+        }
+
         function setManualMode(isManual) {
             const harga = document.getElementById('harga_satuan');
             const qty = document.getElementById('qty');
-
-            harga.readOnly = !isManual;
-            qty.readOnly = !isManual;
-
-            if (!isManual) qty.value = 1;
+            if (harga) harga.readOnly = !isManual;
+            if (qty) qty.readOnly = !isManual;
+            if (!isManual && qty) {
+                qty.value = 1;
+                refreshHargaByTipeItem();
+            }
         }
 
-        // =========================
-        // Diskon transaksi (sinkron)
-        // =========================
         let syncDiskonLock = false;
 
         function getSubTotal() {
@@ -553,9 +574,6 @@
             hitungTotalFinal();
         }
 
-        // =========================
-        // Render cart (from server)
-        // =========================
         function renderCartFromServer(payload) {
             const items = payload.items || [];
             const subTotalServer = Number(payload.total || 0);
@@ -576,30 +594,27 @@
 
                     const tr = document.createElement('tr');
                     tr.innerHTML = `
-                    <td>${idx + 1}</td>
-                    <td>${kode}</td>
-                    <td>${nama}</td>
-                    <td class="text-end">${rupiah(harga)}</td>
-                    <td class="text-center">${qty}</td>
-                    <td class="text-end">${rupiah(disc)}</td>
-                    <td class="text-end fw-semibold">${rupiah(sub)}</td>
-                    <td>
-                        <div class="d-flex gap-1">
-                            <button class="btn btn-outline-danger btn-sm btn-hapus"
-                                type="button"
-                                data-id-barang="${it.id_barang}">
-                                Hapus
-                            </button>
-                        </div>
-                    </td>
-                `;
+                        <td>${idx + 1}</td>
+                        <td>${kode}</td>
+                        <td>${nama}</td>
+                        <td class="text-end">${rupiah(harga)}</td>
+                        <td class="text-center">${qty}</td>
+                        <td class="text-end">${rupiah(disc)}</td>
+                        <td class="text-end fw-semibold">${rupiah(sub)}</td>
+                        <td>
+                            <div class="d-flex gap-1">
+                                <button class="btn btn-outline-danger btn-sm btn-hapus" type="button" data-id-temp="${it.id_temp_detail}">
+                                    Hapus
+                                </button>
+                            </div>
+                        </td>
+                    `;
                     tbody.appendChild(tr);
                 });
             }
 
             document.getElementById('sub_total_harga').value = subTotalServer;
 
-            // re-sync diskon
             const dr = Number(document.getElementById('diskon_rupiah').value || 0);
             const dp = parsePercent(document.getElementById('diskon_persen').value || 0);
             if (dr > 0) syncDiskonFromRupiah();
@@ -611,9 +626,6 @@
             return apiGet(TEMP.items).done(renderCartFromServer);
         }
 
-        // =========================
-        // Select2: kode <-> nama sync
-        // =========================
         let syncLock = false;
 
         function setSelected(selectEl, id, text, extraData = {}) {
@@ -633,14 +645,26 @@
         }
 
         function applyBarangToInputs(data) {
+            LAST_BARANG = data;
             document.getElementById('id_barang').value = data.id || '';
             if (data.stok != null) document.getElementById('stok').value = data.stok;
+            refreshHargaByTipeItem();
 
             const isManual = document.getElementById('inputManual')?.checked;
-            if (!isManual && data.harga_jual != null) {
-                document.getElementById('harga_satuan').value = data.harga_jual;
-                document.getElementById('qty').value = 1;
-            }
+            if (!isManual) document.getElementById('qty').value = 1;
+        }
+
+        function refreshHargaByTipeItem() {
+            const isManual = document.getElementById('inputManual')?.checked;
+            if (isManual) return;
+            if (!LAST_BARANG) return;
+
+            const tipe = document.getElementById('tipe_harga_item')?.value || 'eceran';
+            const hargaJual = toNumber(LAST_BARANG.harga_jual ?? 0);
+            const hargaGrosir = toNumber(LAST_BARANG.harga_grosir ?? 0);
+
+            const harga = (tipe === 'grosir') ? hargaGrosir : hargaJual;
+            document.getElementById('harga_satuan').value = harga;
         }
 
         function initSelect2Barang() {
@@ -677,7 +701,6 @@
             $('#kode_barang').on('select2:select', function(e) {
                 if (syncLock) return;
                 const d = e.params.data;
-
                 syncLock = true;
                 applyBarangToInputs(d);
                 setSelected('#nama_barang', d.id, d.nama_barang, d);
@@ -687,7 +710,6 @@
             $('#nama_barang').on('select2:select', function(e) {
                 if (syncLock) return;
                 const d = e.params.data;
-
                 syncLock = true;
                 applyBarangToInputs(d);
                 setSelected('#kode_barang', d.id, d.kode_barang, d);
@@ -700,51 +722,132 @@
 
                 $('#kode_barang').val(null).trigger('change');
                 $('#nama_barang').val(null).trigger('change');
+
+                LAST_BARANG = null;
                 document.getElementById('id_barang').value = '';
                 document.getElementById('stok').value = '';
+                document.getElementById('harga_satuan').value = '';
+                document.getElementById('qty').value = 1;
+                document.getElementById('diskon').value = 0;
 
                 syncLock = false;
             });
         }
 
-        // =========================
-        // Buttons
-        // =========================
+        function initSelect2MemberPembayaran() {
+            $('#id_member').select2({
+                width: '100%',
+                placeholder: $('#id_member').data('placeholder'),
+                allowClear: true,
+                ajax: {
+                    url: SELECT2.member,
+                    dataType: 'json',
+                    delay: 250,
+                    data: params => ({
+                        q: params.term,
+                        page: params.page || 1
+                    }),
+                    processResults: (data, params) => {
+                        params.page = params.page || 1;
+                        return data;
+                    }
+                }
+            });
+
+            const umumOpt = new Option('Umum', '', true, true);
+            $('#id_member').append(umumOpt).trigger('change');
+            $('#member_text').val('Umum');
+
+            $('#id_member').on('select2:select', function(e) {
+                $('#member_text').val(e.params.data?.text || 'Umum');
+            });
+
+            $('#id_member').on('select2:clear', function() {
+                $('#id_member').val('').trigger('change');
+                $('#member_text').val('Umum');
+            });
+
+            $('#id_ktg_pembayaran').select2({
+                width: '100%',
+                placeholder: $('#id_ktg_pembayaran').data('placeholder'),
+                allowClear: true,
+                ajax: {
+                    url: SELECT2.pembayaran,
+                    dataType: 'json',
+                    delay: 250,
+                    data: params => ({
+                        q: params.term,
+                        page: params.page || 1
+                    }),
+                    processResults: (data, params) => {
+                        params.page = params.page || 1;
+                        return data;
+                    }
+                }
+            });
+        }
+
         function clearInputItem() {
             syncLock = true;
             $('#kode_barang').val(null).trigger('change');
             $('#nama_barang').val(null).trigger('change');
             syncLock = false;
 
+            LAST_BARANG = null;
+
             document.getElementById('id_barang').value = '';
             document.getElementById('stok').value = '';
             document.getElementById('qty').value = 1;
             document.getElementById('diskon').value = 0;
             document.getElementById('harga_satuan').value = '';
-            document.getElementById('kode_barang').focus();
+
+            $('#kode_barang').select2('open');
         }
 
-        // =========================
-        // INIT
-        // =========================
-        document.addEventListener('DOMContentLoaded', () => {
-            startCartLock(); // ✅ penting agar duplicate tab dapat cart_key baru
+        let notaDebounce = null;
 
-            // Debug sementara (hapus jika sudah beres)
-            console.log('[TP] TAB_INSTANCE_ID:', TAB_INSTANCE_ID);
-            console.log('[TP] CART_KEY:', CART_KEY);
+        function triggerNota() {
+            clearTimeout(notaDebounce);
+            notaDebounce = setTimeout(() => {
+                const tanggal = document.getElementById('tanggal')?.value || '';
+                const id_member = ($('#id_member').val() || '');
+
+                if (!tanggal) return;
+
+                apiPostNota(NOTA.trigger, {
+                        tanggal,
+                        id_member
+                    })
+                    .done((res) => {
+                        const nota = res?.no_nota || '';
+                        const notaEl = document.getElementById('no_nota');
+                        if (notaEl) notaEl.value = nota;
+                    })
+                    .fail((xhr) => {
+                        console.error('[triggerNota] failed', xhr.status, xhr.responseText);
+                        alert(xhr.responseJSON?.message || 'Gagal trigger nomor nota.');
+                    });
+            }, 200);
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            startCartLock();
 
             initSelect2Barang();
+            initSelect2MemberPembayaran();
+
             refreshCart();
 
             setManualMode(document.getElementById('inputManual')?.checked);
+
             document.getElementById('inputManual')?.addEventListener('change', (e) => {
                 setManualMode(e.target.checked);
             });
 
+            document.getElementById('tipe_harga_item')?.addEventListener('change', refreshHargaByTipeItem);
+
             document.getElementById('diskon_rupiah')?.addEventListener('input', syncDiskonFromRupiah);
             document.getElementById('diskon_persen')?.addEventListener('input', syncDiskonFromPersen);
-
             document.getElementById('bayar')?.addEventListener('input', hitungKembalian);
 
             document.getElementById('btnSimpanItem')?.addEventListener('click', () => {
@@ -772,8 +875,7 @@
                     })
                     .fail((xhr) => {
                         const msg = xhr.responseJSON?.errors?.qty?.[0] ||
-                            xhr.responseJSON?.message ||
-                            'Gagal menambah item.';
+                            xhr.responseJSON?.message || 'Gagal menambah item.';
                         alert(msg);
                     });
             });
@@ -792,13 +894,18 @@
                 const btn = e.target.closest('.btn-hapus');
                 if (!btn) return;
 
-                const id_barang = btn.getAttribute('data-id-barang');
+                const id_temp_detail = btn.getAttribute('data-id-temp');
                 apiPost(TEMP.remove, {
-                        id_barang
+                        id_temp_detail
                     })
                     .done(renderCartFromServer)
                     .fail((xhr) => alert(xhr.responseJSON?.message || 'Gagal hapus item.'));
             });
+
+            triggerNota();
+            document.getElementById('tanggal')?.addEventListener('change', triggerNota);
+            $('#id_member').on('select2:select', triggerNota);
+            $('#id_member').on('select2:clear', triggerNota);
         });
     </script>
 @endpush

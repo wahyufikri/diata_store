@@ -22,13 +22,14 @@ class PenjualanRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'no_nota' => 'required|string|max:50|unique:penjualan,no_nota,' . $this->route('penjualan'),
+            'cart_key' => 'required|uuid', // ✅ tambahan
+            'no_nota' => 'required|string|max:50|unique:penjualan,no_nota',
             'tanggal' => 'required|date',
             'id_member' => 'nullable|exists:member,id_member',
             'id_ktg_pembayaran' => 'required|exists:ktg_pembayaran,id_ktg_pembayaran',
-            'diskon_persen' => 'nullable|numeric|min:0|max:100',
+            'diskon_persen' => 'nullable|min:0|max:100',
             'sub_total_pembayaran' => 'required|numeric|min:0',
-            'diskon_rupiah' => 'nullable|numeric|min:0',
+            'diskon_rupiah' => 'nullable|min:0',
             'total_pembayaran' => 'required|numeric|min:0',
             'jumlah_bayar' => 'required|numeric|min:0',
             'kembalian' => 'required|numeric|min:0',
@@ -37,13 +38,15 @@ class PenjualanRequest extends FormRequest
     public function messages(): array
     {
         return [
+            'cart_key.required' => 'cart_key dibutuhkan',
+            'cart_key.uuid' => 'cart_key tidak valid.',
             'no_nota.required' => 'No. Nota wajib diisi.',
             'no_nota.unique' => 'No. Nota sudah digunakan.',
             'tanggal.required' => 'Tanggal wajib diisi.',
             'id_member.exists' => 'Member tidak ditemukan.',
             'id_ktg_pembayaran.required' => 'Kategori pembayaran wajib diisi.',
             'id_ktg_pembayaran.exists' => 'Kategori pembayaran tidak ditemukan.',
-            'diskon_persen.numeric' => 'Diskon persen harus berupa angka.',
+            // 'diskon_persen.numeric' => 'Diskon persen harus berupa angka.',
             'diskon_persen.min' => 'Diskon persen minimal 0%.',
             'diskon_persen.max' => 'Diskon persen maksimal 100%.',
             'sub_total_pembayaran.required' => 'Sub total pembayaran wajib diisi.',
