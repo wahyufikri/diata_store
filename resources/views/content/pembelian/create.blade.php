@@ -3,6 +3,13 @@
 @section('title', 'Transaksi Pembelian')
 
 @section('content')
+
+@push('css')
+<style>
+  .required-star { color: #dc3545; font-weight: 700; }
+</style>
+@endpush
+
 <div class="row">
   <div class="col-md-12">
 
@@ -36,17 +43,25 @@
           </div>
           <div class="col-md-4">
             <div class="form-group">
-              <label>Supplier</label>
-                <select name="id_supplier" class="form-control" required form="form-simpan">
+              {{-- 1 --}}
+                <label>
+                  Supplier <span class="text-danger">*</span>
+                </label>
+
+                <select name="id_supplier"
+                        class="form-control @error('id_supplier') is-invalid @enderror"
+                        required
+                        form="form-simpan">
                   <option value="">-- pilih supplier --</option>
                   @foreach($suppliers as $s)
                     <option value="{{ $s->id_supplier }}"
-                      {{ (old('id_supplier') ?? session('pembelian_id_supplier')) == $s->id_supplier ? 'selected' : '' }}>
+                      {{ old('id_supplier') == $s->id_supplier ? 'selected' : '' }}>
                       {{ $s->nama_supplier }}
                     </option>
                   @endforeach
                 </select>
             </div>
+
           </div>
         </div>
 
@@ -103,8 +118,18 @@
 
             <div class="col-md-4">
               <div class="form-group">
-                <label>Qty</label>
-                <input type="number" name="qty" id="qty" class="form-control" min="1" required>
+                
+                <label>
+                  Qty <span class="text-danger">*</span>
+                </label>
+
+                <input type="number"
+                      name="qty"
+                      id="qty"
+                      class="form-control @error('qty') is-invalid @enderror"
+                      min="1"
+                      required>
+
               </div>
             </div>
 
@@ -413,11 +438,7 @@
       body: JSON.stringify({ id_supplier: supplierSelect.value })
     });
   });
-
-
-
-  
-
-
 </script>
 @endsection
+
+
