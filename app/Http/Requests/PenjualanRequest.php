@@ -22,7 +22,8 @@ class PenjualanRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'no_nota' => 'required|string|max:50|unique:penjualan,no_nota,' . $this->route('penjualan'),
+            'cart_key' => 'required|uuid', // ✅ tambahan
+            'no_nota' => 'required|string|max:50|unique:penjualan,no_nota',
             'tanggal' => 'required|date',
             'id_member' => 'nullable|exists:member,id_member',
             'id_ktg_pembayaran' => 'required|exists:ktg_pembayaran,id_ktg_pembayaran',
@@ -37,6 +38,8 @@ class PenjualanRequest extends FormRequest
     public function messages(): array
     {
         return [
+            'cart_key.required' => 'cart_key dibutuhkan',
+            'cart_key.uuid' => 'cart_key tidak valid.',
             'no_nota.required' => 'No. Nota wajib diisi.',
             'no_nota.unique' => 'No. Nota sudah digunakan.',
             'tanggal.required' => 'Tanggal wajib diisi.',
