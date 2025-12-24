@@ -36,7 +36,7 @@
                             <td>{{ $row->supplier->nama_supplier ?? '-' }}</td>
                             <td>Rp. {{ number_format($row->total,0,',','.') }}</td>
                             <td>
-                                <a href="{{ route('return_supplier.show', $row->id_return_supplier) }}" class="btn btn-sm btn-info">
+                                <a href="{{ route('data_return_supplier.show', $row->id_return_supplier) }}" class="btn btn-sm btn-info">
                                     View
                                 </a>
                             </td>
