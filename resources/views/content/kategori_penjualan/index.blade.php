@@ -62,7 +62,7 @@
 
                                     <form action="{{ route('kategori-penjualan.destroy', $row->id_ktg_penjualan) }}"
                                           method="POST"
-                                          class="d-inline">
+                                          class="d-inline form-delete">
                                         @csrf
                                         @method('DELETE')
                                         <button type="submit"
@@ -80,3 +80,5 @@
         </div>
     </div>
 @endsection
+
+

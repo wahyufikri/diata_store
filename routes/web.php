@@ -305,27 +305,27 @@ Route::get('/select2/pembayaran', [Select2Controller::class, 'pembayaran'])->nam
 });
 
 
-// ==================== ADMIN, KASIR & SPV ROUTES ====================
-Route::middleware(['auth', 'role:admin,kasir,spv'])->group(function () {
+    // ==================== ADMIN, KASIR & SPV ROUTES ====================
+    Route::middleware(['auth', 'role:admin,kasir,spv'])->group(function () {
 
-    // Barang
-    Route::get('barang', [BarangController::class, 'index'])->name('barang.index');
-    Route::get('barang/{barang}', [BarangController::class, 'show'])->name('barang.show');
+        // Barang
+        Route::get('barang', [BarangController::class, 'index'])->name('barang.index');
+        Route::get('barang/{barang}', [BarangController::class, 'show'])->name('barang.show');
 
-    // Stok
-    Route::resource('stok', StokController::class)->except(['create', 'store', 'show', 'edit', 'update', 'destroy']);
+        // Stok
+        Route::resource('stok', StokController::class)->except(['create', 'store', 'show', 'edit', 'update', 'destroy']);
 
-    // Supplier
-    Route::resource('supplier', SuplierController::class);
+        // Supplier
+        Route::resource('supplier', SuplierController::class);
 
-    // Member
-    Route::get('data-member/export', [DataMemberController::class, 'export'])
-        ->name('data-member.export');
-    Route::resource('data-member', DataMemberController::class)->except(['show']);
-    // Route untuk send pesan bisa ditambahkan di sini
+        // Member
+        Route::get('data-member/export', [DataMemberController::class, 'export'])
+            ->name('data-member.export');
+        Route::resource('data-member', DataMemberController::class)->except(['show']);
+        // Route untuk send pesan bisa ditambahkan di sini
 
-    // Catatan Kehadiran - Semua role
-    // Route untuk catatan kehadiran bisa ditambahkan di sini
+        // Catatan Kehadiran - Semua role
+        // Route untuk catatan kehadiran bisa ditambahkan di sini
 });
 
 
