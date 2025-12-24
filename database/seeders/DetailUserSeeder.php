@@ -14,7 +14,7 @@ class DetailUserSeeder extends Seeder
         $kasir = User::where('email', 'kasir@gmail.com')->first();
         $spv   = User::where('email', 'spv@gmail.com')->first();
 
-        DetailUser::create([
+        DetailUser::updateOrCreate([
             'user_id' => $admin->id,
             'username' => 'admin1',
             'nama_lengkap' => 'Administrator',
@@ -24,7 +24,7 @@ class DetailUserSeeder extends Seeder
             'alamat' => 'Alamat Admin',
         ]);
 
-        DetailUser::create([
+        DetailUser::updateOrCreate([
             'user_id' => $kasir->id,
             'username' => 'kasir1',
             'nama_lengkap' => 'Kasir',
@@ -34,7 +34,7 @@ class DetailUserSeeder extends Seeder
             'alamat' => 'Alamat Kasir',
         ]);
 
-        DetailUser::create([
+        DetailUser::updateOrCreate([
             'user_id' => $spv->id,
             'username' => 'spv1',
             'nama_lengkap' => 'Supervisor',

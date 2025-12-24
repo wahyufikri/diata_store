@@ -86,7 +86,7 @@
 
                                     <form action="{{ route('pembelian.destroy', $item->id_pembelian) }}"
                                           method="POST"
-                                          onsubmit="return confirm('Yakin ingin menghapus data ini?')">
+                                        class="d-inline form-delete">
                                         @csrf
                                         @method('DELETE')
                                         <button class="btn btn-danger btn-sm">
