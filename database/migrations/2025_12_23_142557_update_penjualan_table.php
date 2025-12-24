@@ -12,8 +12,8 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('penjualan', function (Blueprint $table) {
-            $table->decimal('total_kotor', 15, 2)->nullable(true)->after('kembalian');
-            $table->decimal('total_diskon',8,2)->nullable(true)->after('total_kotor');
+            $table->decimal('total_kotor', 15, 2)->default(0)->after('kembalian');
+            $table->decimal('total_diskon',15, 2)->default(0)->after('total_kotor');
             
         });
     }

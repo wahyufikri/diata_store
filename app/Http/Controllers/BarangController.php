@@ -106,6 +106,9 @@ class BarangController extends Controller
     /**
      * Store a newly created resource in storage.
      */
+
+    
+
     public function store(BarangRequest $request)
     {
         // Barang::create($request->validated());

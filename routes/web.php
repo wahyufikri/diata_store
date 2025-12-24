@@ -23,6 +23,7 @@ use App\Http\Controllers\DataReturnCustomerController;
 use App\Http\Controllers\DataReturnSupplierController;
 use App\Http\Controllers\KritikSaranController;
 use App\Http\Controllers\KtgPembayaranController;
+use App\Http\Controllers\LaporanLabaRugiController;
 use App\Http\Controllers\StokController;
 use App\Http\Controllers\PermintaanKonsumenController;
 use App\Http\Controllers\SatuanController;
@@ -326,5 +327,11 @@ Route::middleware(['auth', 'role:admin,kasir,spv'])->group(function () {
     // Catatan Kehadiran - Semua role
     // Route untuk catatan kehadiran bisa ditambahkan di sini
 });
+
+
+// laporan laba rugi
+Route::get('/laporan-laba-rugi', [LaporanLabaRugiController::class, 'index'])->name('laba_rugi.index');
+Route::get('laporan-laba-rugi/cetak', [LaporanLabaRugiController::class, 'cetak'])->name('laba_rugi.cetak');
+
 
 

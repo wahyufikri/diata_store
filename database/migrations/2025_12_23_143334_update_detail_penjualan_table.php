@@ -12,7 +12,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('detail_penjualan', function (Blueprint $table) {
-            $table->decimal('harga_beli', 15, 2)->nullable(true)->after('qty');
+            $table->decimal('harga_beli', 15, 2)->default(0)->after('qty');
             
         });
     }

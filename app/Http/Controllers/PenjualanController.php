@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\PenjualanRequest;
+use App\Models\Barang;
 use App\Models\DataMember;
 use App\Models\DetailPenjualan;
 use App\Models\DetailUser;
@@ -58,6 +59,7 @@ class PenjualanController extends Controller
     /**
      * Store a newly created resource in storage.
      */
+
     public function store(PenjualanRequest $request)
     {
         $userId = Auth::id();
@@ -66,11 +68,40 @@ class PenjualanController extends Controller
         $cartKey = (string) $request->cart_key;
 
         return DB::transaction(function () use ($request, $userId, $cartKey) {
-            $tempItems = TempDetailPenjualan::where('id_user', $userId)->where('cart_key', $cartKey)->lockForUpdate()->get();
+
+            $tempItems = TempDetailPenjualan::where('id_user', $userId)
+                ->where('cart_key', $cartKey)
+                ->lockForUpdate()
+                ->get();
 
             if ($tempItems->isEmpty()) {
                 abort(422, 'Keranjang masih kosong.');
             }
+
+            $totalKotor = $tempItems->sum(function ($t) {
+                return (float) $t->qty * (float) $t->harga_jual;
+            });
+
+            $diskonItemTotal = $tempItems->sum(function ($t) {
+                return (float) $t->qty * (float) $t->diskon;
+            });
+
+            $diskonHeader = (float) ($request->diskon_rupiah ?? 0);
+            $diskonRupiah = (float) ($request->diskon_rupiah ?? 0);
+            $diskonPersen = (float) ($request->diskon_persen ?? 0);
+            if ($diskonHeader <= 0 && $diskonPersen > 0) {
+                $subtotalAfterItemDiscount = max(0, $totalKotor - $diskonItemTotal);
+                $diskonHeader = $subtotalAfterItemDiscount * ($diskonPersen / 100);
+            }
+
+            $totalDiskon = $diskonItemTotal + $diskonHeader;
+
+            $totalDiskon = round($totalDiskon, 2);
+            $totalKotor  = round($totalKotor, 2);
+
+            $barangIds = $tempItems->pluck('id_barang')->unique()->values();
+            $hargaBeliMap = Barang::whereIn('id_barang', $barangIds)
+                ->pluck('harga_beli', 'id_barang'); // [id_barang => harga_beli]
 
             $penjualan = Penjualan::create([
                 'id_user' => $userId,
@@ -78,33 +109,39 @@ class PenjualanController extends Controller
                 'tanggal' => $request->tanggal,
                 'id_member' => $request->filled('id_member') ? (int) $request->id_member : null,
                 'id_ktg_pembayaran' => (int) $request->id_ktg_pembayaran,
+
                 'diskon_persen' => $request->filled('diskon_persen') ? (float) $request->diskon_persen : 0,
                 'sub_total_pembayaran' => (float) $request->sub_total_pembayaran,
                 'diskon_rupiah' => $request->filled('diskon_rupiah') ? (float) $request->diskon_rupiah : 0,
                 'total_pembayaran' => (float) $request->total_pembayaran,
                 'jumlah_bayar' => (float) $request->jumlah_bayar,
                 'kembalian' => (float) $request->kembalian,
+                'total_kotor'  => $totalKotor,
+                'total_diskon' => $totalDiskon,
             ]);
 
             $now = now();
-            $detailRows = $tempItems
-                ->map(function ($t) use ($penjualan, $now) {
-                    return [
-                        'id_penjualan' => $penjualan->id_penjualan,
-                        'id_barang' => (int) $t->id_barang,
-                        'qty' => (int) $t->qty,
-                        'harga_jual' => (int) $t->harga_jual,
-                        'diskon' => (int) $t->diskon,
-                        'subtotal' => (int) $t->subtotal,
-                        'created_at' => $now,
-                        'updated_at' => $now,
-                    ];
-                })
-                ->all();
+            $detailRows = $tempItems->map(function ($t) use ($penjualan, $now, $hargaBeliMap) {
+                $hargaBeli = (float) ($hargaBeliMap[$t->id_barang] ?? 0);
+
+                return [
+                    'id_penjualan' => $penjualan->id_penjualan,
+                    'id_barang'    => (int) $t->id_barang,
+                    'qty'          => (int) $t->qty,
+                    'harga_jual'   => (float) $t->harga_jual,
+                    'diskon'       => (float) $t->diskon,
+                    'subtotal'     => (float) $t->subtotal,
+                    'harga_beli'   => $hargaBeli,
+                    'created_at'   => $now,
+                    'updated_at'   => $now,
+                ];
+            })->all();
 
             DetailPenjualan::insert($detailRows);
 
-            TempDetailPenjualan::where('id_user', $userId)->where('cart_key', $cartKey)->delete();
+            TempDetailPenjualan::where('id_user', $userId)
+                ->where('cart_key', $cartKey)
+                ->delete();
 
             return redirect()->route('penjualan.index')->with('success', 'Transaksi penjualan berhasil ditambahkan');
         });

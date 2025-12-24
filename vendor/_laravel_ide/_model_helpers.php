@@ -1624,6 +1624,7 @@ namespace App\Models {
      *
      * @property \Illuminate\Support\Carbon|null $updated_at
      * @property \Illuminate\Support\Carbon|null $created_at
+     * @property bool $is_valid
      * @property float $sub_total
      * @property float $diskon
      * @property float $harga_beli
@@ -1640,6 +1641,7 @@ namespace App\Models {
      * @method static \Illuminate\Database\Eloquent\Builder<DetailPembelian>|DetailPembelian whereHargaBeli($value)
      * @method static \Illuminate\Database\Eloquent\Builder<DetailPembelian>|DetailPembelian whereDiskon($value)
      * @method static \Illuminate\Database\Eloquent\Builder<DetailPembelian>|DetailPembelian whereSubTotal($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<DetailPembelian>|DetailPembelian whereIsValid($value)
      * @method static \Illuminate\Database\Eloquent\Builder<DetailPembelian>|DetailPembelian whereCreatedAt($value)
      * @method static \Illuminate\Database\Eloquent\Builder<DetailPembelian>|DetailPembelian whereUpdatedAt($value)
      * @method static \Illuminate\Database\Eloquent\Builder<DetailPembelian>|DetailPembelian newModelQuery()
@@ -1950,6 +1952,7 @@ namespace App\Models {
      * @property float $subtotal
      * @property float|null $diskon
      * @property float $harga_jual
+     * @property float $harga_beli
      * @property mixed $qty
      * @property mixed $id_barang
      * @property mixed $id_penjualan
@@ -1960,6 +1963,7 @@ namespace App\Models {
      * @method static \Illuminate\Database\Eloquent\Builder<DetailPenjualan>|DetailPenjualan whereIdPenjualan($value)
      * @method static \Illuminate\Database\Eloquent\Builder<DetailPenjualan>|DetailPenjualan whereIdBarang($value)
      * @method static \Illuminate\Database\Eloquent\Builder<DetailPenjualan>|DetailPenjualan whereQty($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<DetailPenjualan>|DetailPenjualan whereHargaBeli($value)
      * @method static \Illuminate\Database\Eloquent\Builder<DetailPenjualan>|DetailPenjualan whereHargaJual($value)
      * @method static \Illuminate\Database\Eloquent\Builder<DetailPenjualan>|DetailPenjualan whereDiskon($value)
      * @method static \Illuminate\Database\Eloquent\Builder<DetailPenjualan>|DetailPenjualan whereSubtotal($value)
@@ -2918,6 +2922,7 @@ namespace App\Models {
      * @property string $alamat
      * @property string|null $no_telp
      * @property mixed $jenis_kelamin
+     * @property mixed $no_penampungan_nota
      * @property mixed $role
      * @property string $nama_lengkap
      * @property string $username
@@ -2929,6 +2934,7 @@ namespace App\Models {
      * @method static \Illuminate\Database\Eloquent\Builder<DetailUser>|DetailUser whereUsername($value)
      * @method static \Illuminate\Database\Eloquent\Builder<DetailUser>|DetailUser whereNamaLengkap($value)
      * @method static \Illuminate\Database\Eloquent\Builder<DetailUser>|DetailUser whereRole($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<DetailUser>|DetailUser whereNoPenampunganNota($value)
      * @method static \Illuminate\Database\Eloquent\Builder<DetailUser>|DetailUser whereJenisKelamin($value)
      * @method static \Illuminate\Database\Eloquent\Builder<DetailUser>|DetailUser whereNoTelp($value)
      * @method static \Illuminate\Database\Eloquent\Builder<DetailUser>|DetailUser whereAlamat($value)
@@ -5138,7 +5144,19 @@ namespace App\Models {
     /**
      * App\Models\NotaCounter
      *
+     * @property \Illuminate\Support\Carbon|null $updated_at
+     * @property \Illuminate\Support\Carbon|null $created_at
+     * @property mixed $counter
+     * @property string $tanggal
+     * @property mixed $user_id
+     * @property int $id_nota_counter
      * @property-read \App\Models\User $user
+     * @method static \Illuminate\Database\Eloquent\Builder<NotaCounter>|NotaCounter whereIdNotaCounter($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<NotaCounter>|NotaCounter whereUserId($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<NotaCounter>|NotaCounter whereTanggal($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<NotaCounter>|NotaCounter whereCounter($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<NotaCounter>|NotaCounter whereCreatedAt($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<NotaCounter>|NotaCounter whereUpdatedAt($value)
      * @method static \Illuminate\Database\Eloquent\Builder<NotaCounter>|NotaCounter newModelQuery()
      * @method static \Illuminate\Database\Eloquent\Builder<NotaCounter>|NotaCounter newQuery()
      * @method static \Illuminate\Database\Eloquent\Builder<NotaCounter>|NotaCounter query()
@@ -6404,6 +6422,8 @@ namespace App\Models {
      *
      * @property \Illuminate\Support\Carbon|null $updated_at
      * @property \Illuminate\Support\Carbon|null $created_at
+     * @property float $total_diskon
+     * @property float $total_kotor
      * @property float $kembalian
      * @property float $jumlah_bayar
      * @property float $total_pembayaran
@@ -6437,6 +6457,8 @@ namespace App\Models {
      * @method static \Illuminate\Database\Eloquent\Builder<Penjualan>|Penjualan whereTotalPembayaran($value)
      * @method static \Illuminate\Database\Eloquent\Builder<Penjualan>|Penjualan whereJumlahBayar($value)
      * @method static \Illuminate\Database\Eloquent\Builder<Penjualan>|Penjualan whereKembalian($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<Penjualan>|Penjualan whereTotalKotor($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<Penjualan>|Penjualan whereTotalDiskon($value)
      * @method static \Illuminate\Database\Eloquent\Builder<Penjualan>|Penjualan whereCreatedAt($value)
      * @method static \Illuminate\Database\Eloquent\Builder<Penjualan>|Penjualan whereUpdatedAt($value)
      * @method static \Illuminate\Database\Eloquent\Builder<Penjualan>|Penjualan newModelQuery()
