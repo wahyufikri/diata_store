@@ -2,9 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\DetailPenjualan;
 use App\Models\KtgPembayaran;
 use App\Models\Penjualan;
+use App\Models\Stok;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class DataTransPenjualanController extends Controller
 {
@@ -82,26 +85,66 @@ class DataTransPenjualanController extends Controller
      * Update the specified resource in storage.
      */
     public function update(Request $request, Penjualan $data_penjualan)
-{
-    $request->validate([
-        'ktg_pembayaran_id' => 'required|exists:ktg_pembayaran,id_ktg_pembayaran'
-    ]);
+    {
+        $request->validate([
+            'ktg_pembayaran_id' => 'required|exists:ktg_pembayaran,id_ktg_pembayaran'
+        ]);
 
-    $data_penjualan->update([
-        'id_ktg_pembayaran' => $request->ktg_pembayaran_id
-    ]);
+        $data_penjualan->update([
+            'id_ktg_pembayaran' => $request->ktg_pembayaran_id
+        ]);
 
-    return redirect()
-        ->route('data-penjualan.index')
-        ->with('success', 'Metode pembayaran berhasil diubah');
-}
-
+        return redirect()
+            ->route('data-penjualan.index')
+            ->with('success', 'Metode pembayaran berhasil diubah');
+    }
 
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(string $id)
+    public function destroy($id)
     {
-        //
+        DB::beginTransaction();
+
+        try {
+            $penjualan = Penjualan::findOrFail($id);
+
+            $detailPenjualan = DetailPenjualan::where('id_penjualan', $id)->get();
+
+            // kembalikan stok
+            foreach ($detailPenjualan as $detail) {
+                $stok = Stok::where('id_barang', $detail->id_barang)->first();
+
+                if ($stok) {
+                    $stok->increment('jumlah_stok', $detail->qty);
+                } else {
+                    Stok::create([
+                        'id_barang' => $detail->id_barang,
+                        'jumlah_stok' => $detail->qty,
+                    ]);
+                }
+            }
+
+            if ($penjualan->kasMasuk) {
+                $penjualan->kasMasuk()->delete();
+            }
+
+            DetailPenjualan::where('id_penjualan', $id)->delete();
+
+            $penjualan->delete();
+
+            DB::commit();
+
+            return redirect()
+                ->route('data-penjualan.index')
+                ->with('success', 'Data penjualan berhasil dihapus dan stok barang dikembalikan');
+
+        } catch (\Exception $e) {
+            DB::rollBack();
+
+            return redirect()
+                ->back()
+                ->with('error', 'Gagal menghapus data penjualan: ' . $e->getMessage());
+        }
     }
 }

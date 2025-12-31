@@ -6,7 +6,7 @@
 
 <h1>Edit Metode Pembayaran</h1>
 
-{{-- INFO TRANSAKSI --}}
+{{-- info transaksi --}}
 <div class="card mb-3">
     <div class="card-body">
 
@@ -51,7 +51,7 @@
     </div>
 </div>
 
-{{-- FORM EDIT METODE PEMBAYARAN --}}
+{{-- form edit metode pembayaran --}}
 <div class="card">
     <div class="card-body">
 
