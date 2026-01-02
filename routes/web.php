@@ -34,7 +34,7 @@ use App\Http\Controllers\PendapatanController;
 use App\Http\Controllers\PenjualanController;
 use App\Http\Controllers\TempDetailPenjualanController;
 use App\Http\Controllers\LaporanPembelianController;
-
+use App\Http\Controllers\LaporanPenjualanController;
 use Illuminate\Support\Facades\Route;
 
 // ==================== PUBLIC ROUTES ====================
@@ -294,6 +294,8 @@ Route::middleware(['auth', 'role:admin,kasir'])->group(function () {
         Route::get('/laporan/pembelian/detail', [LaporanPembelianController::class, 'detail'])->name('laporan.pembelian.detail');
         Route::post('/laporan/pembelian/validasi', [LaporanPembelianController::class, 'updateValidasi'])->name('laporan.pembelian.validasi');
         Route::get('/laporan/pembelian/pdf', [LaporanPembelianController::class, 'pdf'])->name('laporan.pembelian.pdf');
+        Route::get('/laporan/penjualan', [LaporanPenjualanController::class, 'index'])->name('laporan.penjualan.index');
+
     });
 });
 

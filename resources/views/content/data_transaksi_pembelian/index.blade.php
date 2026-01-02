@@ -57,7 +57,7 @@
                         <th>Supplier</th>
                         <th>Kasir</th>
                         <th>Sudah Bayar</th>
-                        <th>Belum Bayar</th>
+                        <th>Sisa Bayar</th>
                         <th width="15%">Action</th>
                     </tr>
                 </thead>
