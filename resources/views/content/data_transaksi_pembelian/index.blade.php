@@ -70,8 +70,8 @@
                             <td>{{ $item->tanggal }}</td>
                             <td>{{ $item->supplier->nama_supplier ?? '-' }}</td>
                             <td>{{ $item->user->name ?? '-' }}</td>
-                            <td>{{ $item->cicilan->where('keterangan', 'DP')->sum('jumlah_bayar'), 0, ',', '.' }}</td>
-                            <td>{{ $item->details->sum('sub_total') - $item->cicilan->sum('jumlah_bayar'), 0, ',', '.' }}</td>
+                            <td>{{ number_format($item->cicilan->where('keterangan', 'DP')->sum('jumlah_bayar'), 0, ',', '.') }}</td>
+                            <td>{{ number_format($item->details->sum('sub_total') - $item->cicilan->sum('jumlah_bayar'), 0, ',', '.') }}</td>
                             <td>
                                 <div class="d-flex gap-1">
                                     <a href="{{ route('pembelian.detail', $item->id_pembelian) }}"

@@ -33,61 +33,103 @@
 
                 {{-- ================= MASTER DATA (ADMIN & KASIR) ================= --}}
 
-                <li class="nav-section"><h4 class="text-section">Master Data</h4></li>
+                <li class="nav-item submenu {{ request()->routeIs(['barang.*', 'kategori-barang.*', 'kategori-penjualan.*', 'satuan.*', 'supplier.*', 'data-member.*']) ? 'active' : '' }}">
+                    <a data-bs-toggle="collapse" href="#masterData" class="collapsed" aria-expanded="false">
+                        <i class="fas fa-database"></i>
+                        <p>Master Data</p>
+                        <span class="caret"></span>
+                    </a>
+                    <div class="collapse {{ request()->routeIs(['barang.*', 'kategori-barang.*', 'kategori-penjualan.*', 'satuan.*', 'supplier.*', 'data-member.*']) ? 'show' : '' }}" id="masterData">
+                        <ul class="nav nav-collapse">
+                            @if(hasRole(['admin','kasir', 'spv']))
+                            <li class="{{ request()->routeIs('barang.*') ? 'active' : '' }}">
+                                <a href="{{ route('barang.index') }}">
+                                    <span class="sub-item">Barang</span>
+                                </a>
+                            </li>
+                            @endif
 
-                @if(hasRole(['admin','kasir', 'spv']))
-                <li class="nav-item {{ request()->routeIs('barang.*') ? 'active' : '' }}">
-                    <a href="{{ route('barang.index') }}"><i class="fas fa-box"></i><p>Barang</p></a>
+                            @if(hasRole(['admin','kasir']))
+                            <li class="{{ request()->routeIs('kategori-barang.*') ? 'active' : '' }}">
+                                <a href="{{ route('kategori-barang.index') }}">
+                                    <span class="sub-item">Kategori Barang</span>
+                                </a>
+                            </li>
+
+                            <li class="{{ request()->routeIs('kategori-penjualan.*') ? 'active' : '' }}">
+                                <a href="{{ route('kategori-penjualan.index') }}">
+                                    <span class="sub-item">Kategori Penjualan</span>
+                                </a>
+                            </li>
+
+                            <li class="{{ request()->routeIs('satuan.*') ? 'active' : '' }}">
+                                <a href="{{ route('satuan.index') }}">
+                                    <span class="sub-item">Satuan</span>
+                                </a>
+                            </li>
+                            @endif
+
+                            @if(hasRole(['admin','kasir', 'spv']))
+                            <li class="{{ request()->routeIs('supplier.*') ? 'active' : '' }}">
+                                <a href="/supplier">
+                                    <span class="sub-item">Supplier</span>
+                                </a>
+                            </li>
+                            @endif
+
+                            @if(hasRole(['admin','kasir']))
+                            <li class="{{ request()->routeIs('data-member.*') ? 'active' : '' }}">
+                                <a href="/data-member">
+                                    <span class="sub-item">Data Member</span>
+                                </a>
+                            </li>
+                            @endif
+                        </ul>
+                    </div>
                 </li>
-                @endif
+
+                {{-- ================= DATA TRANSAKSI ================= --}}
 
                 @if(hasRole(['admin','kasir']))
-                <li class="nav-item {{ request()->routeIs('kategori-barang.*') ? 'active' : '' }}">
-                    <a href="{{ route('kategori-barang.index') }}"><i class="fas fa-tags"></i><p>Kategori Barang</p></a>
-                </li>
-
-                <li class="nav-item {{ request()->routeIs('kategori-penjualan.*') ? 'active' : '' }}">
-                    <a href="{{ route('kategori-penjualan.index') }}"><i class="fas fa-receipt"></i><p>Kategori Penjualan</p></a>
-                </li>
-
-                <li class="nav-item {{ request()->routeIs('satuan.*') ? 'active' : '' }}">
-                    <a href="{{ route('satuan.index') }}"><i class="fas fa-weight-hanging"></i><p>Satuan</p></a>
-                </li>
-                @endif
-
-                @if(hasRole(['admin','kasir', 'spv']))
-                <li class="nav-item {{ request()->routeIs('supplier.*') ? 'active' : '' }}">
-                    <a href="/supplier"><i class="fas fa-truck-loading"></i><p>Supplier</p></a>
-                </li>
-                @endif
-
-                @if(hasRole(['admin','kasir']))
-                <li class="nav-item {{ request()->routeIs('data-member.*') ? 'active' : '' }}">
-                    <a href="/data-member"><i class="fas fa-user-friends"></i><p>Data Member</p></a>
-                </li>
-
-                <li class="nav-section"><h4 class="text-section">Data Transaksi</h4></li>
-
-                <li class="nav-item {{ request()->routeIs('data-penjualan.*') ? 'active' : '' }}">
-                    <a href="/data-penjualan"><i class="fas fa-shopping-cart"></i><p>Data Penjualan</p></a>
-                </li>
-
-                <li class="nav-item {{ request()->routeIs('data-pembelian.*') ? 'active' : '' }}">
-                    <a href="/data-pembelian"><i class="fas fa-coins"></i><p>Data Pembelian</p></a>
-                </li>
-
-                <li class="nav-item {{ request()->routeIs('data_return_customer.*') ? 'active' : '' }}">
-                    <a href="/data_return_customer"><i class="fas fa-undo-alt"></i><p>Return Customer</p></a>
-                </li>
-
-                <li class="nav-item {{ request()->routeIs('return_supplier.*') ? 'active' : '' }}">
-                    <a href="{{ route('return_supplier.index') }}"><i class="fas fa-redo-alt"></i><p>Return Supplier</p></a>
+                <li class="nav-item submenu {{ request()->is('data-penjualan*', 'data-pembelian*', 'data_return_customer*', 'data_return_supplier*') ? 'active' : '' }}">
+                    <a data-bs-toggle="collapse" href="#dataTransaksi" class="{{ request()->is('data-penjualan*', 'data-pembelian*', 'data_return_customer*', 'data_return_supplier*') ? '' : 'collapsed' }}" aria-expanded="{{ request()->is('data-penjualan*', 'data-pembelian*', 'data_return_customer*', 'data_return_supplier*') ? 'true' : 'false' }}">
+                        <i class="fas fa-exchange-alt"></i>
+                        <p>Data Transaksi</p>
+                        <span class="caret"></span>
+                    </a>
+                    <div class="collapse {{ request()->is('data-penjualan*', 'data-pembelian*', 'data_return_customer*', 'data_return_supplier*') ? 'show' : '' }}" id="dataTransaksi">
+                        <ul class="nav nav-collapse">
+                            <li class="{{ request()->is('data-penjualan*') ? 'active' : '' }}">
+                                <a href="/data-penjualan">
+                                    <span class="sub-item">Data Penjualan</span>
+                                </a>
+                            </li>
+                            <li class="{{ request()->is('data-pembelian*') ? 'active' : '' }}">
+                                <a href="/data-pembelian">
+                                    <span class="sub-item">Data Pembelian</span>
+                                </a>
+                            </li>
+                            <li class="{{ request()->is('data_return_customer*') ? 'active' : '' }}">
+                                <a href="/data_return_customer">
+                                    <span class="sub-item"> Data Return Customer</span>
+                                </a>
+                            </li>
+                            <li class="{{ request()->is('data_return_supplier*') ? 'active' : '' }}">
+                                <a href="{{ route('data_return_supplier.index') }}">
+                                    <span class="sub-item">Data Return Supplier</span>
+                                </a>
+                            </li>
+                             <li class="{{ request()->is('biaya-lainnya*') ? 'active' : '' }}">
+                                <a href="{{ route('biaya-lainnya.index') }}">
+                                    <span class="sub-item">Data Biaya Lainnya</span>
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
                 </li>
                 @endif
 
-
-
-                {{-- ================= STOK & INVENTORI ================= --}}
+                {{-- ================= TRANSAKSI (ADMIN & KASIR) ================= --}}
 
 
                 @if(hasRole(['admin']))
@@ -98,13 +140,162 @@
                 </li>
 
 
-                
+
                 @endif
 
                 {{-- ================= TRANSAKSI (ADMIN & KASIR) ================= --}}
 
                 @if(hasRole(['admin','kasir']))
-                <li class="nav-section"><h4 class="text-section">Transaksi</h4></li>
+
+                <li class="nav-item submenu {{ request()->routeIs( 'penjualan.*', 'penjualan.*', 'pembelian.*', 'return.*', 'return_supplier.*' ) ? 'active' : '' }}">
+                    <a data-bs-toggle="collapse" href="#transaksiMenu" class="{{ request()->routeIs( 'penjualan.*', 'pembelian.*', 'return.*', 'return_supplier.*' ) ? '' : 'collapsed' }}"
+                        aria-expanded="{{ request()->routeIs('penjualan.*', 'pembelian.*', 'return.*', 'return_supplier.*' ) ? 'true' : 'false' }}">
+                        <i class="fas fa-coins"></i>
+                        <p>Transaksi</p>
+                        <span class="caret"></span>
+                    </a>
+
+                    <div class="collapse {{ request()->routeIs('penjualan.*', 'pembelian.*', 'return.*', 'return_supplier.*' ) ? 'show' : '' }}" id="transaksiMenu">
+                        <ul class="nav nav-collapse">
+                            <li class="{{ request()->routeIs('penjualan.*') ? 'active' : '' }}">
+                                <a href="{{ route('penjualan.create') }}">
+                                    <span class="sub-item">Penjualan</span>
+                                </a>
+                            </li>
+
+                            <li class="{{ request()->routeIs('pembelian.*') ? 'active' : '' }}">
+                                <a href="{{ route('pembelian.create') }}">
+                                    <span class="sub-item">Pembelian</span>
+                                </a>
+                            </li>
+
+                            <li class="{{ request()->routeIs('return.*') ? 'active' : '' }}">
+                                <a href="{{ route('return.create') }}">
+                                    <span class="sub-item">Return Customer</span>
+                                </a>
+                            </li>
+
+                            <li class="{{ request()->routeIs('return_supplier.*') ? 'active' : '' }}">
+                                <a href="{{ route('return_supplier.create') }}">
+                                    <span class="sub-item">Return Supplier</span>
+                                </a>
+                            </li>
+                            <li class="{{ request()->routeIs('biaya-lainnya.*') ? 'active' : '' }}">
+                                <a href="{{ route('biaya-lainnya.create') }}">
+                                    <span class="sub-item">Biaya Lainnya</span>
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+                </li>
+                @endif
+
+                {{-- ================= LAPORAN ================= --}}
+
+                @if(hasRole(['admin']))
+                <li class="nav-item submenu {{ request()->is('laporan-pendapatan*', 'laporan-laba-rugi*') ? 'active' : '' }}">
+                    <a data-bs-toggle="collapse" href="#laporanMenu"
+                    class="{{ request()->is('laporan-pendapatan*', 'laporan-laba-rugi*') ? '' : 'collapsed' }}"
+                    aria-expanded="{{ request()->is('laporan-pendapatan*', 'laporan-laba-rugi*') ? 'true' : 'false' }}">
+                        <i class="fas fa-file-invoice"></i>
+                        <p>Laporan</p>
+                        <span class="caret"></span>
+                    </a>
+
+                    <div class="collapse {{ request()->is('laporan-pendapatan*', 'laporan-laba-rugi*') ? 'show' : '' }}" id="laporanMenu">
+                        <ul class="nav nav-collapse">
+                            <li class="{{ request()->is('laporan-pendapatan*') ? 'active' : '' }}">
+                                <a href="/laporan-pendapatan">
+                                    <span class="sub-item">Laporan Pendapatan</span>
+                                </a>
+                            </li>
+
+                            <li class="{{ request()->is('laporan-laba-rugi*') ? 'active' : '' }}">
+                                <a href="/laporan-laba-rugi">
+                                    <span class="sub-item">Laporan Laba Rugi</span>
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+                </li>
+                @endif
+
+                {{-- ================= STOK & INVENTORI ================= --}}
+
+                @if(hasRole(['admin']))
+                <li class="nav-item submenu {{ request()->is('stok*', 'pengelolaan_modal*') || request()->routeIs('stok.*', 'pengelolaan_modal.*') ? 'active' : '' }}">
+                    <a data-bs-toggle="collapse" href="#stokInventoriMenu"
+                    class="{{ request()->is('stok*', 'pengelolaan_modal*') || request()->routeIs('stok.*', 'pengelolaan_modal.*') ? '' : 'collapsed' }}"
+                    aria-expanded="{{ request()->is('stok*', 'pengelolaan_modal*') || request()->routeIs('stok.*', 'pengelolaan_modal.*') ? 'true' : 'false' }}">
+                        <i class="fas fa-warehouse"></i>
+                        <p>Stok & Inventori</p>
+                        <span class="caret"></span>
+                    </a>
+
+                    <div class="collapse {{ request()->is('stok*', 'pengelolaan_modal*') || request()->routeIs('stok.*', 'pengelolaan_modal.*') ? 'show' : '' }}" id="stokInventoriMenu">
+                        <ul class="nav nav-collapse">
+                            <li class="{{ request()->is('stok*') || request()->routeIs('stok.*') ? 'active' : '' }}">
+                                <a href="{{ route('stok.index') }}">
+                                    <span class="sub-item">Stok Barang</span>
+                                </a>
+                            </li>
+
+                            <li class="{{ request()->is('pengelolaan_modal*') || request()->routeIs('pengelolaan_modal.*') ? 'active' : '' }}">
+                                <a href="/pengelolaan_modal">
+                                    <span class="sub-item">Modal</span>
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+                </li>
+                @endif
+
+                {{-- ================= PENCATATAN (ADMIN & SPV) ================= --}}
+
+                @if(hasRole(['admin','kasir']))
+                <li class="nav-item submenu {{ request()->routeIs(['tamu_sales.*', 'pengembangan_usaha.*', 'info-rokok.*', 'kritik-saran.*']) ? 'active' : '' }}">
+                    <a data-bs-toggle="collapse" href="#pencatatanMenu"
+                    class="{{ request()->routeIs(['tamu_sales.*', 'pengembangan_usaha.*', 'info-rokok.*', 'kritik-saran.*']) ? '' : 'collapsed' }}"
+                    aria-expanded="{{ request()->routeIs(['tamu_sales.*', 'pengembangan_usaha.*', 'info-rokok.*', 'kritik-saran.*']) ? 'true' : 'false' }}">
+                        <i class="fas fa-clipboard-list"></i>
+                        <p>Pencatatan</p>
+                        <span class="caret"></span>
+                    </a>
+
+                    <div class="collapse {{ request()->routeIs(['tamu_sales.*', 'pengembangan_usaha.*', 'info-rokok.*', 'kritik-saran.*']) ? 'show' : '' }}" id="pencatatanMenu">
+                        <ul class="nav nav-collapse">
+                            @if(hasRole(['admin','kasir']))
+                            <li class="{{ request()->routeIs('tamu_sales.*') ? 'active' : '' }}">
+                                <a href="{{ route('tamu_sales.index') }}">
+                                    <span class="sub-item">Tamu Sales</span>
+                                </a>
+                            </li>
+                            @endif
+
+                            @if(hasRole(['admin']))
+                            <li class="{{ request()->routeIs('pengembangan_usaha.*') ? 'active' : '' }}">
+                                <a href="{{ route('pengembangan_usaha.index') }}">
+                                    <span class="sub-item">Catatan Pengembangan</span>
+                                </a>
+                            </li>
+
+                            <li class="{{ request()->routeIs('info-rokok.*') ? 'active' : '' }}">
+                                <a href="{{ route('info-rokok.index') }}">
+                                    <span class="sub-item">Info Rokok</span>
+                                </a>
+                            </li>
+                            @endif
+
+                            @if(hasRole(['admin','kasir']))
+                            <li class="{{ request()->routeIs('kritik-saran.*') ? 'active' : '' }}">
+                                <a href="{{ route('kritik-saran.index') }}">
+                                    <span class="sub-item">Kritik & Saran</span>
+                                </a>
+                            </li>
+                            @endif
+                        </ul>
+                    </div>
+                </li>
                 @endif
 
                 @if(hasRole(['admin']))
@@ -113,66 +304,7 @@
                 </li>
                 @endif
 
-                @if(hasRole(['admin','kasir']))
-                <li class="nav-item {{ request()->routeIs('biaya-lainnya.*') ? 'active' : '' }}">
-                    <a href="/biaya-lainnya"><i class="fas fa-coins"></i><p>Biaya Lainnya</p></a>
-                </li>
-                @endif
 
-                {{-- ================= LAPORAN ================= --}}
-
-                @if(hasRole(['admin']))
-                <li class="nav-section"><h4 class="text-section">Laporan</h4></li>
-
-                <li class="nav-item {{ request()->routeIs('laporan-pendapatan.*') ? 'active' : '' }}">
-                    <a href="/laporan-pendapatan"><i class="fas fa-file-invoice"></i><p>Laporan Pendapatan</p></a>
-                </li>
-                <li class="nav-item {{ request()->routeIs('laporan-laba-rugi.*') ? 'active' : '' }}">
-                    <a href="/laporan-laba-rugi"><i class="fas fa-file-invoice"></i><p>Laporan Laba Rugi</p></a>
-                </li>
-                @endif
-
-                {{-- ================= STOK & INVENTORI ================= --}}
-
-                @if(hasRole(['admin']))
-                <li class="nav-section"><h4 class="text-section">Stok & Inventori</h4></li>
-
-                <li class="nav-item {{ request()->routeIs('stok.*') ? 'active' : '' }}">
-                    <a href="{{ route('stok.index') }}"><i class="fas fa-warehouse"></i><p>Stok Barang</p></a>
-                </li>
-
-                <li class="nav-item {{ request()->routeIs('pengelolaan_modal.*') ? 'active' : '' }}">
-                    <a href="/pengelolaan_modal"><i class="fas fa-money-bill-wave"></i><p>Modal</p></a>
-                </li>
-                @endif
-
-                {{-- ================= PENCATATAN (ADMIN & SPV) ================= --}}
-
-                @if(hasRole(['admin','kasir']))
-                <li class="nav-section"><h4 class="text-section">Pencatatan</h4></li>
-                @endif
-
-                @if(hasRole(['admin']))
-                 <li class="nav-item {{ request()->routeIs('pengelolaan_modal.*') ? 'active' : '' }}">
-                    <a href="/pengelolaan_modal"><i class="fas fa-money-bill-wave"></i><p>Modal</p></a>
-                </li>
-                @endif
-
-                @if(hasRole(['admin','kasir']))
-                <li class="nav-item {{ request()->routeIs('tamu_sales.*') ? 'active' : '' }}">
-                    <a href="{{ route('tamu_sales.index') }}"><i class="fas fa-user-tie"></i><p>Tamu Sales</p></a>
-                </li>
-                @endif
-
-                @if(hasRole(['admin']))
-                <li class="nav-item {{ request()->routeIs('pengembangan_usaha.*') ? 'active' : '' }}">
-                    <a href="{{ route('pengembangan_usaha.index') }}"><i class="fas fa-chart-line"></i><p>Catatan Pengembangan</p></a>
-                </li>
-
-                <li class="nav-item {{ request()->routeIs('info-rokok.index') ? 'active' : '' }}">
-                    <a href="{{ route('info-rokok.index') }}"><i class="fas fa-smoking"></i><p>Info Rokok</p></a>
-                </li>
-                @endif
 
                 @if(hasRole('admin'))
                 <li class="nav-section"><h4 class="text-section">Lainnya</h4></li>
