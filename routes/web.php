@@ -287,7 +287,7 @@ Route::middleware(['auth', 'role:admin,kasir'])->group(function () {
 
         Route::get('/items', [TempDetailPenjualanController::class, 'items'])
             ->name('temp-detail-penjualan.items');
-        
+
     Route::post('/nota', [PenjualanController::class, 'previewNota'])
         ->name('trigger-nota');
 })->middleware('auth');
@@ -302,6 +302,8 @@ Route::get('/select2/pembayaran', [Select2Controller::class, 'pembayaran'])->nam
         Route::post('/laporan/pembelian/validasi', [LaporanPembelianController::class, 'updateValidasi'])->name('laporan.pembelian.validasi');
         Route::get('/laporan/pembelian/pdf', [LaporanPembelianController::class, 'pdf'])->name('laporan.pembelian.pdf');
         Route::get('/laporan/penjualan', [LaporanPenjualanController::class, 'index'])->name('laporan.penjualan.index');
+        Route::get('/laporan-penjualan/pdf', [LaporanPenjualanController::class, 'cetakPdf'])->name('laporan.penjualan.pdf');
+
 
     });
 });

@@ -32,11 +32,12 @@
             {{-- FILTER --}}
             <div class="card mb-3">
                 <div class="card-body">
+
                     <form method="GET" action="{{ route('laporan.penjualan.index') }}" class="row g-3 align-items-end">
 
                         <input type="hidden" name="mode" value="{{ $mode }}">
 
-                        {{-- HARIAN --}}
+                        {{-- ================= HARIAN ================= --}}
                         @if ($mode == 'harian')
 
                             <div class="col-md-3">
@@ -49,7 +50,7 @@
                                 <input type="date" name="sampai" value="{{ $sampai }}" class="form-control">
                             </div>
 
-                            {{-- BULANAN --}}
+                            {{-- ================= BULANAN ================= --}}
                         @elseif($mode == 'bulanan')
                             <div class="col-md-3">
                                 <label class="form-label">Bulan</label>
@@ -67,37 +68,48 @@
                                 <input type="number" name="tahun" value="{{ $tahun }}" class="form-control">
                             </div>
 
-                            {{-- TAHUNAN / MODE LAIN --}}
+                            {{-- ================= TAHUNAN / LAIN ================= --}}
                         @else
                             <div class="col-md-3">
                                 <label class="form-label">Tahun</label>
                                 <input type="number" name="tahun" value="{{ $tahun }}" class="form-control">
                             </div>
+
                         @endif
 
-                        {{-- 🔎 INPUT PENCARIAN SAMPING TANGGAL --}}
+                        {{-- ================= SEARCH ================= --}}
                         <div class="col-md-3">
                             <label class="form-label">Pencarian</label>
                             <input type="text" name="keyword" value="{{ request('keyword') }}" class="form-control"
                                 placeholder="Cari nota / nama / barang / kategori ...">
                         </div>
 
-                        <div class="col-md-3 d-flex align-items-end gap-2">
-                            <button class="btn btn-primary">Tampilkan</button>
-                            <a href="{{ route('laporan.penjualan.index', ['mode' => $mode]) }}" class="btn btn-secondary">
+                        {{-- ================= TOMBOL KANAN ================= --}}
+                        <div class="col-md-3 d-flex justify-content-end align-items-end gap-2 ms-auto">
+
+                            <button class="btn btn-primary btn-sm">
+                                Tampilkan
+                            </button>
+
+                            <a href="{{ route('laporan.penjualan.index', ['mode' => $mode]) }}"
+                                class="btn btn-secondary btn-sm">
                                 Reset
                             </a>
 
-                            <a href="" class="btn btn-danger">
+                            <a href="{{ route('laporan.penjualan.pdf', request()->all()) }}" target="_blank"
+                                class="btn btn-danger btn-sm">
                                 Cetak PDF
                             </a>
+
                         </div>
+
 
 
                     </form>
 
                 </div>
             </div>
+
 
             {{-- ===================== TABEL ===================== --}}
             <div class="card">

@@ -4,10 +4,12 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Barryvdh\DomPDF\Facade\Pdf;
 
 class LaporanPenjualanController extends Controller
 {
-    public function index(Request $request)
+    // ===================== FUNGSI PENGAMBIL DATA =====================
+    private function getData(Request $request)
     {
         $mode = $request->mode ?? 'harian';
 
@@ -23,46 +25,43 @@ class LaporanPenjualanController extends Controller
 
         switch ($mode) {
 
-            /* ===================== HARIAN ===================== */
-           case 'harian':
+            // ===================== HARIAN =====================
+            case 'harian':
 
-    $rekap = DB::table('penjualan')
-        ->join('users', 'users.id', '=', 'penjualan.id_user')
-        ->selectRaw('
-            penjualan.tanggal as tanggal,
-            penjualan.no_nota as no_nota,
-            users.name as kasir,
-            penjualan.total_kotor,
-            penjualan.total_pembayaran,
-            (penjualan.total_pembayaran - penjualan.total_kotor) as pendapatan
-        ')
-        ->whereDate('penjualan.tanggal', '>=', $dari)
-        ->whereDate('penjualan.tanggal', '<=', $sampai);
+                $rekap = DB::table('penjualan')
+                    ->join('users', 'users.id', '=', 'penjualan.id_user')
+                    ->selectRaw('
+                        penjualan.tanggal as tanggal,
+                        penjualan.no_nota as no_nota,
+                        users.name as kasir,
+                        penjualan.total_kotor,
+                        penjualan.total_pembayaran,
+                        (penjualan.total_pembayaran - penjualan.total_kotor) as pendapatan
+                    ')
+                    ->whereDate('penjualan.tanggal', '>=', $dari)
+                    ->whereDate('penjualan.tanggal', '<=', $sampai);
 
-    if ($keyword) {
-        $rekap->where(function ($q) use ($keyword) {
-            $q->where('penjualan.no_nota', 'like', "%$keyword%")
-              ->orWhere('users.name', 'like', "%$keyword%");
-        });
-    }
+                if ($keyword) {
+                    $rekap->where(function ($q) use ($keyword) {
+                        $q->where('penjualan.no_nota', 'like', "%$keyword%")
+                            ->orWhere('users.name', 'like', "%$keyword%");
+                    });
+                }
 
-    $rekap = $rekap->orderBy('penjualan.tanggal', 'DESC')->get();
+                $rekap = $rekap->orderBy('penjualan.tanggal', 'DESC')->get();
 
-    $summary = DB::table('penjualan')
-        ->selectRaw('
-            SUM(total_kotor) as total_modal,
-            SUM(total_pembayaran) as total_harga,
-            SUM(total_pembayaran - total_kotor) as total_pendapatan
-        ')
-        ->whereDate('penjualan.tanggal', '>=', $dari)
-        ->whereDate('penjualan.tanggal', '<=', $sampai)
-        ->first();
+                $summary = DB::table('penjualan')
+                    ->selectRaw('
+                        SUM(total_kotor) as total_modal,
+                        SUM(total_pembayaran) as total_harga,
+                        SUM(total_pembayaran - total_kotor) as total_pendapatan
+                    ')
+                    ->whereDate('penjualan.tanggal', '>=', $dari)
+                    ->whereDate('penjualan.tanggal', '<=', $sampai)
+                    ->first();
+                break;
 
-break;
-
-
-
-            /* ===================== BULANAN ===================== */
+            // ===================== BULANAN =====================
             case 'bulanan':
 
                 $rekap = DB::table('penjualan')
@@ -94,10 +93,9 @@ break;
                         SUM(total_pembayaran - total_kotor) as total_pendapatan
                     ')
                     ->first();
-            break;
+                break;
 
-
-            /* ===================== TAHUNAN ===================== */
+            // ===================== TAHUNAN =====================
             case 'tahunan':
 
                 $rekap = DB::table('penjualan')
@@ -122,10 +120,9 @@ break;
                         SUM(total_pembayaran - total_kotor) as total_pendapatan
                     ')
                     ->first();
-            break;
+                break;
 
-
-            /* ===================== PER BARANG ===================== */
+            // ===================== PER BARANG =====================
             case 'perbarang':
 
                 $rekap = DB::table('detail_penjualan')
@@ -146,10 +143,9 @@ break;
                 }
 
                 $rekap = $rekap->get();
-            break;
+                break;
 
-
-            /* ===================== PER KATEGORI ===================== */
+            // ===================== PER KATEGORI =====================
             case 'perkategori':
 
                 $rekap = DB::table('detail_penjualan')
@@ -170,32 +166,32 @@ break;
                 }
 
                 $rekap = $rekap->get();
-            break;
+                break;
 
-
-            /* ===================== PER KARYAWAN ===================== */
+            // ===================== PER KARYAWAN =====================
             case 'perkaryawan':
 
                 $rekap = DB::table('penjualan')
                     ->join('users', 'users.id', '=', 'penjualan.id_user')
+                    ->join('detail_users', 'detail_users.user_id', '=', 'users.id')
                     ->selectRaw('
-                        users.name as nama_kasir,
-                        COUNT(penjualan.id_penjualan) as struk,
-                        SUM(penjualan.total_pembayaran) as total,
-                        AVG(penjualan.total_pembayaran) as rata_rata
-                    ')
-                    ->groupBy('users.name')
+            detail_users.nama_lengkap as nama_kasir,
+            COUNT(penjualan.id_penjualan) as struk,
+            SUM(penjualan.total_pembayaran) as total,
+            AVG(penjualan.total_pembayaran) as rata_rata
+        ')
+                    ->groupBy('detail_users.nama_lengkap')
                     ->orderByDesc('total');
 
                 if ($keyword) {
-                    $rekap->where('users.name', 'like', "%$keyword%");
+                    $rekap->where('detail_users.nama_lengkap', 'like', "%$keyword%");
                 }
 
                 $rekap = $rekap->get();
-            break;
+                break;
 
 
-            /* ===================== PER MEMBER ===================== */
+            // ===================== PER MEMBER =====================
             case 'permember':
 
                 $rekap = DB::table('penjualan')
@@ -214,18 +210,37 @@ break;
                 }
 
                 $rekap = $rekap->get();
-            break;
+                break;
         }
 
-        return view('content.laporan_penjualan.index', compact(
-            'mode',
-            'rekap',
-            'summary',
-            'dari',
-            'sampai',
-            'bulan',
-            'tahun',
-            'keyword'
-        ));
+        return [
+            'mode' => $mode,
+            'rekap' => $rekap,
+            'summary' => $summary,
+            'dari' => $dari,
+            'sampai' => $sampai,
+            'bulan' => $bulan,
+            'tahun' => $tahun,
+            'keyword' => $keyword,
+        ];
+    }
+
+    // ===================== HALAMAN WEB =====================
+    public function index(Request $request)
+    {
+        $data = $this->getData($request);
+
+        return view('content.laporan_penjualan.index', $data);
+    }
+
+    // ===================== CETAK PDF =====================
+    public function cetakPdf(Request $request)
+    {
+        $data = $this->getData($request);
+
+        $pdf = Pdf::loadView('content.laporan_penjualan.cetak-pdf', $data)
+            ->setPaper('A4', 'landscape');
+
+        return $pdf->stream('laporan-penjualan.pdf');
     }
 }
