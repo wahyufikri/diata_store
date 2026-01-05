@@ -37,7 +37,7 @@ use App\Http\Controllers\PenjualanController;
 use App\Http\Controllers\Select2Controller;
 use App\Http\Controllers\TempDetailPenjualanController;
 use App\Http\Controllers\LaporanPembelianController;
-
+use App\Http\Controllers\LaporanPenjualanController;
 use Illuminate\Support\Facades\Route;
 
 // ==================== PUBLIC ROUTES ====================
@@ -303,6 +303,10 @@ Route::get('/select2/pembayaran', [Select2Controller::class, 'pembayaran'])->nam
         Route::get('/laporan/pembelian/detail', [LaporanPembelianController::class, 'detail'])->name('laporan.pembelian.detail');
         Route::post('/laporan/pembelian/validasi', [LaporanPembelianController::class, 'updateValidasi'])->name('laporan.pembelian.validasi');
         Route::get('/laporan/pembelian/pdf', [LaporanPembelianController::class, 'pdf'])->name('laporan.pembelian.pdf');
+        Route::get('/laporan/penjualan', [LaporanPenjualanController::class, 'index'])->name('laporan.penjualan.index');
+        Route::get('/laporan-penjualan/pdf', [LaporanPenjualanController::class, 'cetakPdf'])->name('laporan.penjualan.pdf');
+
+
     });
 });
 

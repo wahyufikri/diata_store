@@ -131,6 +131,20 @@
 
                 {{-- ================= TRANSAKSI (ADMIN & KASIR) ================= --}}
 
+
+                @if(hasRole(['admin']))
+                <li class="nav-section"><h4 class="text-section">Stok & Inventori</h4></li>
+
+                <li class="nav-item {{ request()->routeIs('stok.*') ? 'active' : '' }}">
+                    <a href="{{ route('stok.index') }}"><i class="fas fa-warehouse"></i><p>Stok Barang</p></a>
+                </li>
+
+
+
+                @endif
+
+                {{-- ================= TRANSAKSI (ADMIN & KASIR) ================= --}}
+
                 @if(hasRole(['admin','kasir']))
 
                 <li class="nav-item submenu {{ request()->routeIs( 'penjualan.*', 'penjualan.*', 'pembelian.*', 'return.*', 'return_supplier.*' ) ? 'active' : '' }}">

@@ -20,7 +20,6 @@ class LaporanLabaRugiController extends Controller
         //
         $from = $request->input('from', Carbon::now()->startOfMonth()->toDateString());
         $to   = $request->input('to', Carbon::now()->endOfMonth()->toDateString());
-
         // Nama PT dari setting
         $namaPT = (string) optional(Setting::query()->first())->nama_toko;
 
@@ -76,7 +75,7 @@ class LaporanLabaRugiController extends Controller
             'tanggalDari', 'tanggalSampai',
             'pendapatanKotor', 'potonganHarga', 'pengembalianBarang',
             'penjualanBersih', 'hpp', 'labaKotor'
-        ))->setPaper('a4', 'portrait'); 
+        ))->setPaper('a4', 'portrait');
 
         return $pdf->stream('laporan-laba-rugi.pdf');
     }
