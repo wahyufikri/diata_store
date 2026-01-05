@@ -22,10 +22,9 @@
                                 name="tanggal"
                                 class="form-control @error('tanggal') is-invalid @enderror"
                                 id="tanggal"
-                                placeholder="Masukkan Nama Barang"
-                                value="{{ old('tanggal') }}"
+                                value="{{ old('tanggal', now()->toDateString()) }}"
                             />
-                            @error('nama_barang')
+                            @error('tanggal')
                                 <div class="invalid-feedback">
                                     {{ $message }}
                                 </div>

@@ -51,11 +51,11 @@ class PengelolaanModalController extends Controller
                     $button = '<div class="d-flex gap-1">';
 
                     // Button View
-                    $button .= '<a href="' . route('pengelolaan_modal.show', $data->id_modal) . '"
-                                   class="btn btn-info btn-sm"
-                                   title="Detail">
-                                   <i class="fas fa-eye"></i>
-                                </a>';
+                    // $button .= '<a href="' . route('pengelolaan_modal.show', $data->id_modal) . '"
+                    //                class="btn btn-info btn-sm"
+                    //                title="Detail">
+                    //                <i class="fas fa-eye"></i>
+                    //             </a>';
 
                     // Button Edit
                     $button .= '<a href="' . route('pengelolaan_modal.edit', $data->id_modal) . '"

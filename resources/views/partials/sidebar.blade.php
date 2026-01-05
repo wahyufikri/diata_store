@@ -317,6 +317,11 @@
                                             <span class="sub-item">Kritik & Saran</span>
                                         </a>
                                     </li>
+                                    <li class="{{ request()->routeIs('permintaan_konsumens.*') ? 'active' : '' }}">
+                                        <a href="{{ route('permintaan_konsumens.index') }}">
+                                            <span class="sub-item">Permintaan Konsumen</span>
+                                        </a>
+                                    </li>
                                 @endif
                             </ul>
                         </div>

@@ -46,7 +46,7 @@
 <body>
 
     <div class="title">LAPORAN PENJUALAN</div>
-    <div class="text-center">{{ config('app.name') }}</div>
+    <div class="text-center">Diata Kasir</div>
     <hr>
 
     <table style="border:0">
