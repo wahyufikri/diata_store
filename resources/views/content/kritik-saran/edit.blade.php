@@ -4,14 +4,41 @@
 
 @section('content')
 
-<h1>Edit Kritik & Saran</h1>
+<div class="page-header">
+        <h3 class="fw-bold mb-3">Edit Kritik & Saran</h3>
+
+        <ul class="breadcrumbs mb-3">
+            <li class="nav-home">
+                <a href="{{ route('dashboard') }}"
+                class="{{ request()->routeIs('dashboard') ? 'text-primary fw-bold' : '' }}">
+                    <i class="icon-home"></i>
+                </a>
+            </li>
+
+            <li class="separator">
+                <i class="icon-arrow-right"></i>
+            </li>
+
+            <li class="nav-item">
+                <a href="{{ route('kritik-saran.index') }}"
+                class="{{ request()->routeIs('kritik-saran.*') ? 'text-primary fw-bold' : '' }}">
+                    Kritik & Saran
+                </a>
+            </li>
+            <li class="separator">
+                <i class="icon-arrow-right"></i>
+            </li>
+            <li class="nav-item">
+                <a href="{{ route('kritik-saran.edit', $kritikSaran->id_kritik_saran) }}"
+                class="{{ request()->routeIs('kritik-saran.*') ? 'text-primary fw-bold' : '' }}">
+                    Edit
+                </a>
+            </li>
+        </ul>
+    </div>
+
 
 <div class="card">
-    <div class="card-header">
-        <div class="card-title fw-bold">
-            Edit Kritik & Saran
-        </div>
-    </div>
 
     <div class="card-body">
 
@@ -42,13 +69,12 @@
             </div>
 
             <div class="d-flex gap-2">
-                <button class="btn btn-primary">
+                <a href="{{ route('kritik-saran.index') }}" class="btn btn-sm" style="color: grey">
+                    <i class="fas fa-arrow-left"></i> Kembali
+                </a>
+                <button class="btn btn-success btn-sm">
                     <i class="fas fa-save"></i> Update
                 </button>
-
-                <a href="{{ route('kritik-saran.index') }}" class="btn btn-secondary">
-                    Kembali
-                </a>
             </div>
         </form>
 

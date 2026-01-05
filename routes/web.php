@@ -21,6 +21,7 @@ use App\Http\Controllers\InfoRokokController;
 use App\Http\Controllers\DataPembelianController;
 use App\Http\Controllers\DataReturnCustomerController;
 use App\Http\Controllers\DataReturnSupplierController;
+use App\Http\Controllers\DetailPenjualanController;
 use App\Http\Controllers\KritikSaranController;
 use App\Http\Controllers\KtgPembayaranController;
 use App\Http\Controllers\LaporanLabaRugiController;
@@ -208,6 +209,7 @@ Route::middleware(['auth', 'role:admin,kasir'])->group(function () {
 
     // Transaksi Penjualan
     Route::resource('data-penjualan', DataTransPenjualanController::class);
+    Route::delete('/detail-penjualan/{id}', [DetailPenjualanController::class, 'destroy'])->name('detail-penjualan.destroy');
     Route::resource('penjualan', PenjualanController::class);
 
     // Transaksi Pembelian
@@ -287,7 +289,7 @@ Route::middleware(['auth', 'role:admin,kasir'])->group(function () {
 
         Route::get('/items', [TempDetailPenjualanController::class, 'items'])
             ->name('temp-detail-penjualan.items');
-        
+
     Route::post('/nota', [PenjualanController::class, 'previewNota'])
         ->name('trigger-nota');
 })->middleware('auth');
