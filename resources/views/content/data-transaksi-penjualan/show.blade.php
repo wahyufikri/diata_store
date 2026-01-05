@@ -5,12 +5,40 @@
 @section('content')
 
 <div class="d-flex justify-content-between align-items-center mb-4">
-    <h3 class="mb-0">
-        <i class="fas fa-receipt text-primary me-2"></i>
-        Detail Transaksi Penjualan
-    </h3>
+    <div class="page-header">
+        <h3 class="fw-bold mb-3">Detail Transaksi Penjualan</h3>
+
+        <ul class="breadcrumbs mb-3">
+            <li class="nav-home">
+                <a href="{{ route('dashboard') }}"
+                class="{{ request()->routeIs('dashboard') ? 'text-primary fw-bold' : '' }}">
+                    <i class="icon-home"></i>
+                </a>
+            </li>
+
+            <li class="separator">
+                <i class="icon-arrow-right"></i>
+            </li>
+
+            <li class="nav-item">
+                <a href="{{ route('data-penjualan.index') }}"
+                class="{{ request()->routeIs('data-penjualan.*') ? 'text-primary fw-bold' : '' }}">
+                    Data Transaksi Penjualan
+                </a>
+            </li>
+            <li class="separator">
+                <i class="icon-arrow-right"></i>
+            </li>
+            <li class="nav-item">
+                <a href="{{ route('data-penjualan.show', $penjualan->id_penjualan) }}"
+                class="{{ request()->routeIs('data-penjualan.*') ? 'text-primary fw-bold' : '' }}">
+                    Detail
+                </a>
+            </li>
+        </ul>
+    </div>
     <div>
-        <a href="{{ route('data-penjualan.index') }}" class="btn btn-secondary btn-sm">
+        <a href="{{ route('data-penjualan.index') }}" class="btn btn-sm" style="color: grey">
             <i class="fa fa-arrow-left"></i> Kembali
         </a>
         <a href="#" class="btn btn-primary btn-sm">

@@ -4,12 +4,34 @@
 
 @section('content')
 
-<h1>Data Kritik & Saran</h1>
+<div class="page-header">
+    <h3 class="fw-bold mb-3">Kritik & Saran</h3>
+
+    <ul class="breadcrumbs mb-3">
+        <li class="nav-home">
+            <a href="{{ route('dashboard') }}"
+               class="{{ request()->routeIs('dashboard') ? 'text-primary fw-bold' : '' }}">
+                <i class="icon-home"></i>
+            </a>
+        </li>
+
+        <li class="separator">
+            <i class="icon-arrow-right"></i>
+        </li>
+
+        <li class="nav-item">
+            <a href="{{ route('kritik-saran.index') }}"
+               class="{{ request()->routeIs('kritik-saran.*') ? 'text-primary fw-bold' : '' }}">
+                Kritik & Saran
+            </a>
+        </li>
+    </ul>
+</div>
 
 <div class="card">
     <div class="card-header d-flex justify-content-between align-items-center">
         <div class="card-title fw-bold">
-            Kritik & Saran
+            Data Kritik & Saran
         </div>
 
         <div class="card-tools">
@@ -94,11 +116,11 @@
 
                                     <form action="{{ route('kritik-saran.destroy', $item) }}"
                                         method="POST"
-                                        class="form-delete">
+                                        class="d-inline form-delete">
                                         @csrf
                                         @method('DELETE')
 
-                                        <button type="button" class="btn btn-danger btn-sm btn-delete">
+                                        <button type="submit" class="btn btn-danger btn-sm btn-delete">
                                             <i class="fas fa-trash"></i>
                                         </button>
                                     </form>
@@ -121,42 +143,10 @@
 
 @push('script')
 <script>
-$(document).ready(function () {
+    $(document).on('submit', '.form-delete', function (e) {
+        e.preventDefault();
 
-    $('.select-user').select2({
-        placeholder: '-- Semua User --',
-        allowClear: true,
-        width: '100%'
-    });
-
-    if ($('#dari').val()) {
-        $('#sampai').attr('min', $('#dari').val());
-    }
-
-    if ($('#sampai').val()) {
-        $('#dari').attr('max', $('#sampai').val());
-    }
-
-    $('#dari').on('change', function () {
-        let dari = $(this).val();
-        $('#sampai').attr('min', dari);
-
-        if ($('#sampai').val() && $('#sampai').val() < dari) {
-            $('#sampai').val(dari);
-        }
-    });
-
-    $('#sampai').on('change', function () {
-        let sampai = $(this).val();
-        $('#dari').attr('max', sampai);
-
-        if ($('#dari').val() && $('#dari').val() > sampai) {
-            $('#dari').val(sampai);
-        }
-    });
-
-     $('.btn-delete').on('click', function () {
-        let form = $(this).closest('form');
+        const form = this;
 
         Swal.fire({
             title: 'Yakin ingin menghapus?',
@@ -173,11 +163,56 @@ $(document).ready(function () {
             }
         });
     });
+$(document).ready(function () {
 
-    // DATATABLE
+    $('.select-user').select2({
+        placeholder: '-- Semua User --',
+        allowClear: true,
+        width: '100%'
+    });
+
+    let dariVal = $('#dari').val();
+    let sampaiVal = $('#sampai').val();
+
+    if (!dariVal) {
+        $('#sampai').prop('disabled', true);
+    } else {
+        $('#sampai').attr('min', dariVal);
+    }
+
+    if (sampaiVal) {
+        $('#dari').attr('max', sampaiVal);
+    }
+
+    $('#dari').on('change', function () {
+        let dari = $(this).val();
+
+        if (dari) {
+            $('#sampai').prop('disabled', false);
+            $('#sampai').attr('min', dari);
+
+            if ($('#sampai').val() && $('#sampai').val() < dari) {
+                $('#sampai').val(dari);
+            }
+        } else {
+            $('#sampai').prop('disabled', true);
+            $('#sampai').val('');
+        }
+    });
+
+    $('#sampai').on('change', function () {
+        let sampai = $(this).val();
+
+        $('#dari').attr('max', sampai);
+
+        if ($('#dari').val() && $('#dari').val() > sampai) {
+            $('#dari').val(sampai);
+        }
+    });
+
     $('#add-row').DataTable({
         pageLength: 10,
-        order: [[4, 'desc']],
+        ordering: false,
         columnDefs: [
             {
                 targets: [1, 2, 5],
@@ -194,6 +229,7 @@ $(document).ready(function () {
             }
         }
     });
+
 });
 </script>
 @endpush

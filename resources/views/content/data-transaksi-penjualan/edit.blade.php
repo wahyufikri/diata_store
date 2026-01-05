@@ -4,7 +4,38 @@
 
 @section('content')
 
-<h1>Edit Metode Pembayaran</h1>
+<div class="page-header">
+    <h3 class="fw-bold mb-3">Edit Metode Pembayaran</h3>
+
+    <ul class="breadcrumbs mb-3">
+        <li class="nav-home">
+            <a href="{{ route('dashboard') }}"
+            class="{{ request()->routeIs('dashboard') ? 'text-primary fw-bold' : '' }}">
+                <i class="icon-home"></i>
+            </a>
+        </li>
+
+        <li class="separator">
+            <i class="icon-arrow-right"></i>
+        </li>
+
+        <li class="nav-item">
+            <a href="{{ route('data-penjualan.index') }}"
+            class="{{ request()->routeIs('data-penjualan.*') ? 'text-primary fw-bold' : '' }}">
+                Data Transaksi Penjualan
+            </a>
+        </li>
+        <li class="separator">
+            <i class="icon-arrow-right"></i>
+        </li>
+        <li class="nav-item">
+            <a href="{{ route('data-penjualan.edit', $penjualan->id_penjualan) }}"
+            class="{{ request()->routeIs('data-penjualan.*') ? 'text-primary fw-bold' : '' }}">
+                Edit
+            </a>
+        </li>
+    </ul>
+</div>
 
 {{-- info transaksi --}}
 <div class="card mb-3">
@@ -62,7 +93,7 @@
             @method('PUT')
 
             <div class="row mb-3">
-                <label class="col-md-3 col-form-label">Metode Pembayaran</label>
+                <label class="col-md-3 col-form-label">Metode Pembayaran<span class="text-danger">*</span></label>
                 <div class="col-md-5">
                     <select name="ktg_pembayaran_id" class="form-control" required>
                         @foreach ($metodePembayaran as $item)
@@ -76,12 +107,12 @@
             </div>
 
             <div class="d-flex gap-2">
-                <a href="{{ route('data-penjualan.index') }}" class="btn btn-secondary">
-                    Kembali
+                <a href="{{ route('data-penjualan.index') }}" class="btn btn-sm" style="color: grey">
+                    <i class="fa fa-arrow-left"></i> Kembali
                 </a>
 
-                <button type="submit" class="btn btn-primary">
-                    Simpan
+                <button type="submit" class="btn btn-success btn-sm">
+                    <i class="fa fa-save"></i> Simpan
                 </button>
             </div>
         </form>

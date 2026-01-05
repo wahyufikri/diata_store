@@ -4,12 +4,34 @@
 
 @section('content')
 
-<h1>Data Transaksi Penjualan</h1>
+<div class="page-header">
+    <h3 class="fw-bold mb-3">Transaksi Penjualan</h3>
+
+    <ul class="breadcrumbs mb-3">
+        <li class="nav-home">
+            <a href="{{ route('dashboard') }}"
+               class="{{ request()->routeIs('dashboard') ? 'text-primary fw-bold' : '' }}">
+                <i class="icon-home"></i>
+            </a>
+        </li>
+
+        <li class="separator">
+            <i class="icon-arrow-right"></i>
+        </li>
+
+        <li class="nav-item">
+            <a href="{{ route('data-penjualan.index') }}"
+               class="{{ request()->routeIs('data-penjualan.*') ? 'text-primary fw-bold' : '' }}">
+                Data Transaksi Penjualan
+            </a>
+        </li>
+    </ul>
+</div>
 
 <div class="card">
     <div class="card-header">
         <div class="card-title">
-            <h4>Transaksi Penjualan</h4>
+            <h4>Data Transaksi Penjualan</h4>
         </div>
         <div>
             <a href="{{ route('penjualan.create')}}">
@@ -93,7 +115,6 @@
                             <td>{{ $item->ktgPembayaran->nama_pembayaran ?? '-' }}</td>
                             <td>
                                 <div class="d-flex flex-column gap-1">
-                                    <!-- Baris Pertama: Detail & Print -->
                                     <div class="d-flex gap-1">
                                         <a href="{{ route('data-penjualan.show', $item->id_penjualan) }}"
                                             class="btn btn-info btn-sm"
@@ -106,7 +127,6 @@
                                         </a>
                                     </div>
 
-                                    <!-- Baris Kedua: Edit & Delete -->
                                     <div class="d-flex gap-1">
                                         <a href="{{ route('data-penjualan.edit', $item->id_penjualan) }}"
                                             class="btn btn-warning btn-sm"
@@ -141,86 +161,94 @@
 
 @push('script')
 <script>
-$(document).on('submit', '.form-delete', function (e) {
-    e.preventDefault();
+    $(document).on('submit', '.form-delete', function (e) {
+        e.preventDefault();
 
-    const form = this;
+        const form = this;
 
-    Swal.fire({
-        title: 'Yakin ingin menghapus?',
-        text: 'Data penjualan ini akan dihapus secara permanen!',
-        icon: 'warning',
-        showCancelButton: true,
-        confirmButtonColor: '#d33',
-        cancelButtonColor: '#6c757d',
-        confirmButtonText: 'Ya, hapus',
-        cancelButtonText: 'Batal'
-    }).then((result) => {
-        if (result.isConfirmed) {
-            form.submit();
-        }
+        Swal.fire({
+            title: 'Yakin ingin menghapus?',
+            text: 'Data penjualan ini akan di hapus secara permanen!',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#d33',
+            cancelButtonColor: '#6c757d',
+            confirmButtonText: 'Ya, hapus',
+            cancelButtonText: 'Batal'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                form.submit();
+            }
+        });
     });
-});
-$(document).ready(function () {
+    $(document).ready(function () {
 
-    $('#add-row').DataTable({
-        pageLength: 10,
+        $('#add-row').DataTable({
+            pageLength: 10,
 
-        order: [[2, 'desc']],
+            order: [[2, 'desc']],
 
-        columnDefs: [
-            {
-                targets: [0,1,3,4,5,6,7,8,9],
-                orderable: false
+            columnDefs: [
+                {
+                    targets: [0,1,3,4,5,6,7,8,9],
+                    orderable: false
+                },
+                {
+                    targets: 2,
+                    orderable: true
+                }
+            ],
+
+            language: {
+                search: "Cari:",
+                lengthMenu: "Tampilkan _MENU_ data",
+                info: "Menampilkan _START_ sampai _END_ dari _TOTAL_ data",
+                paginate: {
+                    previous: "Sebelumnya",
+                    next: "Berikutnya"
+                }
             },
-            {
-                targets: 2,
-                orderable: true
-            }
-        ],
+        });
 
-        language: {
-            search: "Cari:",
-            lengthMenu: "Tampilkan _MENU_ data",
-            info: "Menampilkan _START_ sampai _END_ dari _TOTAL_ data",
-            paginate: {
-                previous: "Sebelumnya",
-                next: "Berikutnya"
-            }
-        },
-    });
+        let dariVal = $('#dari').val();
+        let sampaiVal = $('#sampai').val();
 
-    let dariVal = $('#dari').val();
-    let sampaiVal = $('#sampai').val();
-
-    if (dariVal) {
-        $('#sampai').attr('min', dariVal);
-    }
-
-    if (sampaiVal) {
-        $('#dari').attr('max', sampaiVal);
-    }
-
-    $('#dari').on('change', function () {
-        let dari = $(this).val();
-
-        $('#sampai').attr('min', dari);
-
-        if ($('#sampai').val() && $('#sampai').val() < dari) {
-            $('#sampai').val(dari);
+        if (!dariVal) {
+            $('#sampai').prop('disabled', true);
+        } else {
+            $('#sampai').attr('min', dariVal);
         }
-    });
 
-    $('#sampai').on('change', function () {
-        let sampai = $(this).val();
-
-        $('#dari').attr('max', sampai);
-
-        if ($('#dari').val() && $('#dari').val() > sampai) {
-            $('#dari').val(sampai);
+        if (sampaiVal) {
+            $('#dari').attr('max', sampaiVal);
         }
-    });
 
-});
+        $('#dari').on('change', function () {
+            let dari = $(this).val();
+
+            if (dari) {
+                $('#sampai').prop('disabled', false);
+                $('#sampai').attr('min', dari);
+
+                if ($('#sampai').val() && $('#sampai').val() < dari) {
+                    $('#sampai').val(dari);
+                }
+            } else {
+                $('#sampai').prop('disabled', true);
+                $('#sampai').val('');
+            }
+        });
+
+        $('#sampai').on('change', function () {
+            let sampai = $(this).val();
+
+            $('#dari').attr('max', sampai);
+
+            if ($('#dari').val() && $('#dari').val() > sampai) {
+                $('#dari').val(sampai);
+            }
+        });
+
+    });
 </script>
 @endpush
