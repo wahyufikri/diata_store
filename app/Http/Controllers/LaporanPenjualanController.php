@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Carbon\Carbon;
 
 class LaporanPenjualanController extends Controller
 {
@@ -16,51 +15,102 @@ class LaporanPenjualanController extends Controller
         $sampai  = $request->sampai ?? now()->toDateString();
         $bulan   = $request->bulan ?? now()->month;
         $tahun   = $request->tahun ?? now()->year;
-        $periode = $request->periode ?? now()->format('Y-m');
+
+        $keyword = $request->keyword;
 
         $rekap = collect();
         $summary = null;
 
         switch ($mode) {
 
-            /* =====================
-             * HARIAN
-             * ===================== */
-            case 'harian':
+            /* ===================== HARIAN ===================== */
+           case 'harian':
+
+    $rekap = DB::table('penjualan')
+        ->join('users', 'users.id', '=', 'penjualan.id_user')
+        ->selectRaw('
+            penjualan.tanggal as tanggal,
+            penjualan.no_nota as no_nota,
+            users.name as kasir,
+            penjualan.total_kotor,
+            penjualan.total_pembayaran,
+            (penjualan.total_pembayaran - penjualan.total_kotor) as pendapatan
+        ')
+        ->whereDate('penjualan.tanggal', '>=', $dari)
+        ->whereDate('penjualan.tanggal', '<=', $sampai);
+
+    if ($keyword) {
+        $rekap->where(function ($q) use ($keyword) {
+            $q->where('penjualan.no_nota', 'like', "%$keyword%")
+              ->orWhere('users.name', 'like', "%$keyword%");
+        });
+    }
+
+    $rekap = $rekap->orderBy('penjualan.tanggal', 'DESC')->get();
+
+    $summary = DB::table('penjualan')
+        ->selectRaw('
+            SUM(total_kotor) as total_modal,
+            SUM(total_pembayaran) as total_harga,
+            SUM(total_pembayaran - total_kotor) as total_pendapatan
+        ')
+        ->whereDate('penjualan.tanggal', '>=', $dari)
+        ->whereDate('penjualan.tanggal', '<=', $sampai)
+        ->first();
+
+break;
+
+
+
+            /* ===================== BULANAN ===================== */
+            case 'bulanan':
+
                 $rekap = DB::table('penjualan')
                     ->selectRaw('
-                        DATE(tanggal) as tanggal,
+                        tanggal,
                         COUNT(id_penjualan) as jumlah_transaksi,
-                        SUM(total_pembayaran) as total_penjualan
+                        SUM(total_kotor) as total_modal,
+                        SUM(total_pembayaran) as total_harga,
+                        SUM(total_pembayaran - total_kotor) as pendapatan
                     ')
-                    ->whereBetween('tanggal', [$dari, $sampai])
+                    ->whereMonth('tanggal', $bulan)
+                    ->whereYear('tanggal', $tahun)
                     ->groupBy('tanggal')
-                    ->orderBy('tanggal')
-                    ->get();
+                    ->orderBy('tanggal');
+
+                if ($keyword) {
+                    $rekap->where('tanggal', 'like', "%$keyword%");
+                }
+
+                $rekap = $rekap->get();
 
                 $summary = DB::table('penjualan')
-                    ->whereBetween('tanggal', [$dari, $sampai])
+                    ->whereMonth('tanggal', $bulan)
+                    ->whereYear('tanggal', $tahun)
                     ->selectRaw('
                         COUNT(id_penjualan) as total_transaksi,
-                        SUM(total_pembayaran) as grand_total,
-                        AVG(total_pembayaran) as avg_total
+                        SUM(total_kotor) as total_modal,
+                        SUM(total_pembayaran) as total_harga,
+                        SUM(total_pembayaran - total_kotor) as total_pendapatan
                     ')
                     ->first();
-                break;
+            break;
 
-            /* =====================
-             * BULANAN
-             * ===================== */
-            case 'bulanan':
+
+            /* ===================== TAHUNAN ===================== */
+            case 'tahunan':
+
                 $rekap = DB::table('penjualan')
                     ->selectRaw('
                         MONTH(tanggal) as bulan,
-                        YEAR(tanggal) as tahun,
-                        COUNT(id_penjualan) as jumlah_transaksi,
-                        SUM(total_pembayaran) as total_penjualan
+                        COUNT(id_penjualan) as jumlah,
+                        AVG(total_pembayaran) as rata_rata,
+                        SUM(total_pembayaran) as total_omset,
+                        AVG(total_pembayaran) as rata_rata_omset,
+                        SUM(total_pembayaran - total_kotor) as pendapatan
                     ')
                     ->whereYear('tanggal', $tahun)
-                    ->groupBy('bulan','tahun')
+                    ->groupBy(DB::raw('MONTH(tanggal)'))
                     ->orderBy('bulan')
                     ->get();
 
@@ -68,110 +118,114 @@ class LaporanPenjualanController extends Controller
                     ->whereYear('tanggal', $tahun)
                     ->selectRaw('
                         COUNT(id_penjualan) as total_transaksi,
-                        SUM(total_pembayaran) as grand_total,
-                        AVG(total_pembayaran) as avg_total
+                        SUM(total_pembayaran) as total_omset,
+                        SUM(total_pembayaran - total_kotor) as total_pendapatan
                     ')
                     ->first();
-                break;
+            break;
 
-            /* =====================
-             * TAHUNAN
-             * ===================== */
-            case 'tahunan':
-                $rekap = DB::table('penjualan')
-                    ->selectRaw('
-                        YEAR(tanggal) as tahun,
-                        COUNT(id_penjualan) as jumlah_transaksi,
-                        SUM(total_pembayaran) as total_penjualan
-                    ')
-                    ->groupBy('tahun')
-                    ->orderBy('tahun')
-                    ->get();
 
-                $summary = DB::table('penjualan')
-                    ->selectRaw('
-                        COUNT(id_penjualan) as total_transaksi,
-                        SUM(total_pembayaran) as grand_total,
-                        AVG(total_pembayaran) as avg_total
-                    ')
-                    ->first();
-                break;
-
-            /* =====================
-             * PER BARANG
-             * ===================== */
+            /* ===================== PER BARANG ===================== */
             case 'perbarang':
+
                 $rekap = DB::table('detail_penjualan')
                     ->join('barang', 'barang.id_barang', '=', 'detail_penjualan.id_barang')
-                    ->join('penjualan', 'penjualan.id_penjualan', '=', 'detail_penjualan.id_penjualan')
                     ->selectRaw('
                         barang.nama_barang,
-                        SUM(detail_penjualan.qty) as qty,
-                        SUM(detail_penjualan.subtotal) as total
+                        SUM(detail_penjualan.qty) as jumlah_terjual,
+                        AVG(detail_penjualan.qty) as rata_rata,
+                        SUM(detail_penjualan.harga_beli * detail_penjualan.qty) as modal,
+                        SUM(detail_penjualan.subtotal) as total,
+                        SUM(detail_penjualan.subtotal - (detail_penjualan.harga_beli * detail_penjualan.qty)) as pendapatan
                     ')
-                    ->whereMonth('penjualan.tanggal', substr($periode, 5, 2))
-                    ->whereYear('penjualan.tanggal', substr($periode, 0, 4))
-                    ->groupBy('barang.id_barang')
-                    ->orderByDesc('total')
-                    ->get();
-                break;
+                    ->groupBy('barang.nama_barang')
+                    ->orderByDesc('jumlah_terjual');
 
-            /* =====================
-             * PER KATEGORI
-             * ===================== */
+                if ($keyword) {
+                    $rekap->where('barang.nama_barang', 'like', "%$keyword%");
+                }
+
+                $rekap = $rekap->get();
+            break;
+
+
+            /* ===================== PER KATEGORI ===================== */
             case 'perkategori':
+
                 $rekap = DB::table('detail_penjualan')
                     ->join('barang', 'barang.id_barang', '=', 'detail_penjualan.id_barang')
-                    ->join('kategori', 'kategori.id_kategori', '=', 'barang.id_kategori')
-                    ->join('penjualan', 'penjualan.id_penjualan', '=', 'detail_penjualan.id_penjualan')
+                    ->join('kategori_barang', 'kategori_barang.id_kategori_barang', '=', 'barang.id_kategori_barang')
                     ->selectRaw('
-                        kategori.nama_kategori,
-                        SUM(detail_penjualan.qty) as qty,
-                        SUM(detail_penjualan.subtotal) as total
+                        kategori_barang.nama_kategori_barang as nama_kategori,
+                        SUM(detail_penjualan.qty) as jumlah_terjual,
+                        SUM(detail_penjualan.harga_beli * detail_penjualan.qty) as modal,
+                        SUM(detail_penjualan.subtotal) as total,
+                        SUM(detail_penjualan.subtotal - (detail_penjualan.harga_beli * detail_penjualan.qty)) as pendapatan
                     ')
-                    ->whereMonth('penjualan.tanggal', substr($periode, 5, 2))
-                    ->whereYear('penjualan.tanggal', substr($periode, 0, 4))
-                    ->groupBy('kategori.id_kategori')
-                    ->orderByDesc('total')
-                    ->get();
-                break;
+                    ->groupBy('kategori_barang.nama_kategori_barang')
+                    ->orderByDesc('jumlah_terjual');
 
-            /* =====================
-             * PER KARYAWAN
-             * ===================== */
+                if ($keyword) {
+                    $rekap->where('kategori_barang.nama_kategori_barang', 'like', "%$keyword%");
+                }
+
+                $rekap = $rekap->get();
+            break;
+
+
+            /* ===================== PER KARYAWAN ===================== */
             case 'perkaryawan':
+
                 $rekap = DB::table('penjualan')
                     ->join('users', 'users.id', '=', 'penjualan.id_user')
                     ->selectRaw('
                         users.name as nama_kasir,
-                        COUNT(penjualan.id_penjualan) as jumlah_transaksi,
-                        SUM(penjualan.total_pembayaran) as total
+                        COUNT(penjualan.id_penjualan) as struk,
+                        SUM(penjualan.total_pembayaran) as total,
+                        AVG(penjualan.total_pembayaran) as rata_rata
                     ')
-                    ->groupBy('users.id')
-                    ->orderByDesc('total')
-                    ->get();
-                break;
+                    ->groupBy('users.name')
+                    ->orderByDesc('total');
 
-            /* =====================
-             * PER MEMBER
-             * ===================== */
+                if ($keyword) {
+                    $rekap->where('users.name', 'like', "%$keyword%");
+                }
+
+                $rekap = $rekap->get();
+            break;
+
+
+            /* ===================== PER MEMBER ===================== */
             case 'permember':
+
                 $rekap = DB::table('penjualan')
-                    ->join('data_member', 'data_member.id_member', '=', 'penjualan.id_member')
+                    ->leftJoin('member', 'member.id_member', '=', 'penjualan.id_member')
                     ->selectRaw('
-                        data_member.nama_member,
+                        member.nama_lengkap as nama_member,
                         COUNT(penjualan.id_penjualan) as jumlah_transaksi,
-                        SUM(penjualan.total_pembayaran) as total
+                        SUM(penjualan.total_pembayaran) as total_transaksi,
+                        SUM(penjualan.total_pembayaran - penjualan.total_kotor) as pendapatan
                     ')
-                    ->groupBy('data_member.id_member')
-                    ->orderByDesc('total')
-                    ->get();
-                break;
+                    ->groupBy('member.nama_lengkap')
+                    ->orderByDesc('total_transaksi');
+
+                if ($keyword) {
+                    $rekap->where('member.nama_lengkap', 'like', "%$keyword%");
+                }
+
+                $rekap = $rekap->get();
+            break;
         }
 
         return view('content.laporan_penjualan.index', compact(
-            'mode','rekap','summary',
-            'dari','sampai','bulan','tahun','periode'
+            'mode',
+            'rekap',
+            'summary',
+            'dari',
+            'sampai',
+            'bulan',
+            'tahun',
+            'keyword'
         ));
     }
 }

@@ -14,19 +14,19 @@ class UserSeeder extends Seeder
      */
     public function run(): void
     {
-        User::create([
+        User::updateOrCreate([
             'name' => 'Admin',
             'email' => 'admin@gmail.com',
             'password' => Hash::make('admin'),
         ]);
 
-        User::create([
+        User::updateOrCreate([
             'name' => 'Kasir',
             'email' => 'kasir@gmail.com',
             'password' => Hash::make('kasir'),
         ]);
 
-        User::create([
+        User::updateOrCreate([
             'name' => 'SPV',
             'email' => 'spv@gmail.com',
             'password' => Hash::make('spv'),

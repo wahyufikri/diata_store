@@ -22,26 +22,14 @@
             <form action="{{ route('pengembangan_usaha.index') }}" method="GET" class="mb-4">
                 <div class="row align-items-end">
                     <div class="col-md-3">
-                        <label for="dari" class="form-label">Dari</label>
-                        <input
-                            type="date"
-                            id="dari"
-                            name="dari"
-                            class="form-control"
-                            value="{{ request('dari') }}"
-                        >
-                    </div>
+                    <label class="form-label">Dari</label>
+                    <input id="fromDate" type="date" name="from" value="{{ $from }}" class="form-control">
+                </div>
 
-                    <div class="col-md-3">
-                        <label for="sampai" class="form-label">Sampai</label>
-                        <input
-                            type="date"
-                            id="sampai"
-                            name="sampai"
-                            class="form-control"
-                            value="{{ request('sampai') }}"
-                        >
-                    </div>
+                <div class="col-md-3">
+                    <label class="form-label">Sampai</label>
+                    <input id="toDate" type="date" name="to" value="{{ $to }}" class="form-control">
+                </div>
 
                     <div class="col-md-3 mt-3 mt-md-0">
                         <button type="submit" class="btn btn-danger mt-4">
@@ -104,6 +92,35 @@
 
 @push('script')
 <script>
+
+    document.addEventListener('DOMContentLoaded', function () {
+        const from = document.getElementById('fromDate');
+        const to = document.getElementById('toDate');
+
+        function syncMinTo() {
+            if (!from.value) return;
+
+            // to tidak boleh < from
+            to.min = from.value;
+
+            // kalau value to sudah terlanjur lebih kecil, paksa samain
+            if (to.value && to.value < from.value) {
+                to.value = from.value;
+            }
+        }
+
+        from.addEventListener('change', syncMinTo);
+        to.addEventListener('change', function () {
+            if (from.value && to.value && to.value < from.value) {
+                to.value = from.value;
+            }
+        });
+
+        // set saat pertama kali load
+        syncMinTo();
+    });
+
+
     $(document).ready(function () {
         // INIT DATATABLES (mirip contoh Kaiadmin)
         $('#add-row').DataTable({

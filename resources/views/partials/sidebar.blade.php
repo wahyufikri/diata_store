@@ -127,6 +127,9 @@
                 <li class="nav-item {{ request()->routeIs('laporan-pendapatan.*') ? 'active' : '' }}">
                     <a href="/laporan-pendapatan"><i class="fas fa-file-invoice"></i><p>Laporan Pendapatan</p></a>
                 </li>
+                <li class="nav-item {{ request()->routeIs('laporan-laba-rugi.*') ? 'active' : '' }}">
+                    <a href="/laporan-laba-rugi"><i class="fas fa-file-invoice"></i><p>Laporan Laba Rugi</p></a>
+                </li>
                 @endif
 
                 {{-- ================= STOK & INVENTORI ================= --}}
