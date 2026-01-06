@@ -201,14 +201,27 @@
                                 </a>
                             </li>
 
-                            <li class="{{ request()->is('laporan-laba-rugi*') ? 'active' : '' }}">
-                                <a href="/laporan-laba-rugi">
-                                    <span class="sub-item">Laporan Laba Rugi</span>
-                                </a>
-                            </li>
-                        </ul>
-                    </div>
-                </li>
+                                </li>
+                                <li class="{{ request()->is('laporan-pembelian*') ? 'active' : '' }}">
+                                    <a href="{{ route('laporan.pembelian.index') }}">
+                                        <span class="sub-item">Laporan Pembelian</span>
+                                    </a>
+
+                                </li>
+                                <li class="{{ request()->is('laporan-pendapatan*') ? 'active' : '' }}">
+                                    <a href="/laporan-pendapatan">
+                                        <span class="sub-item">Laporan Pendapatan</span>
+                                    </a>
+                                </li>
+
+                                <li class="{{ request()->is('laporan-laba-rugi*') ? 'active' : '' }}">
+                                    <a href="/laporan-laba-rugi">
+                                        <span class="sub-item">Laporan Laba Rugi</span>
+                                    </a>
+                                </li>
+                            </ul>
+                        </div>
+                    </li>
                 @endif
 
                 {{-- ================= STOK & INVENTORI ================= --}}

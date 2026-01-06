@@ -3,93 +3,186 @@
 @section('title', 'Dashboard Kasir')
 
 @section('content')
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta http-equiv="X-UA-Compatible" content="ie=edge">
-    <title>Document</title>
-</head>
-<body>
-    <h1>INI DASHBOARD</h1>
 
-    {{-- TABLE --}}
-    <div class="card">
-        <div class="card-header">
-        <div class="card-title">Responsive Table</div>
-        </div>
-        <div class="card-body">
-        <div class="table-responsive">
-            <table class="table table-bordered">
-            <thead>
-                <tr>
-                <th>#</th>
-                <th>Table heading</th>
-                <th>Table heading</th>
-                <th>Table heading</th>
-                <th>Table heading</th>
-                <th>Table heading</th>
-                <th>Action</th>
-                </tr>
-            </thead>
-            <tbody>
-                <tr>
-                <th scope="row">1</th>
-                <td>Table cell</td>
-                <td>Table cell</td>
-                <td>Table cell</td>
-                <td>Table cell</td>
-                <td>Table cell</td>
-                <td>
-                    <button type="button" class="btn btn-info btn-icon btn-icon-sm">
-                        <i class="fa fa-search"></i>
-                    </button>
+<h2 class="mb-4">{{ $dashboardTitle }}</h2>
 
-                    <button type="button" class="btn btn-warning btn-icon btn-icon-sm">
-                        <i class="fa fa-pen"></i>
-                    </button>
 
-                    <button type="button" class="btn btn-danger btn-icon btn-icon-sm">
-                        <i class="fa fa-trash"></i>
-                    </button>
-                </td>
-                </tr>
-                <tr>
-                <th scope="row">2</th>
-                <td>Table cell</td>
-                <td>Table cell</td>
-                <td>Table cell</td>
-                <td>Table cell</td>
-                <td>Table cell</td>
-                <td>Table cell</td>
-                </tr>
-                <tr>
-                <th scope="row">3</th>
-                <td>Table cell</td>
-                <td>Table cell</td>
-                <td>Table cell</td>
-                <td>Table cell</td>
-                <td>Table cell</td>
-                </tr>
-            </tbody>
-            </table>
-        </div>
+
+<div class="row mb-4">
+
+    <div class="col-md-3">
+        <div class="card card-stats card-round">
+            <div class="card-body">
+                <h6>Total Penjualan Hari Ini</h6>
+                <h4 class="fw-bold">Rp {{ number_format($totalPenjualanHariIni) }}</h4>
+            </div>
         </div>
     </div>
 
-    {{-- BUTTON --}}
-    <button type="button" class="btn btn-primary"> + Tambah Data</button>
-    <button type="button" class="btn btn-primary"> Submit </button>
-    <button type="button" class="btn btn-danger">Delete</button>
-    
-    <br>
-    <br>
-    <br>
-    
-    
+    <div class="col-md-3">
+        <div class="card card-stats card-round">
+            <div class="card-body">
+                <h6>Jumlah Transaksi</h6>
+                <h4 class="fw-bold">{{ $totalTransaksiHariIni }} transaksi</h4>
+            </div>
+        </div>
+    </div>
 
-</body>
+    <div class="col-md-3">
+        <div class="card card-stats card-round">
+            <div class="card-body">
+                <h6>Produk Terjual</h6>
+                <h4 class="fw-bold">{{ $totalProdukTerjual }} pcs</h4>
+            </div>
+        </div>
+    </div>
 
-</html>
+    <div class="col-md-3">
+        <div class="card card-stats card-round">
+            <div class="card-body">
+                <h6>Keuntungan Hari Ini</h6>
+                <h4 class="fw-bold">Rp {{ number_format($totalProfitHariIni) }}</h4>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+
+<div class="row">
+
+    <div class="col-md-8">
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0">Grafik Penjualan 7 Hari Terakhir</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="penjualanChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0">Produk Terlaris Bulan Ini</h5>
+            </div>
+            <div class="card-body">
+                <ul class="list-group list-group-flush">
+                    @forelse ($produkTerlaris as $item)
+                        <li class="list-group-item d-flex justify-content-between">
+                            {{ $item->barang->nama_barang }}
+                            <span class="badge bg-success">
+                                {{ $item->total_terjual }} pcs
+                            </span>
+                        </li>
+                    @empty
+                        <li class="list-group-item text-center text-muted">
+                            Belum ada penjualan
+                        </li>
+                    @endforelse
+                </ul>
+            </div>
+        </div>
+        <div class="card mb-4 border-danger">
+    <div class="card-header bg-danger text-white">
+        <h5 class="mb-0">⚠️ Stok Menipis</h5>
+    </div>
+    <div class="card-body p-0">
+        <ul class="list-group list-group-flush">
+            @forelse ($stokMenipis as $stok)
+                <li class="list-group-item d-flex justify-content-between align-items-center">
+                    <span>{{ $stok->barang->nama_barang }}</span>
+                    <span class="badge bg-danger">
+                        {{ $stok->jumlah_stok }} pcs
+                    </span>
+                </li>
+            @empty
+                <li class="list-group-item text-center text-muted">
+                    Semua stok aman 👍
+                </li>
+            @endforelse
+        </ul>
+    </div>
+</div>
+
+    </div>
+
+</div>
+
+<div class="row">
+
+    <div class="col-md-6">
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0">Jumlah Transaksi Harian</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="transaksiChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0">Profit Bulanan</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="profitChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+{{-- ====== QUICK ACTION ====== --}}
+<div class="mt-3">
+    <a href="{{ route('penjualan.create') }}" class="btn btn-primary">+ Transaksi Baru</a>
+    <a href="{{ route('laporan.penjualan.index') }}" class="btn btn-success">📄 Laporan Penjualan</a>
+</div>
+
+{{-- ====== CHART JS ====== --}}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+/* Grafik Penjualan */
+new Chart(document.getElementById('penjualanChart'), {
+    type: 'line',
+    data: {
+        labels: {!! json_encode($penjualanHarian->pluck('tanggal')) !!},
+        datasets: [{
+            label: 'Penjualan (Rp)',
+            data: {!! json_encode($penjualanHarian->pluck('total')) !!},
+            borderWidth: 2,
+            fill: true
+        }]
+    }
+});
+
+/* Grafik Transaksi */
+new Chart(document.getElementById('transaksiChart'), {
+    type: 'bar',
+    data: {
+        labels: {!! json_encode($transaksiHarian->pluck('tanggal')) !!},
+        datasets: [{
+            label: 'Jumlah Transaksi',
+            data: {!! json_encode($transaksiHarian->pluck('jumlah')) !!}
+        }]
+    }
+});
+
+/* Grafik Profit */
+new Chart(document.getElementById('profitChart'), {
+    type: 'bar',
+    data: {
+        labels: {!! json_encode($profitBulanan->pluck('bulan')) !!},
+        datasets: [{
+            label: 'Profit (Rp)',
+            data: {!! json_encode($profitBulanan->pluck('profit')) !!}
+        }]
+    }
+});
+</script>
+
 @endsection
