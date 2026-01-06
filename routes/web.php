@@ -210,6 +210,9 @@ Route::middleware(['auth', 'role:admin,kasir'])->group(function () {
     // Transaksi Penjualan
     Route::resource('data-penjualan', DataTransPenjualanController::class);
     Route::delete('/detail-penjualan/{id}', [DetailPenjualanController::class, 'destroy'])->name('detail-penjualan.destroy');
+    
+    Route::get('/penjualan/{id_penjualan}/print', [PenjualanController::class, 'print'])
+    ->name('penjualan.print');
     Route::resource('penjualan', PenjualanController::class);
 
     // Transaksi Pembelian
@@ -290,7 +293,7 @@ Route::middleware(['auth', 'role:admin,kasir'])->group(function () {
         Route::get('/items', [TempDetailPenjualanController::class, 'items'])
             ->name('temp-detail-penjualan.items');
 
-    Route::post('/nota', [PenjualanController::class, 'previewNota'])
+        Route::post('/nota', [PenjualanController::class, 'previewNota'])
         ->name('trigger-nota');
 })->middleware('auth');
         Route::get('/select2/barang-kode', [Select2Controller::class, 'byKode'])->name('select2.barang.kode');

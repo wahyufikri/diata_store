@@ -9,11 +9,13 @@ use App\Models\DetailPenjualan;
 use App\Models\DetailUser;
 use App\Models\NotaCounter;
 use App\Models\Penjualan;
+use App\Models\Setting;
 use App\Models\TempDetailPenjualan;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 
 class PenjualanController extends Controller
 {
@@ -68,11 +70,7 @@ class PenjualanController extends Controller
         $cartKey = (string) $request->cart_key;
 
         return DB::transaction(function () use ($request, $userId, $cartKey) {
-
-            $tempItems = TempDetailPenjualan::where('id_user', $userId)
-                ->where('cart_key', $cartKey)
-                ->lockForUpdate()
-                ->get();
+            $tempItems = TempDetailPenjualan::where('id_user', $userId)->where('cart_key', $cartKey)->lockForUpdate()->get();
 
             if ($tempItems->isEmpty()) {
                 abort(422, 'Keranjang masih kosong.');
@@ -97,11 +95,10 @@ class PenjualanController extends Controller
             $totalDiskon = $diskonItemTotal + $diskonHeader;
 
             $totalDiskon = round($totalDiskon, 2);
-            $totalKotor  = round($totalKotor, 2);
+            $totalKotor = round($totalKotor, 2);
 
             $barangIds = $tempItems->pluck('id_barang')->unique()->values();
-            $hargaBeliMap = Barang::whereIn('id_barang', $barangIds)
-                ->pluck('harga_beli', 'id_barang'); // [id_barang => harga_beli]
+            $hargaBeliMap = Barang::whereIn('id_barang', $barangIds)->pluck('harga_beli', 'id_barang'); // [id_barang => harga_beli]
 
             $penjualan = Penjualan::create([
                 'id_user' => $userId,
@@ -116,35 +113,60 @@ class PenjualanController extends Controller
                 'total_pembayaran' => (float) $request->total_pembayaran,
                 'jumlah_bayar' => (float) $request->jumlah_bayar,
                 'kembalian' => (float) $request->kembalian,
-                'total_kotor'  => $totalKotor,
+                'total_kotor' => $totalKotor,
                 'total_diskon' => $totalDiskon,
             ]);
 
             $now = now();
-            $detailRows = $tempItems->map(function ($t) use ($penjualan, $now, $hargaBeliMap) {
-                $hargaBeli = (float) ($hargaBeliMap[$t->id_barang] ?? 0);
+            $detailRows = $tempItems
+                ->map(function ($t) use ($penjualan, $now, $hargaBeliMap) {
+                    $hargaBeli = (float) ($hargaBeliMap[$t->id_barang] ?? 0);
 
-                return [
-                    'id_penjualan' => $penjualan->id_penjualan,
-                    'id_barang'    => (int) $t->id_barang,
-                    'qty'          => (int) $t->qty,
-                    'harga_jual'   => (float) $t->harga_jual,
-                    'diskon'       => (float) $t->diskon,
-                    'subtotal'     => (float) $t->subtotal,
-                    'harga_beli'   => $hargaBeli,
-                    'created_at'   => $now,
-                    'updated_at'   => $now,
-                ];
-            })->all();
+                    return [
+                        'id_penjualan' => $penjualan->id_penjualan,
+                        'id_barang' => (int) $t->id_barang,
+                        'qty' => (int) $t->qty,
+                        'harga_jual' => (float) $t->harga_jual,
+                        'diskon' => (float) $t->diskon,
+                        'subtotal' => (float) $t->subtotal,
+                        'harga_beli' => $hargaBeli,
+                        'created_at' => $now,
+                        'updated_at' => $now,
+                    ];
+                })
+                ->all();
 
             DetailPenjualan::insert($detailRows);
 
-            TempDetailPenjualan::where('id_user', $userId)
-                ->where('cart_key', $cartKey)
-                ->delete();
+            TempDetailPenjualan::where('id_user', $userId)->where('cart_key', $cartKey)->delete();
 
-            return redirect()->route('penjualan.index')->with('success', 'Transaksi penjualan berhasil ditambahkan');
+            if ($request->boolean('print_nota')) {
+                return redirect()->route('penjualan.print', $penjualan->id_penjualan);
+            }
+
+            return redirect()->route('penjualan.create')->with('success', 'Transaksi penjualan berhasil ditambahkan');
         });
+    }
+
+    public function print($id_penjualan)
+    {
+        $userId = Auth::id();
+        abort_unless($userId, 401, 'Unauthorized');
+
+        $penjualan = Penjualan::with(['user', 'member', 'ktgPembayaran', 'detailPenjualan.barang'])
+            ->where('id_penjualan', (int) $id_penjualan)
+            ->firstOrFail();
+
+        abort_unless((int) $penjualan->id_user === (int) $userId, 403, 'Forbidden');
+
+        $setting = Setting::orderByDesc('id_setting')->first();
+
+        $logoUrl = null;
+        if ($setting && !empty($setting->logo) && Storage::disk('public')->exists($setting->logo)) {
+            $logoUrl = asset('storage/' . ltrim($setting->logo, '/'));
+        }
+
+        return view('content.penjualan.nota', compact('penjualan', 'setting', 'logoUrl'));
     }
 
     /**
