@@ -222,6 +222,12 @@
                                     </a>
 
                                 </li>
+                                <li class="{{ request()->is('laporan-pembelian*') ? 'active' : '' }}">
+                                    <a href="{{ route('laporan.pembelian.index') }}">
+                                        <span class="sub-item">Laporan Pembelian</span>
+                                    </a>
+
+                                </li>
                                 <li class="{{ request()->is('laporan-pendapatan*') ? 'active' : '' }}">
                                     <a href="/laporan-pendapatan">
                                         <span class="sub-item">Laporan Pendapatan</span>
