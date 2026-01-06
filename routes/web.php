@@ -25,6 +25,7 @@ use App\Http\Controllers\DetailPenjualanController;
 use App\Http\Controllers\KritikSaranController;
 use App\Http\Controllers\KtgPembayaranController;
 use App\Http\Controllers\LaporanLabaRugiController;
+use App\Http\Controllers\LaporanMutasiStokController;
 use App\Http\Controllers\StokController;
 use App\Http\Controllers\PermintaanKonsumenController;
 use App\Http\Controllers\SatuanController;
@@ -38,6 +39,7 @@ use App\Http\Controllers\Select2Controller;
 use App\Http\Controllers\TempDetailPenjualanController;
 use App\Http\Controllers\LaporanPembelianController;
 use App\Http\Controllers\LaporanPenjualanController;
+use App\Http\Controllers\LogStokController;
 use Illuminate\Support\Facades\Route;
 
 // ==================== PUBLIC ROUTES ====================
@@ -306,7 +308,10 @@ Route::get('/select2/pembayaran', [Select2Controller::class, 'pembayaran'])->nam
         Route::get('/laporan/penjualan', [LaporanPenjualanController::class, 'index'])->name('laporan.penjualan.index');
         Route::get('/laporan-penjualan/pdf', [LaporanPenjualanController::class, 'cetakPdf'])->name('laporan.penjualan.pdf');
 
-
+        Route::get('/laporan-mutasi-stok', [LaporanMutasiStokController::class, 'index'])
+             ->name('laporan-mutasi-stok.index');
+        Route::get('/laporan-mutasi-stok/cetak-pdf', [LaporanMutasiStokController::class, 'cetakPdf'])
+             ->name('laporan-mutasi-stok.cetak-pdf');
     });
 });
 

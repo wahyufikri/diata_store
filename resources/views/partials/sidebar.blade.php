@@ -206,6 +206,11 @@
                                     <span class="sub-item">Laporan Laba Rugi</span>
                                 </a>
                             </li>
+                            <li class="{{ request()->is('laporan-mutasi-stok*') ? 'active' : '' }}">
+                                <a href="/laporan-mutasi-stok">
+                                    <span class="sub-item">Laporan Mutasi Stok</span>
+                                </a>
+                            </li>
                         </ul>
                     </div>
                 </li>
