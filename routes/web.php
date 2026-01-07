@@ -213,7 +213,7 @@ Route::middleware(['auth', 'role:admin,kasir'])->group(function () {
     
     Route::get('/penjualan/{id_penjualan}/print', [PenjualanController::class, 'print'])
     ->name('penjualan.print');
-    Route::resource('penjualan', PenjualanController::class);
+    Route::resource('penjualan', PenjualanController::class)->except(['show','edit','update','destroy']);
 
     // Transaksi Pembelian
     Route::prefix('pembelian')->name('pembelian.')->group(function () {

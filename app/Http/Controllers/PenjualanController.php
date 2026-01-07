@@ -7,6 +7,7 @@ use App\Models\Barang;
 use App\Models\DataMember;
 use App\Models\DetailPenjualan;
 use App\Models\DetailUser;
+use App\Models\KasMasuk;
 use App\Models\NotaCounter;
 use App\Models\Penjualan;
 use App\Models\Setting;
@@ -106,7 +107,6 @@ class PenjualanController extends Controller
                 'tanggal' => $request->tanggal,
                 'id_member' => $request->filled('id_member') ? (int) $request->id_member : null,
                 'id_ktg_pembayaran' => (int) $request->id_ktg_pembayaran,
-
                 'diskon_persen' => $request->filled('diskon_persen') ? (float) $request->diskon_persen : 0,
                 'sub_total_pembayaran' => (float) $request->sub_total_pembayaran,
                 'diskon_rupiah' => $request->filled('diskon_rupiah') ? (float) $request->diskon_rupiah : 0,
@@ -115,6 +115,13 @@ class PenjualanController extends Controller
                 'kembalian' => (float) $request->kembalian,
                 'total_kotor' => $totalKotor,
                 'total_diskon' => $totalDiskon,
+            ]);
+
+            KasMasuk::create([
+                'id_penjualan' => $penjualan->id_penjualan,
+                'tanggal' => $penjualan->tanggal,
+                'jumlah_penerimaan' => (float) $penjualan->total_pembayaran,
+                'keterangan' => 'Kas masuk dari penjualan. No Nota: ' . $penjualan->no_nota,
             ]);
 
             $now = now();
@@ -196,9 +203,28 @@ class PenjualanController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(string $id)
+    public function destroy($id_penjualan)
     {
-        //
+        $userId = Auth::id();
+        abort_unless($userId, 401, 'Unauthorized');
+
+        return DB::transaction(function () use ($id_penjualan, $userId) {
+            $penjualan = Penjualan::where('id_penjualan', (int) $id_penjualan)->firstOrFail();
+
+            // optional security (kalau transaksi cuma boleh dihapus kasir pembuat)
+            // abort_unless((int) $penjualan->id_user === (int) $userId, 403, 'Forbidden');
+
+            // ✅ 1) hapus kas masuk dulu
+            KasMasuk::where('id_penjualan', $penjualan->id_penjualan)->delete();
+
+            // ✅ 2) hapus detail penjualan (kalau belum FK cascade juga)
+            DetailPenjualan::where('id_penjualan', $penjualan->id_penjualan)->delete();
+
+            // ✅ 3) hapus header penjualan
+            $penjualan->delete();
+
+            return redirect()->route('data-penjualan.index')->with('success', 'Transaksi & kas masuk berhasil dihapus.');
+        });
     }
 
     /**
