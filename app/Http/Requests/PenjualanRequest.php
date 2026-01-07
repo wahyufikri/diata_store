@@ -26,6 +26,7 @@ class PenjualanRequest extends FormRequest
             'no_nota' => 'required|string|max:50|unique:penjualan,no_nota',
             'tanggal' => 'required|date',
             'id_member' => 'nullable|exists:member,id_member',
+            'print_nota' => 'nullable|boolean',
             'id_ktg_pembayaran' => 'required|exists:ktg_pembayaran,id_ktg_pembayaran',
             'diskon_persen' => 'nullable|min:0|max:100',
             'sub_total_pembayaran' => 'required|numeric|min:0',
