@@ -2,16 +2,21 @@
 
 @section('content')
 <div class="container-fluid">
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <h3>Return Supplier</h3>
-        <a href="{{ route('return_supplier.create') }}" class="btn btn-primary">+ Tambah Data</a>
-    </div>
 
+<h1>Data Return Supplier</h1>
     @if(session('success'))
         <div class="alert alert-success">{{ session('success') }}</div>
     @endif
 
     <div class="card">
+        <div class="card-header">
+            <div class="">
+                <h4>Return Supplier</h4>
+            </div>
+            <div>
+                <a href="{{ route('return_supplier.create') }}" class="btn btn-primary btn-sm">+ Tambah Return Supplier</a>
+            </div>
+        </div>
         <div class="card-body">
             <table class="table table-bordered table-striped align-middle">
                 <thead class="table-light">
@@ -31,7 +36,7 @@
                             <td>{{ $row->supplier->nama_supplier ?? '-' }}</td>
                             <td>Rp. {{ number_format($row->total,0,',','.') }}</td>
                             <td>
-                                <a href="{{ route('return_supplier.show', $row->id_return_supplier) }}" class="btn btn-sm btn-info">
+                                <a href="{{ route('data_return_supplier.show', $row->id_return_supplier) }}" class="btn btn-sm btn-info">
                                     View
                                 </a>
                             </td>

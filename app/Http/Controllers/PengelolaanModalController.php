@@ -20,7 +20,7 @@ class PengelolaanModalController extends Controller
 
     //     return view('content.pengelolaan_modal.index', compact('kelolaModal'));
     // }
-    
+
     public function index(Request $request)
     {
         if ($request->ajax()) {
@@ -51,11 +51,11 @@ class PengelolaanModalController extends Controller
                     $button = '<div class="d-flex gap-1">';
 
                     // Button View
-                    $button .= '<a href="' . route('pengelolaan_modal.show', $data->id_modal) . '"
-                                   class="btn btn-info btn-sm"
-                                   title="Detail">
-                                   <i class="fas fa-eye"></i>
-                                </a>';
+                    // $button .= '<a href="' . route('pengelolaan_modal.show', $data->id_modal) . '"
+                    //                class="btn btn-info btn-sm"
+                    //                title="Detail">
+                    //                <i class="fas fa-eye"></i>
+                    //             </a>';
 
                     // Button Edit
                     $button .= '<a href="' . route('pengelolaan_modal.edit', $data->id_modal) . '"
@@ -143,22 +143,29 @@ class PengelolaanModalController extends Controller
      * Store a newly created resource in storage.
      */
     public function kasirStore(PengelolaanModalRequest $request)
-    {
-        $validatedData = $request->validated();
+{
+    $validatedData = $request->validated();
 
-        // Ambil kode_modal terbaru
-        $last = PengelolaanModal::orderBy('kode_modal', 'desc')->first();
-        $validatedData['kode_modal'] = $last ? $last->kode_modal + 1 : 1;
+    // Generate kode modal
+    $last = PengelolaanModal::orderBy('kode_modal', 'desc')->first();
+    $validatedData['kode_modal'] = $last ? $last->kode_modal + 1 : 1;
 
-        // Default tanpa auth
-        $validatedData['user_id'] = 1;
-        $validatedData['tanggal'] = now()->format('Y-m-d');
+    // Dari user login
+    $validatedData['id_user'] = auth()->id();
+    $validatedData['tanggal'] = now()->toDateString();
 
-        PengelolaanModal::create($validatedData);
+    PengelolaanModal::create($validatedData);
 
-        return redirect()->route('pengelolaan_modal.index')
-            ->with('success', 'Modal berhasil ditambahkan.');
-    }
+    // 🔥 UPDATE PENANDA HARIAN
+    auth()->user()->detailUser->update([
+        'last_modal_date' => now()->toDateString()
+    ]);
+
+    return redirect()->route('dashboard')
+        ->with('success', 'Modal hari ini berhasil disimpan');
+}
+
+
 
 
 

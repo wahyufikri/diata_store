@@ -18,12 +18,7 @@ class DatabaseSeeder extends Seeder
     {
         // User::factory(10)->create();
 
-        if (!User::where('email', 'test@example.com')->exists()) {
-            User::factory()->create([
-                'name' => 'Test User',
-                'email' => 'test@example.com',
-            ]);
-        }
+
 
 
         KategoriBarang::factory()->createMany([
@@ -54,7 +49,10 @@ class DatabaseSeeder extends Seeder
             TamuSalesSeeder::class,
             PengembanganUsahaSeeder::class,
             DataMemberSeeder::class,
-            SettingSeeder::class
+            SettingSeeder::class,
+            UserSeeder::class,
+            DetailUserSeeder::class,
+            SupplierSeeder::class,
 
         ]);
     }

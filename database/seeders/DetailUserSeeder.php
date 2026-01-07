@@ -3,16 +3,45 @@
 namespace Database\Seeders;
 
 use App\Models\DetailUser;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+use App\Models\User;
 use Illuminate\Database\Seeder;
 
 class DetailUserSeeder extends Seeder
 {
-    /**
-     * Run the database seeds.
-     */
     public function run(): void
     {
-        DetailUser::factory()->count(15)->create();
+        $admin = User::where('email', 'admin@gmail.com')->first();
+        $kasir = User::where('email', 'kasir@gmail.com')->first();
+        $spv   = User::where('email', 'spv@gmail.com')->first();
+
+        DetailUser::updateOrCreate([
+            'user_id' => $admin->id,
+            'username' => 'admin1',
+            'nama_lengkap' => 'Administrator',
+            'role' => 'admin',
+            'jenis_kelamin' => 'Laki-laki',
+            'no_telp' => '081234567890',
+            'alamat' => 'Alamat Admin',
+        ]);
+
+        DetailUser::updateOrCreate([
+            'user_id' => $kasir->id,
+            'username' => 'kasir1',
+            'nama_lengkap' => 'Kasir',
+            'role' => 'kasir',
+            'jenis_kelamin' => 'Perempuan',
+            'no_telp' => '081234567891',
+            'alamat' => 'Alamat Kasir',
+        ]);
+
+        DetailUser::updateOrCreate([
+            'user_id' => $spv->id,
+            'username' => 'spv1',
+            'nama_lengkap' => 'Supervisor',
+            'role' => 'spv',
+            'jenis_kelamin' => 'Laki-laki',
+            'no_telp' => '081234567892',
+            'alamat' => 'Alamat SPV',
+        ]);
     }
 }

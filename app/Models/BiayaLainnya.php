@@ -11,6 +11,11 @@ class BiayaLainnya extends Model
 
     protected $table = 'biaya_lainnya';
     protected $primaryKey = 'id_lainnya';
-    protected $keyType = 'int';// karena primary key bukan "id" 
+    protected $keyType = 'int';// karena primary key bukan "id"
     protected $fillable = ['tanggal', 'keterangan', 'jumlah'];
+
+    public function kasKeluar()
+    {
+        return $this->hasOne(KasKeluar::class, 'id_cicilan', 'id_cicilan');
+    }
 }

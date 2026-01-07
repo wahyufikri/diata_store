@@ -52,7 +52,7 @@
                                 <input type="text"
                                        name="kode_member"
                                        class="form-control @error('kode_member') is-invalid @enderror"
-                                       value="{{ old('kode_member') }}"
+                                         value="{{ old('kode_member', $kodeMember) }}"
                                        placeholder="Masukkan kode member">
                                 @error('kode_member')
                                     <div class="invalid-feedback">
@@ -122,7 +122,7 @@
                                 <input type="date"
                                        name="tanggal_daftar"
                                        class="form-control @error('tanggal_daftar') is-invalid @enderror"
-                                       value="{{ old('tanggal_daftar') }}">
+  value="{{ old('tanggal_daftar', $tanggalDaftar) }}"
                                 @error('tanggal_daftar')
                                     <div class="invalid-feedback">
                                         {{ $message }}

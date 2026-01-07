@@ -15,11 +15,7 @@
                 <form action="{{ route('pengelolaan_modal.kasir_store') }}" method="POST">
                     @csrf
 
-                    {{-- Hidden auto --}}
-                    <input type="hidden" name="kode_modal" value="{{ $nextKode }}">
-                    <input type="hidden" name="user_id" value="1">
-                    <input type="hidden" name="tanggal" value="{{ date('Y-m-d') }}">
-
+                    {{-- HANYA INPUT YANG DIPERLUKAN --}}
                     <div class="form-group mb-3">
                         <label for="jumlah_modal">Jumlah Modal</label>
                         <input
@@ -34,7 +30,9 @@
                         @enderror
                     </div>
 
-                    <button class="btn btn-primary w-100">Simpan</button>
+                    <button class="btn btn-primary w-100">
+                        Simpan Modal Hari Ini
+                    </button>
 
                 </form>
 

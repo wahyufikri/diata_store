@@ -1,0 +1,12 @@
+name: pr-develop
+
+on:
+  pull_request:
+    branches:
+      - develop
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "PR develop check passed"

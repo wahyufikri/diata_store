@@ -16,15 +16,12 @@
 
     <div class="card-body">
 
-        {{-- Ini boleh kamu hapus kalau udah pakai swal global --}}
-        {{-- @if(session('success')) <div class="alert alert-success">{{ session('success') }}</div> @endif
-        @if(session('error')) <div class="alert alert-danger">{{ session('error') }}</div> @endif --}}
-
-        {{-- ===== URL CONFIG (tanpa @json) ===== --}}
+        {{-- ===== URL CONFIG ===== --}}
         <div id="rs-url"
              data-pembelian-search="{{ route('return_supplier.pembelian.search') }}"
              data-pembelian-info="{{ route('return_supplier.pembelian.info') }}"
-             data-pembelian-barang="{{ route('return_supplier.pembelian.barang') }}">
+             data-pembelian-barang="{{ route('return_supplier.pembelian.barang') }}"
+             data-supplier-search="{{ route('return_supplier.supplier.search') }}">
         </div>
 
         {{-- ===== HEADER ===== --}}
@@ -51,9 +48,8 @@
         <div class="row mb-4">
             <div class="col-md-2 d-flex align-items-center"><b>Supplier</b></div>
             <div class="col-md-4">
-                <input type="text" id="nama_supplier" class="form-control"
-                       value="{{ old('nama_supplier', $draft['nama_supplier'] ?? '') }}" readonly>
-                <small class="text-muted">* Otomatis dari No Nota</small>
+                <select id="supplier_select" class="form-control" style="width:100%"></select>
+                <small class="text-muted">* Bisa ketik nama supplier / pilih supplier</small>
             </div>
         </div>
 
@@ -76,7 +72,6 @@
                 <select id="barang_select" class="form-control" style="width:100%" disabled>
                     <option value="">Pilih barang...</option>
                 </select>
-                {{-- <small class="text-muted">* Barang sesuai no nota</small> --}}
             </div>
 
             <div class="col-md-1">
@@ -103,7 +98,6 @@
                 </form>
 
                 <button class="btn btn-warning" type="button" id="btn-batal-item">Batal Item</button>
-
             </div>
         </div>
 
@@ -148,9 +142,9 @@
         </div>
 
         <form id="form-clear" action="{{ route('return_supplier.cart.clear') }}" method="POST" class="d-inline">
-                    @csrf
-                    <button class="btn btn-danger" type="submit">Hapus Semua</button>
-                </form>
+            @csrf
+            <button class="btn btn-danger" type="submit">Hapus Semua</button>
+        </form>
 
         {{-- ===== SUBTOTAL ===== --}}
         <div class="row mt-3" style="max-width: 900px;">
@@ -194,9 +188,13 @@ $(document).ready(function () {
     const urlPembelianSearch = $cfg.data('pembelian-search');
     const urlPembelianInfo   = $cfg.data('pembelian-info');
     const urlPembelianBarang = $cfg.data('pembelian-barang');
+    const urlSupplierSearch  = $cfg.data('supplier-search');
 
     const $pembelian = $('#pembelian_select');
+    const $supplier  = $('#supplier_select');
     const $barang    = $('#barang_select');
+
+    const draftSupplierName = @json($draft['nama_supplier'] ?? '');
 
     function syncHidden() {
         $('#h_id_pembelian').val($('#id_pembelian').val());
@@ -229,11 +227,40 @@ $(document).ready(function () {
         $('#id_pembelian').val(info.id_pembelian || '');
         $('#no_data').val(info.no_nota || '');
         $('#id_supplier').val(info.id_supplier || '');
-        $('#nama_supplier').val(info.nama_supplier || '');
         syncHidden();
     }
 
-    // SELECT2 Pembelian
+    // ===== Supplier Select2 (searchable, TANPA X) =====
+    $supplier.select2({
+        theme: 'bootstrap-5',
+        placeholder: 'Ketik nama supplier...',
+        allowClear: false, // <- ini bikin tanda silang hilang
+        ajax: {
+            url: urlSupplierSearch,
+            dataType: 'json',
+            delay: 250,
+            data: params => ({ q: params.term || '' }),
+            processResults: data => ({
+                results: data.map(r => ({ id: r.id_supplier, text: r.nama_supplier }))
+            })
+        }
+    });
+
+    // Saat supplier dipilih -> filter nota berdasarkan supplier
+    $supplier.on('select2:select', function (e) {
+        const idSupp = e.params.data.id;
+
+        $('#id_supplier').val(idSupp);
+        // reset nota & barang
+        $pembelian.val(null).trigger('change');
+        setHeaderFromInfo({ id_pembelian:'', no_nota:'', id_supplier: idSupp });
+        resetBarangDropdown();
+
+        // buka dropdown nota biar user pilih cepat
+        $pembelian.select2('open');
+    });
+
+    // ===== No Nota Select2 =====
     $pembelian.select2({
         theme: 'bootstrap-5',
         placeholder: 'Pilih No Nota...',
@@ -243,7 +270,10 @@ $(document).ready(function () {
             dataType: 'json',
             delay: 250,
             data: function (params) {
-                return { q: params.term || '' };
+                return {
+                    q: params.term || '',
+                    id_supplier: $('#id_supplier').val() || ''
+                };
             },
             processResults: function (data) {
                 return {
@@ -256,7 +286,7 @@ $(document).ready(function () {
         }
     });
 
-    // SELECT2 Barang (options akan diisi setelah pilih pembelian)
+    // ===== Barang Select2 =====
     $barang.select2({
         theme: 'bootstrap-5',
         placeholder: 'Pilih barang...',
@@ -267,34 +297,52 @@ $(document).ready(function () {
         resetBarangDropdown();
         if (!idPembelian) return;
 
-        const list = await $.get(urlPembelianBarang, { id_pembelian: idPembelian });
+        try {
+            const list = await $.get(urlPembelianBarang, { id_pembelian: idPembelian });
 
-        list.forEach(b => {
-            const opt = new Option(`${b.kode_barang} - ${b.nama_barang}`, b.id_barang, false, false);
-            $(opt).attr('data-kode', b.kode_barang);
-            $(opt).attr('data-qtybeli', b.qty_beli);
-            $barang.append(opt);
-        });
+            if (!Array.isArray(list)) {
+                console.error('Response barang bukan array:', list);
+                swal("Gagal!", "Response barang tidak valid (cek route conflict / controller).", "error");
+                return;
+            }
 
-        $barang.prop('disabled', false).trigger('change');
+            list.forEach(b => {
+                const opt = new Option(`${b.kode_barang} - ${b.nama_barang}`, b.id_barang, false, false);
+                $(opt).attr('data-kode', b.kode_barang);
+                $(opt).attr('data-qtybeli', b.qty_beli);
+                $barang.append(opt);
+            });
+
+            $barang.prop('disabled', false).trigger('change');
+        } catch (err) {
+            console.error('Error load barang:', err);
+            swal("Gagal!", "Tidak bisa memuat barang. Cek route /pembelian/barang dan console.", "error");
+        }
     }
 
-    // Event pilih pembelian
+    // pilih nota -> ambil info supplier + load barang
     $pembelian.on('select2:select', async function (e) {
         const id = e.params.data.id;
 
-        const info = await $.get(urlPembelianInfo, { id_pembelian: id });
-        setHeaderFromInfo(info);
+        try {
+            const info = await $.get(urlPembelianInfo, { id_pembelian: id });
 
-        await loadBarangForPembelian(id);
+            // set hidden header
+            setHeaderFromInfo(info);
 
-        // langsung buka list barang
-        $barang.select2('open');
-    });
+            // set supplier select2 sesuai nota
+            if (info.id_supplier) {
+                const opt = new Option(info.nama_supplier, info.id_supplier, true, true);
+                $supplier.empty().append(opt).trigger('change');
+            }
 
-    $pembelian.on('select2:clear', function () {
-        setHeaderFromInfo({ id_pembelian: '', no_nota: '', id_supplier: '', nama_supplier: '' });
-        resetBarangDropdown();
+            await loadBarangForPembelian(id);
+
+            $barang.select2('open');
+        } catch (err) {
+            console.error('Error pembelian info:', err);
+            swal("Gagal!", "Tidak bisa ambil info pembelian. Cek route /pembelian/info.", "error");
+        }
     });
 
     // pilih barang -> isi kode + qty beli
@@ -315,8 +363,8 @@ $(document).ready(function () {
         $('#h_qty').val($('#qty').val());
 
         if (!$('#id_pembelian').val()) { e.preventDefault(); swal("Gagal!", "Pilih No Nota pembelian dulu", "error"); return; }
-        if (!$('#id_supplier').val()) { e.preventDefault(); swal("Gagal!", "Supplier belum terisi", "error"); return; }
-        if (!$barang.val())           { e.preventDefault(); swal("Gagal!", "Pilih barang dulu", "error"); return; }
+        if (!$('#id_supplier').val())  { e.preventDefault(); swal("Gagal!", "Supplier belum terisi", "error"); return; }
+        if (!$barang.val())            { e.preventDefault(); swal("Gagal!", "Pilih barang dulu", "error"); return; }
 
         const q = parseInt($('#qty').val() || '0', 10);
         if (q <= 0) { e.preventDefault(); swal("Gagal!", "Qty retur harus diisi", "error"); return; }
@@ -332,15 +380,20 @@ $(document).ready(function () {
         resetItemForm();
     });
 
-    // INIT
+    // ===== INIT =====
     syncHidden();
 
-    // kalau reload dan draft ada id_pembelian, load barangnya
+    // Kalau reload ada draft supplier, pasang supplier di select2 (biar keliatan)
+    const existingSupplierId = $('#id_supplier').val();
+    if (existingSupplierId && draftSupplierName) {
+        const opt = new Option(draftSupplierName, existingSupplierId, true, true);
+        $supplier.empty().append(opt).trigger('change');
+    }
+
+    // Kalau reload ada draft pembelian, load barangnya
     const existingId = $('#id_pembelian').val();
     if (existingId) {
-        loadBarangForPembelian(existingId).then(() => {
-            $barang.prop('disabled', false).trigger('change');
-        });
+        loadBarangForPembelian(existingId);
     }
 });
 </script>

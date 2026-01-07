@@ -69,7 +69,7 @@
 
                                     <form action="{{ route('supplier.destroy', $row->id_supplier) }}"
                                           method="POST"
-                                          class="d-inline">
+                                          class="d-inline form-delete">
                                         @csrf
                                         @method('DELETE')
                                         <button type="submit"
@@ -87,3 +87,43 @@
         </div>
     </div>
 @endsection
+@push('scripts')
+
+
+<script>
+$(document).ready(function () {
+    $('#supplier-table').DataTable({
+        pageLength: 10,
+        lengthChange: true,
+        searching: true,
+        ordering: true,
+        info: true,
+        autoWidth: false,
+        responsive: true,
+
+        columnDefs: [
+            { orderable: false, targets: [8] } // kolom Aksi (index 8) tidak bisa di-sort
+        ],
+
+        language: {
+            search: "Cari:",
+            lengthMenu: "Tampilkan _MENU_ data",
+            info: "Menampilkan _START_ sampai _END_ dari _TOTAL_ data",
+            infoEmpty: "Data tidak tersedia",
+            zeroRecords: "Data tidak ditemukan",
+            paginate: {
+                first: "Awal",
+                last: "Akhir",
+                next: "›",
+                previous: "‹"
+            }
+        }
+    });
+
+    // // konfirmasi hapus
+    // $('#supplier-table').on('submit', 'form', function () {
+    //     return confirm('Yakin ingin menghapus supplier ini?');
+    // });
+});
+</script>
+@endpush
