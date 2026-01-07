@@ -84,6 +84,14 @@
                                 </a>
                             </li>
                             @endif
+                            
+                            @if(hasRole(['admin','kasir']))
+                            <li class="{{ request()->routeIs('ktg-pembayaran.*') ? 'active' : '' }}">
+                                <a href="/ktg-pembayaran">
+                                    <span class="sub-item">Kategori Pembayaran</span>
+                                </a>
+                            </li>
+                            @endif
                         </ul>
                     </div>
                 </li>
