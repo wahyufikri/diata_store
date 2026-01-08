@@ -274,7 +274,7 @@
                         <span class="caret"></span>
                     </a>
 
-                    <div class="collapse {{ request()->routeIs(['tamu_sales.*', 'pengembangan_usaha.*', 'info-rokok.*', 'kritik-saran.*']) ? 'show' : '' }}" id="pencatatanMenu">
+                    <div class="collapse {{ request()->routeIs(['tamu_sales.*', 'pengembangan_usaha.*', 'info-rokok.*', 'kritik-saran.*', 'catatan_kehadiran.*']) ? 'show' : '' }}" id="pencatatanMenu">
                         <ul class="nav nav-collapse">
                             @if(hasRole(['admin','kasir']))
                             <li class="{{ request()->routeIs('tamu_sales.*') ? 'active' : '' }}">
@@ -298,16 +298,18 @@
                             </li>
                             @endif
                 
-                @if(hasRole(['admin','kasir']))
-                <li class="nav-item {{ request()->routeIs('tamu_sales.*') ? 'active' : '' }}">
-                    <a href="{{ route('catatan_kehadiran.index') }}"><i class="fas fa-user-tie"></i><p>Catatan Kehadiran</p></a>
-                </li>
-                @endif
-                
                             @if(hasRole(['admin','kasir']))
                             <li class="{{ request()->routeIs('kritik-saran.*') ? 'active' : '' }}">
                                 <a href="{{ route('kritik-saran.index') }}">
                                     <span class="sub-item">Kritik & Saran</span>
+                                </a>
+                            </li>
+                            @endif
+
+                            @if(hasRole(['admin','kasir']))
+                            <li class="{{ request()->routeIs('catatan_kehadiran.*') ? 'active' : '' }}">
+                                <a href="{{ route('catatan_kehadiran.index') }}">
+                                    <span class="sub-item">Catatan Kehadiran</span>
                                 </a>
                             </li>
                             @endif

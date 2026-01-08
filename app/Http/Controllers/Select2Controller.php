@@ -8,6 +8,7 @@ use App\Models\KategoriBarang;
 use App\Models\KategoriPenjualan;
 use App\Models\KtgPembayaran;
 use App\Models\Satuan;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -230,4 +231,43 @@ class Select2Controller extends Controller
         return response()->json($data);
     }
     //end select2 untuk halaman tambah barang
+
+    public function kasir(Request $request)
+{
+    $term = $request->get('q');
+    $page = (int) $request->get('page', 1);
+    $perPage = 10;
+
+    $query = User::query()
+        ->whereHas('detailUser', function ($q) {
+            $q->where('role', 'kasir');
+        })
+        ->with('detailUser')
+        ->orderBy('name');
+
+    if ($term) {
+        $query->where(function ($q) use ($term) {
+            $q->where('name', 'like', "%{$term}%")
+              ->orWhereHas('detailUser', function ($dq) use ($term) {
+                  $dq->where('nama_lengkap', 'like', "%{$term}%");
+              });
+        });
+    }
+
+    $paginator = $query->paginate($perPage, ['*'], 'page', $page);
+
+    $results = $paginator->getCollection()->map(function ($u) {
+        return [
+            'id' => $u->id,
+            'text' => $u->detailUser->nama_lengkap ?? $u->name,
+        ];
+    })->values();
+
+    return response()->json([
+        'results' => $results,
+        'pagination' => [
+            'more' => $paginator->hasMorePages(),
+        ],
+    ]);
+}
 }
