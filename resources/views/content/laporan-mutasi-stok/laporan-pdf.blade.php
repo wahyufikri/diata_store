@@ -273,18 +273,18 @@
 
         <div class="summary-row">
             <span class="summary-label">Total Mutasi Masuk:</span>
-            <span class="summary-value text-success">{{ number_format($totalMasuk, 0, ',', '.') }} unit</span>
+            <span class="summary-value text-success">{{ number_format($totalMasuk, 0, ',', '.') }} </span>
         </div>
         <div class="summary-row">
             <span class="summary-label">Total Mutasi Keluar:</span>
-            <span class="summary-value text-danger">{{ number_format($totalKeluar, 0, ',', '.') }} unit</span>
+            <span class="summary-value text-danger">{{ number_format($totalKeluar, 0, ',', '.') }} </span>
         </div>
-        <div class="summary-row">
+        {{-- <div class="summary-row">
             <span class="summary-label">Selisih:</span>
             <span class="summary-value {{ $selisih >= 0 ? 'text-success' : 'text-danger' }}">
-                {{ number_format($selisih, 0, ',', '.') }} unit
+                {{ number_format($selisih, 0, ',', '.') }}
             </span>
-        </div>
+        </div> --}}
 
         <hr style="margin: 10px 0; border: 0; border-top: 1px solid #dee2e6;">
 
