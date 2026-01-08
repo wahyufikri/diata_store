@@ -289,7 +289,13 @@
                                 </a>
                             </li>
                             @endif
-
+                
+                @if(hasRole(['admin','kasir']))
+                <li class="nav-item {{ request()->routeIs('tamu_sales.*') ? 'active' : '' }}">
+                    <a href="{{ route('catatan_kehadiran.index') }}"><i class="fas fa-user-tie"></i><p>Catatan Kehadiran</p></a>
+                </li>
+                @endif
+                
                             @if(hasRole(['admin','kasir']))
                             <li class="{{ request()->routeIs('kritik-saran.*') ? 'active' : '' }}">
                                 <a href="{{ route('kritik-saran.index') }}">
@@ -301,6 +307,7 @@
                     </div>
                 </li>
                 @endif
+
 
                 @if(hasRole(['admin']))
                 <li class="nav-item {{ request()->routeIs('buku-kas.*') ? 'active' : '' }}">

@@ -15,6 +15,7 @@ use App\Http\Controllers\DataMemberController;
 use App\Http\Controllers\KategoriBarangController;
 use App\Http\Controllers\BarangController;
 use App\Http\Controllers\CicilanController;
+use App\Http\Controllers\CttKehadiranController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DataTransPenjualanController;
 use App\Http\Controllers\InfoRokokController;
@@ -347,5 +348,20 @@ Route::get('/select2/pembayaran', [Select2Controller::class, 'pembayaran'])->nam
 Route::get('/laporan-laba-rugi', [LaporanLabaRugiController::class, 'index'])->name('laba_rugi.index');
 Route::get('laporan-laba-rugi/cetak', [LaporanLabaRugiController::class, 'cetak'])->name('laba_rugi.cetak');
 
+Route::middleware(['auth', 'role:admin'])->group(function () {
+    Route::prefix('catatan-kehadiran')->name('catatan_kehadiran.')->group(function () {
+        Route::get('/', [CttKehadiranController::class, 'index'])->name('index');
+
+        // halaman create (WAJIB DI ATAS /{id})
+        Route::get('/create', [CttKehadiranController::class, 'create'])->name('create');
+        Route::post('/', [CttKehadiranController::class, 'store'])->name('store');
+
+        // halaman detail
+        Route::get('/{id}', [CttKehadiranController::class, 'show'])->name('show');
+
+        // hapus
+        Route::delete('/{id}', [CttKehadiranController::class, 'destroy'])->name('destroy');
+    });
+});
 
 
