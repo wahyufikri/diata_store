@@ -24,6 +24,7 @@ use App\Http\Controllers\DataReturnSupplierController;
 use App\Http\Controllers\DetailPenjualanController;
 use App\Http\Controllers\KritikSaranController;
 use App\Http\Controllers\KtgPembayaranController;
+use App\Http\Controllers\LaporanHarianKasirController;
 use App\Http\Controllers\LaporanLabaRugiController;
 use App\Http\Controllers\StokController;
 use App\Http\Controllers\PermintaanKonsumenController;
@@ -339,5 +340,6 @@ Route::get('/select2/pembayaran', [Select2Controller::class, 'pembayaran'])->nam
 Route::get('/laporan-laba-rugi', [LaporanLabaRugiController::class, 'index'])->name('laba_rugi.index');
 Route::get('laporan-laba-rugi/cetak', [LaporanLabaRugiController::class, 'cetak'])->name('laba_rugi.cetak');
 
-
+// Route::view('/laporan-harian-kasir', 'content.laporan_harian_kasir.index')->name('laporan_harian_kasir.index');
+Route::resource('laporan_harian_kasir', LaporanHarianKasirController::class)->only(['index']);
 

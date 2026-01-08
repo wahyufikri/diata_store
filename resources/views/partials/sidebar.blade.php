@@ -257,10 +257,10 @@
                 {{-- ================= PENCATATAN (ADMIN & SPV) ================= --}}
 
                 @if(hasRole(['admin','kasir']))
-                <li class="nav-item submenu {{ request()->routeIs(['tamu_sales.*', 'pengembangan_usaha.*', 'info-rokok.*', 'kritik-saran.*']) ? 'active' : '' }}">
+                <li class="nav-item submenu {{ request()->routeIs(['tamu_sales.*', 'pengembangan_usaha.*', 'info-rokok.*', 'kritik-saran.*', 'laporan_harian_kasir.*']) ? 'active' : '' }}">
                     <a data-bs-toggle="collapse" href="#pencatatanMenu"
-                    class="{{ request()->routeIs(['tamu_sales.*', 'pengembangan_usaha.*', 'info-rokok.*', 'kritik-saran.*']) ? '' : 'collapsed' }}"
-                    aria-expanded="{{ request()->routeIs(['tamu_sales.*', 'pengembangan_usaha.*', 'info-rokok.*', 'kritik-saran.*']) ? 'true' : 'false' }}">
+                    class="{{ request()->routeIs(['tamu_sales.*', 'pengembangan_usaha.*', 'info-rokok.*', 'kritik-saran.*', 'laporan_harian_kasir.*']) ? '' : 'collapsed' }}"
+                    aria-expanded="{{ request()->routeIs(['tamu_sales.*', 'pengembangan_usaha.*', 'info-rokok.*', 'kritik-saran.*','laporan_harian_kasir.*']) ? 'true' : 'false' }}">
                         <i class="fas fa-clipboard-list"></i>
                         <p>Pencatatan</p>
                         <span class="caret"></span>
@@ -272,6 +272,14 @@
                             <li class="{{ request()->routeIs('tamu_sales.*') ? 'active' : '' }}">
                                 <a href="{{ route('tamu_sales.index') }}">
                                     <span class="sub-item">Tamu Sales</span>
+                                </a>
+                            </li>
+                            @endif
+
+                            @if (hasRole(['admin','kasir']))
+                            <li class="{{ request()->routeIs('laporan_harian_kasir.*') ? 'active' : '' }}">
+                                <a href="{{ route('laporan_harian_kasir.index') }}">
+                                    <span class="sub-item">Laporan Harian Kasir</span>
                                 </a>
                             </li>
                             @endif
