@@ -84,7 +84,7 @@
                                 </a>
                             </li>
                             @endif
-
+                            
                             @if(hasRole(['admin','kasir']))
                             <li class="{{ request()->routeIs('ktg-pembayaran.*') ? 'active' : '' }}">
                                 <a href="/ktg-pembayaran">
@@ -208,24 +208,28 @@
                                     <span class="sub-item">Laporan Pendapatan</span>
                                 </a>
                             </li>
-                            <li class="{{ request()->is('laporan.pembelian*') ? 'active' : '' }}">
-                                <a href="/laporan/pembelian">
-                                    <span class="sub-item">Laporan Pembelian</span>
-                                </a>
-                            </li>
-                            <li class="{{ request()->is('laporan-laba-rugi*') ? 'active' : '' }}">
-                                <a href="/laporan-laba-rugi">
-                                    <span class="sub-item">Laporan Laba Rugi</span>
-                                </a>
-                            </li>
-                            <li class="{{ request()->is('laporan-mutasi-stok*') ? 'active' : '' }}">
-                                <a href="/laporan-mutasi-stok">
-                                    <span class="sub-item">Laporan Mutasi Stok</span>
-                                </a>
-                            </li>
-                        </ul>
-                    </div>
-                </li>
+
+                                </li>
+                                <li class="{{ request()->is('laporan-pembelian*') ? 'active' : '' }}">
+                                    <a href="{{ route('laporan.pembelian.index') }}">
+                                        <span class="sub-item">Laporan Pembelian</span>
+                                    </a>
+
+                                </li>
+                                <li class="{{ request()->is('laporan-pendapatan*') ? 'active' : '' }}">
+                                    <a href="/laporan-pendapatan">
+                                        <span class="sub-item">Laporan Pendapatan</span>
+                                    </a>
+                                </li>
+
+                                <li class="{{ request()->is('laporan-laba-rugi*') ? 'active' : '' }}">
+                                    <a href="/laporan-laba-rugi">
+                                        <span class="sub-item">Laporan Laba Rugi</span>
+                                    </a>
+                                </li>
+                            </ul>
+                        </div>
+                    </li>
                 @endif
 
                 {{-- ================= STOK & INVENTORI ================= --}}
@@ -270,7 +274,7 @@
                         <span class="caret"></span>
                     </a>
 
-                    <div class="collapse {{ request()->routeIs(['tamu_sales.*', 'pengembangan_usaha.*', 'info-rokok.*', 'kritik-saran.*']) ? 'show' : '' }}" id="pencatatanMenu">
+                    <div class="collapse {{ request()->routeIs(['tamu_sales.*', 'pengembangan_usaha.*', 'info-rokok.*', 'kritik-saran.*', 'catatan_kehadiran.*']) ? 'show' : '' }}" id="pencatatanMenu">
                         <ul class="nav nav-collapse">
                             @if(hasRole(['admin','kasir']))
                             <li class="{{ request()->routeIs('tamu_sales.*') ? 'active' : '' }}">
@@ -293,17 +297,19 @@
                                 </a>
                             </li>
                             @endif
-
-                @if(hasRole(['admin','kasir']))
-                <li class="nav-item {{ request()->routeIs('tamu_sales.*') ? 'active' : '' }}">
-                    <a href="{{ route('catatan_kehadiran.index') }}"><i class="fas fa-user-tie"></i><p>Catatan Kehadiran</p></a>
-                </li>
-                @endif
-
+                
                             @if(hasRole(['admin','kasir']))
                             <li class="{{ request()->routeIs('kritik-saran.*') ? 'active' : '' }}">
                                 <a href="{{ route('kritik-saran.index') }}">
                                     <span class="sub-item">Kritik & Saran</span>
+                                </a>
+                            </li>
+                            @endif
+
+                            @if(hasRole(['admin','kasir']))
+                            <li class="{{ request()->routeIs('catatan_kehadiran.*') ? 'active' : '' }}">
+                                <a href="{{ route('catatan_kehadiran.index') }}">
+                                    <span class="sub-item">Catatan Kehadiran</span>
                                 </a>
                             </li>
                             @endif

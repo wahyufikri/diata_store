@@ -43,13 +43,7 @@ class CttKehadiranController extends Controller
      */
     public function create()
     {
-        $listKasir = User::query()
-            ->whereHas('detailUser', fn($q) => $q->where('role', 'kasir'))
-            ->with('detailUser')
-            ->orderBy('name')
-            ->get();
-
-        return view('content.catatan_kehadiran.create', compact('listKasir'));
+        return view('content.catatan_kehadiran.create');
     }
 
     /**
@@ -60,7 +54,7 @@ class CttKehadiranController extends Controller
         $validated = $request->validate([
             'id_user' => ['required', 'integer', 'exists:users,id'],
             'tanggal' => ['required', 'date'],
-            'status'  => ['required', Rule::in(['hadir', 'izin', 'sakit', 'alpha'])],
+            'status'  => ['required', Rule::in(['izin', 'lembur'])],
             'keterangan' => ['nullable', 'string'],
         ]);
 
