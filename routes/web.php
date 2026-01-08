@@ -22,6 +22,7 @@ use App\Http\Controllers\InfoRokokController;
 use App\Http\Controllers\DataPembelianController;
 use App\Http\Controllers\DataReturnCustomerController;
 use App\Http\Controllers\DataReturnSupplierController;
+use App\Http\Controllers\DetailPenjualanController;
 use App\Http\Controllers\KritikSaranController;
 use App\Http\Controllers\KtgPembayaranController;
 use App\Http\Controllers\LaporanLabaRugiController;
@@ -37,7 +38,7 @@ use App\Http\Controllers\PenjualanController;
 use App\Http\Controllers\Select2Controller;
 use App\Http\Controllers\TempDetailPenjualanController;
 use App\Http\Controllers\LaporanPembelianController;
-
+use App\Http\Controllers\LaporanPenjualanController;
 use Illuminate\Support\Facades\Route;
 
 // ==================== PUBLIC ROUTES ====================
@@ -209,7 +210,11 @@ Route::middleware(['auth', 'role:admin,kasir'])->group(function () {
 
     // Transaksi Penjualan
     Route::resource('data-penjualan', DataTransPenjualanController::class);
-    Route::resource('penjualan', PenjualanController::class);
+    Route::delete('/detail-penjualan/{id}', [DetailPenjualanController::class, 'destroy'])->name('detail-penjualan.destroy');
+    
+    Route::get('/penjualan/{id_penjualan}/print', [PenjualanController::class, 'print'])
+    ->name('penjualan.print');
+    Route::resource('penjualan', PenjualanController::class)->except(['show','edit','update','destroy']);
 
     // Transaksi Pembelian
     Route::prefix('pembelian')->name('pembelian.')->group(function () {
@@ -288,8 +293,8 @@ Route::middleware(['auth', 'role:admin,kasir'])->group(function () {
 
         Route::get('/items', [TempDetailPenjualanController::class, 'items'])
             ->name('temp-detail-penjualan.items');
-        
-    Route::post('/nota', [PenjualanController::class, 'previewNota'])
+
+        Route::post('/nota', [PenjualanController::class, 'previewNota'])
         ->name('trigger-nota');
 })->middleware('auth');
         Route::get('/select2/barang-kode', [Select2Controller::class, 'byKode'])->name('select2.barang.kode');
@@ -302,6 +307,10 @@ Route::get('/select2/pembayaran', [Select2Controller::class, 'pembayaran'])->nam
         Route::get('/laporan/pembelian/detail', [LaporanPembelianController::class, 'detail'])->name('laporan.pembelian.detail');
         Route::post('/laporan/pembelian/validasi', [LaporanPembelianController::class, 'updateValidasi'])->name('laporan.pembelian.validasi');
         Route::get('/laporan/pembelian/pdf', [LaporanPembelianController::class, 'pdf'])->name('laporan.pembelian.pdf');
+        Route::get('/laporan/penjualan', [LaporanPenjualanController::class, 'index'])->name('laporan.penjualan.index');
+        Route::get('/laporan-penjualan/pdf', [LaporanPenjualanController::class, 'cetakPdf'])->name('laporan.penjualan.pdf');
+
+
     });
 });
 

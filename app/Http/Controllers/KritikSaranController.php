@@ -21,6 +21,14 @@ class KritikSaranController extends Controller
             $query->where('created_by', $request->created_by);
         }
 
+        if ($request->filled('dari')) {
+            $query->whereDate('created_at', '>=', $request->dari);
+        }
+
+        if ($request->filled('sampai')) {
+            $query->whereDate('created_at', '<=', $request->sampai);
+        }
+
         $kritikSarans = $query
             ->orderBy('created_at', 'desc')
             ->get();

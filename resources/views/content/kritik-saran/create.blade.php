@@ -4,14 +4,41 @@
 
 @section('content')
 
-<h1>Tambah Kritik & Saran</h1>
+<div class="page-header">
+    <h3 class="fw-bold mb-3">Tambah Kritik & Saran</h3>
+
+    <ul class="breadcrumbs mb-3">
+        <li class="nav-home">
+            <a href="{{ route('dashboard') }}"
+               class="{{ request()->routeIs('dashboard') ? 'text-primary fw-bold' : '' }}">
+                <i class="icon-home"></i>
+            </a>
+        </li>
+
+        <li class="separator">
+            <i class="icon-arrow-right"></i>
+        </li>
+
+        <li class="nav-item">
+            <a href="{{ route('kritik-saran.index') }}"
+               class="{{ request()->routeIs('kritik-saran.*') ? 'text-primary fw-bold' : '' }}">
+                Kritik & Saran
+            </a>
+        </li>
+
+        <li class="separator">
+            <i class="icon-arrow-right"></i>
+        </li>
+
+        <li class="nav-item">
+            <span class="text-primary fw-bold">
+                Tambah Data
+            </span>
+        </li>
+    </ul>
+</div>
 
 <div class="card">
-    <div class="card-header">
-        <div class="card-title fw-bold">
-            Form Kritik & Saran
-        </div>
-    </div>
 
     <div class="card-body">
 
@@ -41,13 +68,12 @@
             </div>
 
             <div class="d-flex gap-2">
-                <button type="submit" class="btn btn-primary">
+                <a href="{{ route('kritik-saran.index') }}" class="btn btn-sm" style="color: grey">
+                    <i class="fa fa-arrow-left"></i> Kembali
+                </a>
+                <button type="submit" class="btn btn-primary btn-sm">
                     <i class="fa fa-save"></i> Simpan
                 </button>
-
-                <a href="{{ route('kritik-saran.index') }}" class="btn btn-secondary">
-                    Kembali
-                </a>
             </div>
 
         </form>
