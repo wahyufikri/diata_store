@@ -135,12 +135,19 @@
                 @if(hasRole(['admin','kasir']))
                 <li class="nav-section"><h4 class="text-section">Pencatatan</h4></li>
                 @endif
-
+                
+                @if(hasRole(['admin','kasir']))
+                <li class="nav-item {{ request()->routeIs('tamu_sales.*') ? 'active' : '' }}">
+                    <a href="{{ route('catatan_kehadiran.index') }}"><i class="fas fa-user-tie"></i><p>Catatan Kehadiran</p></a>
+                </li>
+                @endif
+                
                 @if(hasRole(['admin','kasir']))
                 <li class="nav-item {{ request()->routeIs('tamu_sales.*') ? 'active' : '' }}">
                     <a href="{{ route('tamu_sales.index') }}"><i class="fas fa-user-tie"></i><p>Tamu Sales</p></a>
                 </li>
                 @endif
+
 
                 @if(hasRole(['admin']))
                 <li class="nav-item {{ request()->routeIs('pengembangan_usaha.*') ? 'active' : '' }}">
