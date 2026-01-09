@@ -107,28 +107,37 @@ class BarangController extends Controller
      * Store a newly created resource in storage.
      */
 
-    
+
 
     public function store(BarangRequest $request)
-    {
-        // Barang::create($request->validated());
-        DB::beginTransaction();
-        try {
-            $barang = Barang::create($request->validated());
+{
+    DB::beginTransaction();
+    try {
+        $barang = Barang::create($request->validated());
 
-            $stok = Stok::create([
-                'id_barang' => $barang->id_barang,
-                'jumlah_stok' => $request->input('stok'),
-            ]);
+        Stok::create([
+            'id_barang' => $barang->id_barang,
+            'jumlah_stok' => $request->input('stok'),
+        ]);
 
-            DB::commit();
+        DB::commit();
 
-            return redirect()->route('barang.index')->with('success', 'Data barang berhasil ditambahkan.');
-        } catch (\Throwable $e) {
-            DB::rollBack();
-            dd('Terjadi kesalahan saat menyimpan data: ' . $e->getMessage());
-        }
+        // ✅ LOG CREATE
+        logActivity(
+            'create',
+            'Menambahkan barang: ' . $barang->nama_barang
+        );
+
+        return redirect()
+            ->route('barang.index')
+            ->with('success', 'Data barang berhasil ditambahkan.');
+
+    } catch (\Throwable $e) {
+        DB::rollBack();
+        return back()->with('error', 'Terjadi kesalahan saat menyimpan data');
     }
+}
+
 
     /**
      * Display the specified resource.
@@ -155,28 +164,59 @@ class BarangController extends Controller
      * Update the specified resource in storage.
      */
     public function update(BarangRequest $request, string $id)
-    {
-        $barang = Barang::findOrFail($id);
+{
+    $barang = Barang::findOrFail($id);
 
-        $barang->update($request->validated());
+    $namaLama = $barang->nama_barang;
 
-        return redirect()->route('barang.index')->with('success', 'Data barang berhasil diperbarui.');
-    }
+    $barang->update($request->validated());
+
+    // ✅ LOG UPDATE
+    logActivity(
+        'update',
+        'Update barang: ' . $namaLama
+    );
+
+    return redirect()
+        ->route('barang.index')
+        ->with('success', 'Data barang berhasil diperbarui.');
+}
+
 
     /**
      * Remove the specified resource from storage.
      */
     public function destroy(string $id)
-    {
-        $barang = Barang::findOrFail($id);
-        if ($barang) {
-            Stok::where('id_barang', $id)->delete();
-            $barang->delete();
-            return redirect()->route('barang.index')->with('success', 'Data barang berhasil dihapus.');
-        } else {
-            return redirect()->route('barang.index')->with('error', 'Data barang tidak ditemukan.');
-        }
+{
+    $barang = Barang::findOrFail($id);
+
+    $namaBarang = $barang->nama_barang;
+
+    DB::beginTransaction();
+    try {
+        Stok::where('id_barang', $id)->delete();
+        $barang->delete();
+
+        DB::commit();
+
+        // ✅ LOG DELETE
+        logActivity(
+            'delete',
+            'Menghapus barang: ' . $namaBarang
+        );
+
+        return redirect()
+            ->route('barang.index')
+            ->with('success', 'Data barang berhasil dihapus.');
+
+    } catch (\Throwable $e) {
+        DB::rollBack();
+        return redirect()
+            ->route('barang.index')
+            ->with('error', 'Gagal menghapus data barang');
     }
+}
+
 
     public function exportExcel(Request $request)
     {

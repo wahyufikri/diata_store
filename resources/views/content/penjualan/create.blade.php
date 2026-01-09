@@ -115,9 +115,11 @@
                         <label class="form-check-label" for="inputManual">Input manual</label>
                     </div>
                     <div class="form-check">
-                        <input class="form-check-input" type="checkbox" id="printNota">
+                        <input class="form-check-input" type="checkbox" id="printNota" name="print_nota" value="1"
+                            checked>
                         <label class="form-check-label" for="printNota">Print nota</label>
                     </div>
+
                 </div>
 
                 <div class="row g-2 align-items-end">
@@ -257,7 +259,8 @@
                                     {{-- ✅ submit --}}
                                     <button type="submit" class="btn btn-primary"
                                         id="btnSimpanPenjualan">Simpan</button>
-                                    <button type="button" class="btn btn-danger">Batal</button>
+                                    <a href="{{ route('data-penjualan.index') }}" type="button"
+                                        class="btn btn-danger">Batal</a>
                                 </div>
                             </div>
                         </div>

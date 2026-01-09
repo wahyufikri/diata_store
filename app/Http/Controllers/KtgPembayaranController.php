@@ -56,9 +56,17 @@ class KtgPembayaranController extends Controller
      */
     public function store(KtgPembayaranRequest $request)
     {
-        KtgPembayaran::create($request->validated());
+        $ktgPembayaran = KtgPembayaran::create($request->validated());
 
-        return redirect()->route('ktg-pembayaran.index')->with('success', 'Kategori pembayaran berhasil ditambahkan.');
+        // 🔴 LOG ACTIVITY
+        logActivity(
+            'CREATE',
+            'Menambahkan kategori pembayaran: ' . $ktgPembayaran->nama_pembayaran
+        );
+
+        return redirect()
+            ->route('ktg-pembayaran.index')
+            ->with('success', 'Kategori pembayaran berhasil ditambahkan.');
     }
 
     /**
@@ -93,12 +101,18 @@ class KtgPembayaranController extends Controller
     public function update(KtgPembayaranRequest $request, string $id)
     {
         $ktgPembayaran = KtgPembayaran::findOrFail($id);
-        if (! $ktgPembayaran) {
-            return redirect()->route('ktg-pembayaran.index')->with('error', 'Kategori pembayaran tidak ditemukan.');
-        }
+
         $ktgPembayaran->update($request->validated());
 
-        return redirect()->route('ktg-pembayaran.index')->with('success', 'Kategori pembayaran berhasil diperbarui.');
+        // 🔴 LOG ACTIVITY
+        logActivity(
+            'UPDATE',
+            'Memperbarui kategori pembayaran ID: ' . $ktgPembayaran->id_ktg_pembayaran
+        );
+
+        return redirect()
+            ->route('ktg-pembayaran.index')
+            ->with('success', 'Kategori pembayaran berhasil diperbarui.');
     }
 
     /**
@@ -107,11 +121,19 @@ class KtgPembayaranController extends Controller
     public function destroy(string $id)
     {
         $ktgPembayaran = KtgPembayaran::findOrFail($id);
-        if (! $ktgPembayaran) {
-            return redirect()->route('ktg-pembayaran.index')->with('error', 'Kategori pembayaran tidak ditemukan.');
-        }
+
+        $nama = $ktgPembayaran->nama_pembayaran;
+
         $ktgPembayaran->delete();
 
-        return redirect()->route('ktg-pembayaran.index')->with('success', 'Kategori pembayaran berhasil dihapus.');
+        // 🔴 LOG ACTIVITY
+        logActivity(
+            'DELETE',
+            'Menghapus kategori pembayaran: ' . $nama
+        );
+
+        return redirect()
+            ->route('ktg-pembayaran.index')
+            ->with('success', 'Kategori pembayaran berhasil dihapus.');
     }
 }

@@ -34,7 +34,7 @@ class CicilanController extends Controller
     /**
      * Simpan pembayaran cicilan
      */
-    public function store(Request $request, $id)
+   public function store(Request $request, $id)
 {
     $request->validate([
         'tanggal_bayar' => 'required|date',
@@ -46,9 +46,9 @@ class CicilanController extends Controller
 
         $pembelian = Pembelian::with('cicilan', 'details')->findOrFail($id);
 
-        $totalDibayar = $pembelian->cicilan->sum('jumlah_bayar');
-        $totalPembelian = $pembelian->details->sum('sub_total');
-        $sisaBayar = $totalPembelian - $totalDibayar;
+        $totalDibayar    = $pembelian->cicilan->sum('jumlah_bayar');
+        $totalPembelian  = $pembelian->details->sum('sub_total');
+        $sisaBayar       = $totalPembelian - $totalDibayar;
 
         if ($request->jumlah_bayar > $sisaBayar) {
             abort(400, 'Jumlah pembayaran melebihi sisa pembayaran');
@@ -71,6 +71,13 @@ class CicilanController extends Controller
             'keterangan'         => $request->keterangan
         ]);
 
+        // 🔴 LOG ACTIVITY
+        logActivity(
+            'CREATE',
+            'Menambahkan pembayaran cicilan pembelian ' .
+            ($pembelian->no_nota ?? '#' . $pembelian->id_pembelian) .
+            ' sebesar Rp ' . number_format($request->jumlah_bayar, 0, ',', '.')
+        );
     });
 
     return redirect()
@@ -78,18 +85,28 @@ class CicilanController extends Controller
         ->with('success', 'Pembayaran berhasil disimpan & Kas Keluar tercatat');
 }
 
+
     /**
      * Hapus pembayaran cicilan
      */
     public function destroy($id)
-    {
-        $cicilan = CicilanPembayaran::findOrFail($id);
-        $idPembelian = $cicilan->id_pembelian;
+{
+    $cicilan = CicilanPembayaran::findOrFail($id);
+    $pembelian = Pembelian::find($cicilan->id_pembelian);
 
-        $cicilan->delete();
+    $noNota = $pembelian->no_nota ?? '#' . $cicilan->id_pembelian;
 
-        return redirect()
-            ->route('cicilan.index', $idPembelian)
-            ->with('success', 'Pembayaran berhasil dihapus');
-    }
+    $cicilan->delete();
+
+    // 🔴 LOG ACTIVITY
+    logActivity(
+        'DELETE',
+        'Menghapus pembayaran cicilan pembelian ' . $noNota
+    );
+
+    return redirect()
+        ->route('cicilan.index', $cicilan->id_pembelian)
+        ->with('success', 'Pembayaran berhasil dihapus');
+}
+
 }

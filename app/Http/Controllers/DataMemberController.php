@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Controllers; 
+namespace App\Http\Controllers;
 
 use App\Models\DataMember;
 use App\Http\Requests\StoreDataMemberRequest;
@@ -28,14 +28,23 @@ class DataMemberController extends Controller
     ]);
     }
 
-    public function store(StoreDataMemberRequest $request)
-    {
-        DataMember::create($request->validated());
+   public function store(StoreDataMemberRequest $request)
+{
+    $member = DataMember::create($request->validated());
 
-        return redirect()
-            ->route('data-member.index')
-            ->with('success', 'Member berhasil ditambahkan.');
-    }
+    // 🔴 LOG ACTIVITY
+    logActivity(
+        'CREATE',
+        'Menambahkan data member ' .
+        ($member->kode_member ?? '') .
+        ' - ' . ($member->nama_member ?? '')
+    );
+
+    return redirect()
+        ->route('data-member.index')
+        ->with('success', 'Member berhasil ditambahkan.');
+}
+
 
     public function edit($id)
     {
@@ -44,25 +53,45 @@ class DataMemberController extends Controller
     }
 
     public function update(UpdateDataMemberRequest $request, $id)
-    {
-        $member = DataMember::findOrFail($id);
+{
+    $member = DataMember::findOrFail($id);
 
-        $member->update($request->validated());
+    $member->update($request->validated());
 
-        return redirect()
-            ->route('data-member.index')
-            ->with('success', 'Member berhasil diperbarui.');
-    }
+    // 🔴 LOG ACTIVITY
+    logActivity(
+        'UPDATE',
+        'Memperbarui data member ' .
+        ($member->kode_member ?? '') .
+        ' - ' . ($member->nama_member ?? '')
+    );
 
-    public function destroy($id) 
-    {
-        $member = DataMember::findOrFail($id);
-        $member->delete();
+    return redirect()
+        ->route('data-member.index')
+        ->with('success', 'Member berhasil diperbarui.');
+}
 
-        return redirect()
-            ->route('data-member.index')
-            ->with('success', 'Member berhasil dihapus.');
-    }
+
+    public function destroy($id)
+{
+    $member = DataMember::findOrFail($id);
+
+    $kode = $member->kode_member;
+    $nama = $member->nama_member;
+
+    $member->delete();
+
+    // 🔴 LOG ACTIVITY
+    logActivity(
+        'DELETE',
+        'Menghapus data member ' . $kode . ' - ' . $nama
+    );
+
+    return redirect()
+        ->route('data-member.index')
+        ->with('success', 'Member berhasil dihapus.');
+}
+
 
     public function export()
     {
@@ -86,4 +115,4 @@ class DataMemberController extends Controller
     }
 
 
-} 
+}

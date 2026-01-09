@@ -188,7 +188,7 @@ class PembelianController extends Controller
                     'qty'          => (int) $item['qty'],
                     'harga_beli'   => (float) $item['harga_beli'],
                     'diskon'       => (float) ($item['diskon'] ?? 0),
-                    'sub_total'    => (float) $item['sub_total'],
+                    'sub_total'    => (float) $item['sub    _total'],
                 ]);
 
                 // ✅ REVISI: update harga beli barang dari transaksi pembelian
@@ -220,10 +220,15 @@ class PembelianController extends Controller
             KasKeluar::create([
                 'tanggal'            => now()->toDateString(),
                 'jumlah_pengeluaran' => $bayarAwal,
-                'keterangan'         => 'Pembelian ' . $pembelian->no_nota . 
+                'keterangan'         => 'Pembelian ' . $pembelian->no_nota .
                                         ' - Supplier ID: ' . $request->id_supplier,
             ]);
         }
+        logActivity(
+                'CREATE',
+                'Menyimpan transaksi pembelian ' . $pembelian->no_nota .
+                ' | Total: ' . number_format($totalTagihan, 0, ',', '.')
+            );
 
         });
 

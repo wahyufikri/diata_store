@@ -100,19 +100,36 @@ public function destroy($id)
     try {
         $pembelian = Pembelian::findOrFail($id);
 
+        $noNota  = $pembelian->no_nota ?? '#' . $pembelian->id_pembelian;
+        $tanggal = $pembelian->tanggal;
+
         // hapus pembelian
-        // detail_pembelian akan terhapus otomatis (cascade)
         $pembelian->delete();
+
+        // 🔴 LOG ACTIVITY
+        logActivity(
+            'DELETE',
+            'Menghapus transaksi pembelian ' . $noNota .
+            ' tanggal ' . \Carbon\Carbon::parse($tanggal)->format('d-m-Y')
+        );
 
         return redirect()
             ->route('pembelian.index')
             ->with('success', 'Data pembelian berhasil dihapus');
     } catch (\Exception $e) {
+
+        // 🔴 LOG ERROR (OPSIONAL)
+        logActivity(
+            'ERROR',
+            'Gagal menghapus transaksi pembelian ID ' . $id
+        );
+
         return redirect()
             ->route('pembelian.index')
             ->with('error', 'Data pembelian gagal dihapus');
     }
 }
+
 
 
 }

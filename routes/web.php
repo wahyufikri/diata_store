@@ -15,6 +15,7 @@ use App\Http\Controllers\DataMemberController;
 use App\Http\Controllers\KategoriBarangController;
 use App\Http\Controllers\BarangController;
 use App\Http\Controllers\CicilanController;
+use App\Http\Controllers\CttKehadiranController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DataTransPenjualanController;
 use App\Http\Controllers\InfoRokokController;
@@ -25,6 +26,7 @@ use App\Http\Controllers\DetailPenjualanController;
 use App\Http\Controllers\KritikSaranController;
 use App\Http\Controllers\KtgPembayaranController;
 use App\Http\Controllers\LaporanLabaRugiController;
+use App\Http\Controllers\LaporanMutasiStokController;
 use App\Http\Controllers\StokController;
 use App\Http\Controllers\PermintaanKonsumenController;
 use App\Http\Controllers\SatuanController;
@@ -38,6 +40,8 @@ use App\Http\Controllers\Select2Controller;
 use App\Http\Controllers\TempDetailPenjualanController;
 use App\Http\Controllers\LaporanPembelianController;
 use App\Http\Controllers\LaporanPenjualanController;
+use App\Http\Controllers\LogActivityController;
+use App\Http\Controllers\LogStokController;
 use Illuminate\Support\Facades\Route;
 
 // ==================== PUBLIC ROUTES ====================
@@ -210,7 +214,10 @@ Route::middleware(['auth', 'role:admin,kasir'])->group(function () {
     // Transaksi Penjualan
     Route::resource('data-penjualan', DataTransPenjualanController::class);
     Route::delete('/detail-penjualan/{id}', [DetailPenjualanController::class, 'destroy'])->name('detail-penjualan.destroy');
-    Route::resource('penjualan', PenjualanController::class);
+
+    Route::get('/penjualan/{id_penjualan}/print', [PenjualanController::class, 'print'])
+    ->name('penjualan.print');
+    Route::resource('penjualan', PenjualanController::class)->except(['show','edit','update','destroy']);
 
     // Transaksi Pembelian
     Route::prefix('pembelian')->name('pembelian.')->group(function () {
@@ -290,7 +297,7 @@ Route::middleware(['auth', 'role:admin,kasir'])->group(function () {
         Route::get('/items', [TempDetailPenjualanController::class, 'items'])
             ->name('temp-detail-penjualan.items');
 
-    Route::post('/nota', [PenjualanController::class, 'previewNota'])
+        Route::post('/nota', [PenjualanController::class, 'previewNota'])
         ->name('trigger-nota');
 })->middleware('auth');
         Route::get('/select2/barang-kode', [Select2Controller::class, 'byKode'])->name('select2.barang.kode');
@@ -306,7 +313,10 @@ Route::get('/select2/pembayaran', [Select2Controller::class, 'pembayaran'])->nam
         Route::get('/laporan/penjualan', [LaporanPenjualanController::class, 'index'])->name('laporan.penjualan.index');
         Route::get('/laporan-penjualan/pdf', [LaporanPenjualanController::class, 'cetakPdf'])->name('laporan.penjualan.pdf');
 
-
+        Route::get('/laporan-mutasi-stok', [LaporanMutasiStokController::class, 'index'])
+             ->name('laporan-mutasi-stok.index');
+        Route::get('/laporan-mutasi-stok/cetak-pdf', [LaporanMutasiStokController::class, 'cetakPdf'])
+             ->name('laporan-mutasi-stok.cetak-pdf');
     });
 });
 
@@ -330,14 +340,25 @@ Route::get('/select2/pembayaran', [Select2Controller::class, 'pembayaran'])->nam
         Route::resource('data-member', DataMemberController::class)->except(['show']);
         // Route untuk send pesan bisa ditambahkan di sini
 
-        // Catatan Kehadiran - Semua role
-        // Route untuk catatan kehadiran bisa ditambahkan di sini
+        Route::get('/select2/kasir', [Select2Controller::class, 'kasir'])->name('select2.kasir');
+
+        Route::prefix('catatan-kehadiran')->name('catatan_kehadiran.')->group(function () {
+            Route::get('/', [CttKehadiranController::class, 'index'])->name('index');
+
+            // create HARUS di atas /{id}
+            Route::get('/create', [CttKehadiranController::class, 'create'])->name('create');
+            Route::post('/', [CttKehadiranController::class, 'store'])->name('store');
+
+            Route::get('/{id}', [CttKehadiranController::class, 'show'])->name('show');
+            Route::delete('/{id}', [CttKehadiranController::class, 'destroy'])->name('destroy');
+    });
 });
 
 
 // laporan laba rugi
 Route::get('/laporan-laba-rugi', [LaporanLabaRugiController::class, 'index'])->name('laba_rugi.index');
 Route::get('laporan-laba-rugi/cetak', [LaporanLabaRugiController::class, 'cetak'])->name('laba_rugi.cetak');
+Route::get('/log-activity', [LogActivityController::class, 'index']) ->name('logactivity.index');
 
 
 
