@@ -84,7 +84,7 @@
                                 </a>
                             </li>
                             @endif
-                            
+
                             @if(hasRole(['admin','kasir']))
                             <li class="{{ request()->routeIs('ktg-pembayaran.*') ? 'active' : '' }}">
                                 <a href="/ktg-pembayaran">
@@ -257,21 +257,28 @@
                 {{-- ================= PENCATATAN (ADMIN & SPV) ================= --}}
 
                 @if(hasRole(['admin','kasir']))
-                <li class="nav-item submenu {{ request()->routeIs(['tamu_sales.*', 'pengembangan_usaha.*', 'info-rokok.*', 'kritik-saran.*']) ? 'active' : '' }}">
-                    <a data-bs-toggle="collapse" href="#pencatatanMenu"
-                    class="{{ request()->routeIs(['tamu_sales.*', 'pengembangan_usaha.*', 'info-rokok.*', 'kritik-saran.*']) ? '' : 'collapsed' }}"
-                    aria-expanded="{{ request()->routeIs(['tamu_sales.*', 'pengembangan_usaha.*', 'info-rokok.*', 'kritik-saran.*']) ? 'true' : 'false' }}">
+                <li class="nav-item submenu {{ request()->routeIs(['tamu_sales.*', 'permintaan_konsumens.*', 'pengembangan_usaha.*', 'info-rokok.*', 'catatan_kehadiran.*', 'kritik-saran.*']) ? 'active' : '' }}">
+                    <a data-bs-toggle="collapse" href="#pencatatanMenu"class="{{ request()->routeIs(['tamu_sales.*','permintaan_konsumens.*','pengembangan_usaha.*','info-rokok.*', 'catatan_kehadiran.*','kritik-saran.*']) ? '' : 'collapsed' }}"
+                        aria-expanded="{{ request()->routeIs(['tamu_sales.*','permintaan_konsumens.*','pengembangan_usaha.*','info-rokok.*', 'catatan_kehadiran.*', 'kritik-saran.*']) ? 'true' : 'false' }}">
                         <i class="fas fa-clipboard-list"></i>
                         <p>Pencatatan</p>
                         <span class="caret"></span>
                     </a>
 
-                    <div class="collapse {{ request()->routeIs(['tamu_sales.*', 'pengembangan_usaha.*', 'info-rokok.*', 'kritik-saran.*']) ? 'show' : '' }}" id="pencatatanMenu">
+                    <div class="collapse {{ request()->routeIs(['tamu_sales.*','permintaan_konsumens.*','pengembangan_usaha.*','info-rokok.*', 'catatan_kehadiran.*','kritik-saran.*']) ? 'show' : '' }}" id="pencatatanMenu">
                         <ul class="nav nav-collapse">
                             @if(hasRole(['admin','kasir']))
                             <li class="{{ request()->routeIs('tamu_sales.*') ? 'active' : '' }}">
                                 <a href="{{ route('tamu_sales.index') }}">
                                     <span class="sub-item">Tamu Sales</span>
+                                </a>
+                            </li>
+                            @endif
+
+                            @if(hasRole(['admin','kasir']))
+                            <li class="{{ request()->routeIs('permintaan_konsumens.*') ? 'active' : '' }}">
+                                <a href="{{ route('permintaan_konsumens.index') }}">
+                                    <span class="sub-item">Permintaan Konsumen</span>
                                 </a>
                             </li>
                             @endif
@@ -289,13 +296,15 @@
                                 </a>
                             </li>
                             @endif
-                
-                @if(hasRole(['admin','kasir']))
-                <li class="nav-item {{ request()->routeIs('tamu_sales.*') ? 'active' : '' }}">
-                    <a href="{{ route('catatan_kehadiran.index') }}"><i class="fas fa-user-tie"></i><p>Catatan Kehadiran</p></a>
-                </li>
-                @endif
-                
+
+                            @if(hasRole(['admin','kasir']))
+                            <li class="nav-item {{ request()->routeIs('catatan_kehadiran.*') ? 'active' : '' }}">
+                                <a href="{{ route('catatan_kehadiran.index') }}">
+                                    <span class="sub-item">Catatan Kehadiran</span>
+                                </a>
+                            </li>
+                            @endif
+
                             @if(hasRole(['admin','kasir']))
                             <li class="{{ request()->routeIs('kritik-saran.*') ? 'active' : '' }}">
                                 <a href="{{ route('kritik-saran.index') }}">
