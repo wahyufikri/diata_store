@@ -334,14 +334,6 @@
                                 </a>
                             </li>
                         @endif
-
-                        @if (hasRole(['admin', 'kasir']))
-                            <li class="{{ request()->routeIs('catatan_kehadiran.*') ? 'active' : '' }}">
-                                <a href="{{ route('catatan_kehadiran.index') }}">
-                                    <span class="sub-item">Catatan Kehadiran</span>
-                                </a>
-                            </li>
-                        @endif
                     </ul>
                 </div>
             </li>
