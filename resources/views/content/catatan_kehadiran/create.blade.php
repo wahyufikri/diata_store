@@ -18,25 +18,26 @@
                     <div class="col-12">
 
                         <div class="form-group">
-                            <label for="id_user">Kasir <span class="text-danger">*</span></label>
+                            <label for="id_user">Kasir</label>
                             <select
                                 name="id_user"
                                 id="id_user"
-                                class="form-select @error('id_user') is-invalid @enderror"
+                                class="form-select select2-kasir @error('id_user') is-invalid @enderror"
+                                data-placeholder="--Pilih Kasir--"
                                 required
+                                style="width:100%"
                             >
-                                <option value="" disabled {{ old('id_user') ? '' : 'selected' }}>--Pilih Kasir--</option>
-                                @foreach($listKasir as $k)
-                                    <option value="{{ $k->id }}" {{ (string)old('id_user') === (string)$k->id ? 'selected' : '' }}>
-                                        {{ $k->detailUser->nama_lengkap ?? $k->name }}
-                                    </option>
-                                @endforeach
+                                @if(old('id_user'))
+                                    {{-- kalau habis validation error, biar selectednya tetap muncul --}}
+                                    <option value="{{ old('id_user') }}" selected>Memuat...</option>
+                                @endif
                             </select>
 
                             @error('id_user')
                                 <small class="text-danger">{{ $message }}</small>
                             @enderror
                         </div>
+
 
                         <div class="form-group">
                             <label for="tanggal">Tanggal <span class="text-danger">*</span></label>
@@ -101,3 +102,58 @@
     </div>
 </div>
 @endsection
+@push('script')
+<script>
+$(document).ready(function () {
+    $('.select2-kasir').select2({
+        placeholder: $(this).data('placeholder') || '--Pilih Kasir--',
+        allowClear: true,
+        ajax: {
+            url: "{{ route('select2.kasir') }}",
+            dataType: 'json',
+            delay: 250,
+            data: function (params) {
+                return {
+                    q: params.term || '',
+                    page: params.page || 1
+                };
+            },
+            processResults: function (data, params) {
+                params.page = params.page || 1;
+                return {
+                    results: data.results,
+                    pagination: data.pagination
+                };
+            },
+            cache: true
+        }
+    });
+    const oldId = "{{ old('id_user') }}";
+    if (oldId) {
+        $.ajax({
+            url: "{{ route('select2.kasir') }}",
+            dataType: 'json',
+            data: { q: '', page: 1 },
+            success: function() {
+                $.ajax({
+                    url: "{{ route('select2.kasir') }}",
+                    dataType: 'json',
+                    data: { q: oldId, page: 1 },
+                    success: function (data) {
+                        // kalau hasil kosong, biarin option "Memuat..."
+                        if (data.results && data.results.length) {
+                            const item = data.results.find(x => String(x.id) === String(oldId));
+                            if (item) {
+                                const opt = new Option(item.text, item.id, true, true);
+                                $('.select2-kasir').append(opt).trigger('change');
+                            }
+                        }
+                    }
+                });
+            }
+        });
+    }
+});
+</script>
+@endpush
+

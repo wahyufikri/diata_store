@@ -343,8 +343,18 @@ Route::get('/select2/pembayaran', [Select2Controller::class, 'pembayaran'])->nam
         Route::resource('data-member', DataMemberController::class)->except(['show']);
         // Route untuk send pesan bisa ditambahkan di sini
 
-        // Catatan Kehadiran - Semua role
-        // Route untuk catatan kehadiran bisa ditambahkan di sini
+        Route::get('/select2/kasir', [Select2Controller::class, 'kasir'])->name('select2.kasir');
+
+        Route::prefix('catatan-kehadiran')->name('catatan_kehadiran.')->group(function () {
+            Route::get('/', [CttKehadiranController::class, 'index'])->name('index');
+
+            // create HARUS di atas /{id}
+            Route::get('/create', [CttKehadiranController::class, 'create'])->name('create');
+            Route::post('/', [CttKehadiranController::class, 'store'])->name('store');
+
+            Route::get('/{id}', [CttKehadiranController::class, 'show'])->name('show');
+            Route::delete('/{id}', [CttKehadiranController::class, 'destroy'])->name('destroy');
+    });
 });
 
 
@@ -352,20 +362,5 @@ Route::get('/select2/pembayaran', [Select2Controller::class, 'pembayaran'])->nam
 Route::get('/laporan-laba-rugi', [LaporanLabaRugiController::class, 'index'])->name('laba_rugi.index');
 Route::get('laporan-laba-rugi/cetak', [LaporanLabaRugiController::class, 'cetak'])->name('laba_rugi.cetak');
 
-Route::middleware(['auth', 'role:admin'])->group(function () {
-    Route::prefix('catatan-kehadiran')->name('catatan_kehadiran.')->group(function () {
-        Route::get('/', [CttKehadiranController::class, 'index'])->name('index');
-
-        // halaman create (WAJIB DI ATAS /{id})
-        Route::get('/create', [CttKehadiranController::class, 'create'])->name('create');
-        Route::post('/', [CttKehadiranController::class, 'store'])->name('store');
-
-        // halaman detail
-        Route::get('/{id}', [CttKehadiranController::class, 'show'])->name('show');
-
-        // hapus
-        Route::delete('/{id}', [CttKehadiranController::class, 'destroy'])->name('destroy');
-    });
-});
 
 

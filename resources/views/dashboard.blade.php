@@ -71,7 +71,8 @@
                 <ul class="list-group list-group-flush">
                     @forelse ($produkTerlaris as $item)
                         <li class="list-group-item d-flex justify-content-between">
-                            {{ $item->barang->nama_barang }}
+                            {{ $item->barang?->nama_barang ?? 'Barang tidak ditemukan' }}
+
                             <span class="badge bg-success">
                                 {{ $item->total_terjual }} pcs
                             </span>
@@ -92,7 +93,8 @@
         <ul class="list-group list-group-flush">
             @forelse ($stokMenipis as $stok)
                 <li class="list-group-item d-flex justify-content-between align-items-center">
-                    <span>{{ $stok->barang->nama_barang }}</span>
+                    <span>{{ $stok->barang?->nama_barang ?? 'Barang tidak ditemukan' }}
+</span>
                     <span class="badge bg-danger">
                         {{ $stok->jumlah_stok }} pcs
                     </span>
