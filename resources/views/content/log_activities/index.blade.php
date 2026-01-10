@@ -66,12 +66,12 @@
                                 <td>
                                     @php
                                         $badge = match ($item->activity) {
-                                            'create' => 'success',
-                                            'update' => 'warning',
-                                            'delete' => 'danger',
-                                            'login' => 'primary',
-                                            'logout' => 'secondary',
-                                            'import' => 'info',
+                                            'CREATE' => 'success',
+                                            'UPDATE' => 'warning',
+                                            'DELETE' => 'danger',
+                                            'LOGIN' => 'primary',
+                                            'LOGOUT' => 'secondary',
+                                            'IMPORT' => 'info',
                                             default => 'dark',
                                         };
                                     @endphp

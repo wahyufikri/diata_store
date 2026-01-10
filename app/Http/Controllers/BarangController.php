@@ -124,7 +124,7 @@ class BarangController extends Controller
 
         // ✅ LOG CREATE
         logActivity(
-            'create',
+            'CREATE',
             'Menambahkan barang: ' . $barang->nama_barang
         );
 
@@ -173,7 +173,7 @@ class BarangController extends Controller
 
     // ✅ LOG UPDATE
     logActivity(
-        'update',
+        'UPDATE',
         'Update barang: ' . $namaLama
     );
 
@@ -201,7 +201,7 @@ class BarangController extends Controller
 
         // ✅ LOG DELETE
         logActivity(
-            'delete',
+            'DELETE',
             'Menghapus barang: ' . $namaBarang
         );
 
