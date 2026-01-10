@@ -4,29 +4,7 @@
 
 @section('content')
 
-    <div class="page-header">
-        <h3 class="fw-bold mb-3">Transaksi Penjualan</h3>
-
-        {{-- <ul class="breadcrumbs mb-3">
-            {{-- <li class="nav-home">
-                <a href="{{ route('dashboard') }}"
-                    class="{{ request()->routeIs('dashboard') ? 'text-primary fw-bold' : '' }}">
-                    <i class="icon-home"></i>
-                </a>
-            </li> --}}
-
-            {{-- <li class="separator">
-                <i class="icon-arrow-right"></i>
-            </li>
-
-            <li class="nav-item">
-                <a href="{{ route('data-penjualan.index') }}"
-                    class="{{ request()->routeIs('data-penjualan.*') ? 'text-primary fw-bold' : '' }}">
-                    Data Transaksi Penjualan
-                </a>
-            </li> 
-        </ul> --}}
-    </div>
+<h3 class="fw-bold mb-3">Transaksi Penjualan</h3>
 
     <div class="card">
         <div class="card-header">
@@ -121,6 +99,12 @@
                                                 class="btn btn-info btn-sm" title="Detail Transaksi">
                                                 <i class="fa fa-eye"></i>
                                             </a>
+
+                                             <a href="{{ route('penjualan.cicilan.index', $item->id_penjualan) }}"
+                                                class="btn btn-sm" style="background-color: grey; color: white" title="Lihat Cicilan">
+                                                <i class="fa fa-credit-card"></i>
+                                            </a>
+                                            {{-- {{ route('penjualan.cicilan', $item->id_penjualan) }} --}}
 
                                             <a href="{{ route('penjualan.print', $item->id_penjualan) }}"
                                                 class="btn btn-secondary btn-sm" title="Cetak Struk" target="_blank">
