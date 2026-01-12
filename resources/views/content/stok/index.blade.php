@@ -8,6 +8,9 @@
     <div class="card">
         <div class="card-header d-flex justify-content-between align-items-center">
             <div class="card-title">Data stok barang</div>
+            <a href="{{ route('barang.create') }}" class="btn btn-primary btn-sm">
+        <i class="fa fa-plus"></i> Input Barang Masuk
+    </a>
         </div>
         <div class="card-body">
             <div class="table-responsive">
