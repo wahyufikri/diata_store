@@ -84,7 +84,7 @@ class DataTransPenjualanController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, Penjualan $data_penjualan)
+   public function update(Request $request, Penjualan $data_penjualan)
     {
         $request->validate([
             'ktg_pembayaran_id' => 'required|exists:ktg_pembayaran,id_ktg_pembayaran'
@@ -93,6 +93,13 @@ class DataTransPenjualanController extends Controller
         $data_penjualan->update([
             'id_ktg_pembayaran' => $request->ktg_pembayaran_id
         ]);
+
+        // 🔴 LOG ACTIVITY
+        logActivity(
+            'UPDATE',
+            'Mengubah metode pembayaran transaksi penjualan ' .
+            ($data_penjualan->kode_penjualan ?? $data_penjualan->id_penjualan ?? $data_penjualan->id)
+        );
 
         return redirect()
             ->route('data-penjualan.index')
@@ -130,8 +137,15 @@ class DataTransPenjualanController extends Controller
             }
 
             DetailPenjualan::where('id_penjualan', $id)->delete();
-
             $penjualan->delete();
+
+            // 🔴 LOG ACTIVITY
+            logActivity(
+                'DELETE',
+                'Menghapus transaksi penjualan dengan id penjualan ' .
+                ($penjualan->id_penjualan) .
+                ' dan mengembalikan stok barang'
+            );
 
             DB::commit();
 

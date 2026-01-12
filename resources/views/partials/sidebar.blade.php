@@ -366,6 +366,11 @@
                     <p>Setting</p>
                 </a>
             </li>
+            <li class="nav-item {{ request()->routeIs('logactivities.*') ? 'active' : '' }}">
+                <a href="/log-activity"><i class="fas fa-user"></i>
+                    <p>Log Activities</p>
+                </a>
+            </li>
         @endif
 
         </ul>

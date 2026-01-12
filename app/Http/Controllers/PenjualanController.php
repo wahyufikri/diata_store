@@ -146,6 +146,13 @@ class PenjualanController extends Controller
             DetailPenjualan::insert($detailRows);
 
             TempDetailPenjualan::where('id_user', $userId)->where('cart_key', $cartKey)->delete();
+            logActivity(
+                'CREATE',
+                'Transaksi penjualan dibuat. ' .
+                'No Nota: ' . $penjualan->no_nota .
+                ' | Total: Rp ' . number_format($penjualan->total_pembayaran, 0, ',', '.') .
+                ' | Item: ' . count($detailRows)
+            );
 
             if ($request->boolean('print_nota')) {
                 return redirect()->route('penjualan.print', $penjualan->id_penjualan);

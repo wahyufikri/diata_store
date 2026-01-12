@@ -41,6 +41,7 @@ use App\Http\Controllers\Select2Controller;
 use App\Http\Controllers\TempDetailPenjualanController;
 use App\Http\Controllers\LaporanPembelianController;
 use App\Http\Controllers\LaporanPenjualanController;
+use App\Http\Controllers\LogActivityController;
 use App\Http\Controllers\LogStokController;
 use Illuminate\Support\Facades\Route;
 
@@ -361,6 +362,7 @@ Route::get('/select2/pembayaran', [Select2Controller::class, 'pembayaran'])->nam
 // laporan laba rugi
 Route::get('/laporan-laba-rugi', [LaporanLabaRugiController::class, 'index'])->name('laba_rugi.index');
 Route::get('laporan-laba-rugi/cetak', [LaporanLabaRugiController::class, 'cetak'])->name('laba_rugi.cetak');
+Route::get('/log-activity', [LogActivityController::class, 'index']) ->name('logactivity.index');
 
 
 

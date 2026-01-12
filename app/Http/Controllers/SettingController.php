@@ -31,41 +31,54 @@ class SettingController extends Controller
      * Store a newly created resource in storage.
      */
     public function store(Request $request)
-    {
-        $validated = $request->validate([
-            'nama_toko' => ['required', 'string', 'max:30'],
-            'alamat'    => ['required', 'string', 'max:255'],
-            'logo'      => 'nullable|mimes:jpg,jpeg,png,webp,gif,pdf|max:5120',
-        ]);
+{
+    $validated = $request->validate([
+        'nama_toko' => ['required', 'string', 'max:30'],
+        'alamat'    => ['required', 'string', 'max:255'],
+        'logo'      => 'nullable|mimes:jpg,jpeg,png,webp,gif,pdf|max:5120',
+    ]);
 
-        $setting = Setting::orderByDesc('id_setting')->first();
+    $setting = Setting::orderByDesc('id_setting')->first();
+    $oldNama = $setting->nama_toko ?? null;
 
-    // handle upload file logo (gambar/pdf)
-        if ($request->hasFile('logo')) {
-
-            // hapus file lama (kalau ada)
-            if ($setting && $setting->logo && Storage::disk('public')->exists($setting->logo)) {
-                Storage::disk('public')->delete($setting->logo);
-            }
-
-            // simpan file baru, ambil path untuk disimpan ke DB
-            $validated['logo'] = $request->file('logo')->store('logos', 'public');
-        } else {
-            // kalau tidak upload logo baru, jangan null-kan logo lama saat update
-            if ($setting) {
-                unset($validated['logo']);
-            }
+    // handle upload logo
+    if ($request->hasFile('logo')) {
+        if ($setting && $setting->logo && Storage::disk('public')->exists($setting->logo)) {
+            Storage::disk('public')->delete($setting->logo);
         }
-
+        $validated['logo'] = $request->file('logo')->store('logos', 'public');
+    } else {
         if ($setting) {
-            $setting->update($validated);
-        } else {
-            Setting::create($validated);
+            unset($validated['logo']);
         }
-        return redirect()
-            ->route('setting.index')
-            ->with('success', 'Setting toko berhasil disimpan.');
     }
+
+    if ($setting) {
+        $setting->update($validated);
+
+        // 🔴 LOG ACTIVITY (UPDATE)
+        logActivity(
+            'UPDATE',
+            'Mengubah setting toko' .
+            ($oldNama && $oldNama !== $validated['nama_toko']
+                ? ' dari "' . $oldNama . '" menjadi "' . $validated['nama_toko'] . '"'
+                : '')
+        );
+    } else {
+        Setting::create($validated);
+
+        // 🔴 LOG ACTIVITY (CREATE)
+        logActivity(
+            'CREATE',
+            'Membuat setting toko: ' . $validated['nama_toko']
+        );
+    }
+
+    return redirect()
+        ->route('setting.index')
+        ->with('success', 'Setting toko berhasil disimpan.');
+}
+
 
     /**
      * Display the specified resource.

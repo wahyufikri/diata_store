@@ -28,7 +28,14 @@ class KategoriPenjualanController extends Controller
             'keterangan'         => 'nullable|string',
         ]);
 
-        KategoriPenjualan::create($validated);
+        $kategori = KategoriPenjualan::create($validated);
+
+        // 🔴 LOG ACTIVITY
+        logActivity(
+            'CREATE',
+            'Menambahkan kategori penjualan: ' .
+            ($kategori->nama_ktg_penjualan ?? '-')
+        );
 
         return redirect()
             ->route('kategori-penjualan.index')
@@ -55,6 +62,13 @@ class KategoriPenjualanController extends Controller
 
         $kategori->update($validated);
 
+        // 🔴 LOG ACTIVITY
+        logActivity(
+            'UPDATE',
+            'Memperbarui kategori penjualan: ' .
+            ($kategori->nama_ktg_penjualan ?? '-')
+        );
+
         return redirect()
             ->route('kategori-penjualan.index')
             ->with('success', 'Kategori penjualan berhasil diperbarui.');
@@ -63,7 +77,16 @@ class KategoriPenjualanController extends Controller
     public function destroy($id)
     {
         $kategori = KategoriPenjualan::findOrFail($id);
+
+        $nama = $kategori->nama_ktg_penjualan;
+
         $kategori->delete();
+
+        // 🔴 LOG ACTIVITY
+        logActivity(
+            'DELETE',
+            'Menghapus kategori penjualan: ' . $nama
+        );
 
         return redirect()
             ->route('kategori-penjualan.index')

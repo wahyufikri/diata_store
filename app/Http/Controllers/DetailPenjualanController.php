@@ -66,12 +66,23 @@ class DetailPenjualanController extends Controller
         DB::beginTransaction();
 
         try {
-            $detail = DetailPenjualan::findOrFail($id);
+            $detail = DetailPenjualan::with('barang')->findOrFail($id);
 
             $idPenjualan = $detail->id_penjualan;
 
             $penjualan = Penjualan::findOrFail($idPenjualan);
 
+            // 🔴 LOG ACTIVITY (sebelum delete)
+            logActivity(
+                'DELETE',
+                'Menghapus item penjualan ' .
+                ($detail->barang->nama_barang ?? '-') .
+                ' (Qty: ' . $detail->qty . ') ' .
+                'pada transaksi ' .
+                ($penjualan->kode_penjualan ?? $penjualan->id_penjualan ?? $penjualan->id)
+            );
+
+            // Kembalikan stok
             $stok = Stok::where('id_barang', $detail->id_barang)->first();
 
             if ($stok) {
@@ -83,18 +94,20 @@ class DetailPenjualanController extends Controller
                 ]);
             }
 
+            // Update total penjualan
             $penjualan->total_kotor -= ($detail->subtotal + $detail->diskon);
-
             $penjualan->total_diskon -= $detail->diskon;
-
             $penjualan->sub_total_pembayaran -= $detail->subtotal;
 
-            $penjualan->diskon_rupiah = ($penjualan->sub_total_pembayaran * $penjualan->diskon_persen) / 100;
+            $penjualan->diskon_rupiah =
+                ($penjualan->sub_total_pembayaran * $penjualan->diskon_persen) / 100;
 
-            $penjualan->total_pembayaran = $penjualan->sub_total_pembayaran - $penjualan->diskon_rupiah;
+            $penjualan->total_pembayaran =
+                $penjualan->sub_total_pembayaran - $penjualan->diskon_rupiah;
 
             if ($penjualan->jumlah_bayar > 0) {
-                $penjualan->kembalian = $penjualan->jumlah_bayar - $penjualan->total_pembayaran;
+                $penjualan->kembalian =
+                    $penjualan->jumlah_bayar - $penjualan->total_pembayaran;
 
                 if ($penjualan->kembalian < 0) {
                     $penjualan->kembalian = 0;
@@ -109,7 +122,15 @@ class DetailPenjualanController extends Controller
 
             DB::commit();
 
+            // 🔴 LOG ACTIVITY jika transaksi ikut terhapus
             if ($sisaDetail == 0) {
+                logActivity(
+                    'DELETE',
+                    'Semua item terhapus, transaksi penjualan ' .
+                    ($penjualan->kode_penjualan ?? $penjualan->id_penjualan ?? $penjualan->id) .
+                    ' ikut dihapus'
+                );
+
                 $penjualan->delete();
 
                 return redirect()

@@ -57,7 +57,10 @@ class KritikSaranController extends Controller
             'saran'      => $request->saran,
             'created_by' => Auth::id(),
         ]);
-
+        logActivity(
+            'CREATE',
+            'Menambahkan kritik dan saran'
+        );
         return redirect()
             ->route('kritik-saran.index')
             ->with('success', 'Kritik & saran berhasil ditambahkan');
@@ -94,6 +97,12 @@ class KritikSaranController extends Controller
             'saran'  => $request->saran,
         ]);
 
+        // 🔴 LOG ACTIVITY
+        logActivity(
+            'UPDATE',
+            'Memperbarui kritik dan saran ID: ' . $kritikSaran->id
+        );
+
         return redirect()
             ->route('kritik-saran.index')
             ->with('success', 'Kritik & saran berhasil diperbarui');
@@ -105,11 +114,18 @@ class KritikSaranController extends Controller
      */
     public function destroy(KritikSaran $kritikSaran)
     {
+        $id = $kritikSaran->id;
+
         $kritikSaran->delete();
+
+        // 🔴 LOG ACTIVITY
+        logActivity(
+            'DELETE',
+            'Menghapus kritik dan saran ID: ' . $id
+        );
 
         return redirect()
             ->route('kritik-saran.index')
             ->with('success', 'Kritik & saran berhasil dihapus');
     }
-
 }

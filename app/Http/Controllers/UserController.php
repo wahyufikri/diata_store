@@ -35,29 +35,43 @@ class UserController extends Controller
     {
         DB::beginTransaction();
         try {
-            // Create User
+            // CREATE USER
             $user = User::create([
-                'name' => $request->name,
-                'email' => $request->email,
+                'name'     => $request->name,
+                'email'    => $request->email,
                 'password' => Hash::make($request->password),
             ]);
 
-            // Create Detail User
+            // CREATE DETAIL USER
             DetailUser::create([
-                'user_id' => $user->id,
-                'role' => $request->role,
-                'nama_lengkap' => $request->nama_lengkap,
-                'username' => $request->username,
+                'user_id'       => $user->id,
+                'role'          => $request->role,
+                'nama_lengkap'  => $request->nama_lengkap,
+                'username'      => $request->username,
                 'jenis_kelamin' => $request->jenis_kelamin,
-                'no_telp' => $request->no_telp,
-                'alamat' => $request->alamat,
+                'no_telp'       => $request->no_telp,
+                'alamat'        => $request->alamat,
             ]);
 
             DB::commit();
-            return redirect()->route('users.index')->with('success', 'User dan detail berhasil ditambahkan.');
+
+            // 🔴 LOG CREATE
+            logActivity(
+                'CREATE',
+                'Menambahkan user baru: ' . $user->name .
+                ' (' . $user->email . ') - Role: ' . $request->role
+            );
+
+            return redirect()
+                ->route('users.index')
+                ->with('success', 'User dan detail berhasil ditambahkan.');
+
         } catch (Exception $e) {
             DB::rollBack();
-            return redirect()->back()->withInput()->with('error', 'Terjadi kesalahan: ' . $e->getMessage());
+            return redirect()
+                ->back()
+                ->withInput()
+                ->with('error', 'Terjadi kesalahan: ' . $e->getMessage());
         }
     }
 
@@ -86,45 +100,61 @@ class UserController extends Controller
     {
         DB::beginTransaction();
         try {
-            $user = User::findOrFail($id);
+            $user = User::with('detailUser')->findOrFail($id);
 
-            // Update User
+            // DATA LAMA UNTUK LOG
+            $oldEmail = $user->email;
+            $oldRole  = $user->detailUser->role ?? '-';
+
+            // UPDATE USER
             $userData = [
-                'name' => $request->name,
+                'name'  => $request->name,
                 'email' => $request->email,
             ];
 
-            // Update password hanya jika diisi
             if ($request->filled('password')) {
                 $userData['password'] = Hash::make($request->password);
             }
 
             $user->update($userData);
 
-            // Update atau Create Detail User
+            // UPDATE / CREATE DETAIL USER
             $detailData = [
-                'role' => $request->role,
-                'nama_lengkap' => $request->nama_lengkap,
-                'username' => $request->username,
+                'role'          => $request->role,
+                'nama_lengkap'  => $request->nama_lengkap,
+                'username'      => $request->username,
                 'jenis_kelamin' => $request->jenis_kelamin,
-                'no_telp' => $request->no_telp,
-                'alamat' => $request->alamat,
+                'no_telp'       => $request->no_telp,
+                'alamat'        => $request->alamat,
             ];
 
             if ($user->detailUser) {
-                // Update existing detail
                 $user->detailUser->update($detailData);
             } else {
-                // Create new detail
                 $detailData['user_id'] = $user->id;
                 DetailUser::create($detailData);
             }
 
             DB::commit();
-            return redirect()->route('users.index')->with('success', 'User dan detail berhasil diupdate!');
+
+            // 🔴 LOG UPDATE
+            logActivity(
+                'UPDATE',
+                'Mengubah user: ' . $user->name .
+                ' | Email: ' . $oldEmail . ' → ' . $user->email .
+                ' | Role: ' . $oldRole . ' → ' . $request->role
+            );
+
+            return redirect()
+                ->route('users.index')
+                ->with('success', 'User dan detail berhasil diupdate.');
+
         } catch (Exception $e) {
             DB::rollBack();
-            return redirect()->back()->withInput()->with('error', 'Terjadi kesalahan: ' . $e->getMessage());
+            return redirect()
+                ->back()
+                ->withInput()
+                ->with('error', 'Terjadi kesalahan: ' . $e->getMessage());
         }
     }
 
@@ -135,21 +165,39 @@ class UserController extends Controller
     {
         DB::beginTransaction();
         try {
-            $user = User::findOrFail($id);
+            $user = User::with('detailUser')->findOrFail($id);
 
-            // Hapus detail user jika ada
+            // DATA UNTUK LOG
+            $nama  = $user->name;
+            $email = $user->email;
+            $role  = $user->detailUser->role ?? '-';
+
+            // DELETE DETAIL USER
             if ($user->detailUser) {
                 $user->detailUser->delete();
             }
 
-            // Hapus user
+            // DELETE USER
             $user->delete();
 
             DB::commit();
-            return redirect()->route('users.index')->with('success', 'User dan detail berhasil dihapus!');
+
+            // 🔴 LOG DELETE
+            logActivity(
+                'DELETE',
+                'Menghapus user: ' . $nama .
+                ' (' . $email . ') - Role: ' . $role
+            );
+
+            return redirect()
+                ->route('users.index')
+                ->with('success', 'User dan detail berhasil dihapus.');
+
         } catch (Exception $e) {
             DB::rollBack();
-            return redirect()->back()->with('error', 'Terjadi kesalahan: ' . $e->getMessage());
+            return redirect()
+                ->back()
+                ->with('error', 'Terjadi kesalahan: ' . $e->getMessage());
         }
     }
 }
