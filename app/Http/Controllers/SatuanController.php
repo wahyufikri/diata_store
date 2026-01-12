@@ -20,12 +20,12 @@ class SatuanController extends Controller
                 ->addColumn('action', function ($data) {
                     $button  = '<div class="d-flex gap-1">';
 
-                    $button .= '<a href="' . route('satuan.show', $data->id_satuan) . '" 
+                    $button .= '<a href="' . route('satuan.show', $data->id_satuan) . '"
                                     class="btn btn-info btn-icon btn-icon-sm">
                                     <i class="fa fa-eye"></i>
                                 </a>';
 
-                    $button .= '<a href="' . route('satuan.edit', $data->id_satuan) . '" 
+                    $button .= '<a href="' . route('satuan.edit', $data->id_satuan) . '"
                                     class="btn btn-warning btn-icon btn-icon-sm">
                                     <i class="fa fa-pen"></i>
                                 </a>';
@@ -33,8 +33,8 @@ class SatuanController extends Controller
                     $button .= '<form action="' . route('satuan.destroy', $data->id_satuan) . '" method="POST">
                                     ' . csrf_field() . '
                                     ' . method_field('DELETE') . '
-                                    <button type="submit" 
-                                        class="btn btn-danger btn-icon btn-icon-sm">
+                                    <button type="button"
+                                        class="btn btn-danger btn-icon btn-icon-sm" onclick="confirmDelete(this)">
                                         <i class="fa fa-trash"></i>
                                     </button>
                                 </form>';
