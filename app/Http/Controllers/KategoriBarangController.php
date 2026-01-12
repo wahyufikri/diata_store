@@ -33,8 +33,9 @@ class KategoriBarangController extends Controller
                     $button .= '<form action="' . route('kategori-barang.destroy', $data->id_kategori_barang) . '" method="POST">
                                     ' . csrf_field() . '
                                     ' . method_field('DELETE') . '
-                                    <button type="submit"
-                                        class="btn btn-danger btn-icon btn-icon-sm">
+                                    <button type="button"
+                                        class="btn btn-danger btn-icon btn-icon-sm"
+                                        onclick="confirmDelete(this)">
                                         <i class="fa fa-trash"></i>
                                     </button>
                                 </form>';
