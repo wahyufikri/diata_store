@@ -35,6 +35,8 @@ class SatuanController extends Controller
                                     ' . method_field('DELETE') . '
                                     <button type="submit"
                                         class="btn btn-danger btn-icon btn-icon-sm">
+                                    <button type="button"
+                                        class="btn btn-danger btn-icon btn-icon-sm" onclick="confirmDelete(this)">
                                         <i class="fa fa-trash"></i>
                                     </button>
                                 </form>';

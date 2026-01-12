@@ -15,6 +15,7 @@ use App\Http\Controllers\DataMemberController;
 use App\Http\Controllers\KategoriBarangController;
 use App\Http\Controllers\BarangController;
 use App\Http\Controllers\CicilanController;
+use App\Http\Controllers\CicilanPenjualanController;
 use App\Http\Controllers\CttKehadiranController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DataTransPenjualanController;
@@ -212,6 +213,9 @@ Route::middleware(['auth', 'role:admin,kasir'])->group(function () {
     Route::resource('tamu_sales', TamuSalesController::class);
 
     // Transaksi Penjualan
+    Route::get('/penjualan/{id}/cicilan', [CicilanPenjualanController::class, 'index'])->name('penjualan.cicilan.index');
+    Route::post('/penjualan/{id}/cicilan', [CicilanPenjualanController::class, 'store'])->name('penjualan.cicilan.store');
+
     Route::resource('data-penjualan', DataTransPenjualanController::class);
     Route::delete('/detail-penjualan/{id}', [DetailPenjualanController::class, 'destroy'])->name('detail-penjualan.destroy');
 
