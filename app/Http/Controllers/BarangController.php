@@ -78,7 +78,7 @@ class BarangController extends Controller
                         csrf_field() .
                         method_field('DELETE') .
                         '
-                                <button type="submit" class="btn btn-danger btn-icon btn-icon-sm">
+                                <button type="button" class="btn btn-danger btn-icon btn-icon-sm" onclick="confirmDelete(this)">
                                     <i class="fa fa-trash"></i>
                                 </button>
                             </form>';
@@ -107,7 +107,7 @@ class BarangController extends Controller
      * Store a newly created resource in storage.
      */
 
-    
+
 
     public function store(BarangRequest $request)
     {

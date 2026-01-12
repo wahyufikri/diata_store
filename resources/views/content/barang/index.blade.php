@@ -91,7 +91,26 @@
             }
         }, 3000);
     </script>
+<script>
+        function confirmDelete(button) {
+            const form = button.closest('form');
 
+            Swal.fire({
+                title: 'Apakah kamu yakin?',
+                text: "yakin menghapus data ini?",
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#28a745',
+                cancelButtonColor: '#dc3545',
+                confirmButtonText: 'Ya, hapus!',
+                cancelButtonText: 'Batal',
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    form.submit();
+                }
+            });
+        }
+    </script>
     <script>
         $(document).ready(function() {
             // DataTable
