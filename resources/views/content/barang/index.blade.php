@@ -70,8 +70,10 @@
                             <th>Kode Barang</th>
                             <th>Nama Barang</th>
                             <th>Kategori Barang</th>
+                            <th>Modal</th>
                             <th>Harga Jual</th>
                             <th>Harga grosir</th>
+                            <th>HPP</th>
                             <th>Aksi</th>
                         </tr>
                     </thead>
@@ -148,6 +150,12 @@
                         searchable: false
                     },
                     {
+                        data: 'harga_beli',
+                        name: 'harga_beli',
+                        orderable: true,
+                        searchable: false
+                    },
+                    {
                         data: 'harga_jual',
                         name: 'harga_jual',
                         orderable: true,
@@ -157,6 +165,12 @@
                         data: 'harga_grosir',
                         name: 'harga_grosir',
                         orderable: true,
+                        searchable: false
+                    },
+                    {
+                        data: 'hpp',
+                        name: 'hpp',
+                        orderable: false,
                         searchable: false
                     },
                     {

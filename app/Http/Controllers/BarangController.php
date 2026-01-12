@@ -23,7 +23,7 @@ class BarangController extends Controller
     public function index(Request $request)
     {
         if ($request->ajax()) {
-            $query = Barang::with(['kategoriBarang'])->select('id_barang', 'kode_barang', 'nama_barang', 'id_kategori_barang', 'harga_jual', 'harga_grosir');
+            $query = Barang::with(['kategoriBarang'])->select('id_barang', 'kode_barang', 'nama_barang', 'id_kategori_barang', 'harga_beli', 'harga_jual', 'harga_grosir');
 
             // FILTER KATEGORI
             if ($request->filled('id_kategori_barang')) {
@@ -39,8 +39,19 @@ class BarangController extends Controller
             return datatables()
                 ->of($query)
                 ->addIndexColumn()
+                ->editColumn('harga_beli', function ($data) {
+                    return 'Rp ' . number_format($data->harga_beli, 0, ',', '.');
+                })
                 ->editColumn('harga_jual', function ($data) {
                     return 'Rp ' . number_format($data->harga_jual, 0, ',', '.');
+                })
+                ->addColumn('hpp', function ($data) {
+                    return 'Rp ' . number_format(
+                        $data->harga_jual - $data->harga_beli,
+                        0,
+                        ',',
+                        '.'
+                    );
                 })
                 ->editColumn('harga_grosir', function ($data) {
                     return 'Rp ' . number_format($data->harga_grosir, 0, ',', '.');
@@ -60,24 +71,24 @@ class BarangController extends Controller
                             </a>';
 
                     if (hasRole(['admin']))
-                    $button .=
-                        '<a href="' .
-                        route('barang.edit', $data->id_barang) .
-                        '"
+                        $button .=
+                            '<a href="' .
+                            route('barang.edit', $data->id_barang) .
+                            '"
                                 class="btn btn-warning btn-icon btn-icon-sm">
                                 <i class="fa fa-pen"></i>
                             </a>';
 
                     if (hasRole(['admin']))
-                    $button .=
-                        '<form action="' .
-                        route('barang.destroy', $data->id_barang) .
-                        '"
+                        $button .=
+                            '<form action="' .
+                            route('barang.destroy', $data->id_barang) .
+                            '"
                                 method="POST" onsubmit="return confirm(\'Yakin ingin menghapus?\')">
                                 ' .
-                        csrf_field() .
-                        method_field('DELETE') .
-                        '
+                            csrf_field() .
+                            method_field('DELETE') .
+                            '
                                 <button type="button" class="btn btn-danger btn-icon btn-icon-sm" onclick="confirmDelete(this)">
                                     <i class="fa fa-trash"></i>
                                 </button>
@@ -208,16 +219,18 @@ class BarangController extends Controller
         // (hapus setelah debugging)
         // dd('MASUK IMPORT', $request->all());
 
-        $request->validate([
-            'file' => ['required', 'file', 'mimes:xlsx,xls,csv'],
-        ],
-        [
-            'file.required' => 'File import wajib diisi.',
-            'file.file' => 'File import wajib berupa file yang valid.',
-            'file.mimes' => 'Format file import wajib .xlsx, .xls, atau .csv.',
-        ]);
+        $request->validate(
+            [
+                'file' => ['required', 'file', 'mimes:xlsx,xls,csv'],
+            ],
+            [
+                'file.required' => 'File import wajib diisi.',
+                'file.file' => 'File import wajib berupa file yang valid.',
+                'file.mimes' => 'Format file import wajib .xlsx, .xls, atau .csv.',
+            ]
+        );
 
-         // Lakukan import dengan transaksi
+        // Lakukan import dengan transaksi
 
         try {
             DB::transaction(function () use ($request) {
@@ -237,5 +250,4 @@ class BarangController extends Controller
             return back()->with('error', 'Import dibatalkan: ' . $e->getMessage());
         }
     }
-
 }
