@@ -8,9 +8,11 @@ use App\Models\DataMember;
 use App\Models\DetailPenjualan;
 use App\Models\DetailUser;
 use App\Models\KasMasuk;
+use App\Models\LogStok;
 use App\Models\NotaCounter;
 use App\Models\Penjualan;
 use App\Models\Setting;
+use App\Models\Stok;
 use App\Models\TempDetailPenjualan;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -71,12 +73,48 @@ class PenjualanController extends Controller
         $cartKey = (string) $request->cart_key;
 
         return DB::transaction(function () use ($request, $userId, $cartKey) {
+            // Lock temp items dulu (biar keranjang tidak berubah saat proses final)
             $tempItems = TempDetailPenjualan::where('id_user', $userId)->where('cart_key', $cartKey)->lockForUpdate()->get();
 
             if ($tempItems->isEmpty()) {
                 abort(422, 'Keranjang masih kosong.');
             }
 
+            // =========================
+            // HARD CHECK STOK (FINAL) + LOCK STOK ROWS
+            // =========================
+            // Karena temp bisa punya beberapa baris untuk barang yang sama (beda harga/diskon),
+            // stok harus dicek berdasarkan total qty per id_barang.
+            $qtyPerBarang = $tempItems->groupBy('id_barang')->map(fn($rows) => (int) $rows->sum('qty')); // [id_barang => totalQty]
+
+            $stokRows = Stok::whereIn('id_barang', $qtyPerBarang->keys())->lockForUpdate()->get()->keyBy('id_barang'); // [id_barang => row stok]
+
+            $kurang = [];
+            foreach ($qtyPerBarang as $idBarang => $qtyButuh) {
+                $tersedia = (int) ($stokRows[$idBarang]->jumlah_stok ?? 0);
+                if ($qtyButuh > $tersedia) {
+                    $kurang[] = [
+                        'id_barang' => (int) $idBarang,
+                        'butuh' => (int) $qtyButuh,
+                        'tersedia' => (int) $tersedia,
+                    ];
+                }
+            }
+
+            if (!empty($kurang)) {
+                // kalau kamu mau nanti JS enak nangkap, ini sudah bentuk JSON string
+                abort(
+                    422,
+                    json_encode([
+                        'message' => 'Stok tidak mencukupi untuk beberapa item.',
+                        'items' => $kurang,
+                    ]),
+                );
+            }
+
+            // =========================
+            // HITUNG TOTAL (kode kamu)
+            // =========================
             $totalKotor = $tempItems->sum(function ($t) {
                 return (float) $t->qty * (float) $t->harga_jual;
             });
@@ -88,6 +126,7 @@ class PenjualanController extends Controller
             $diskonHeader = (float) ($request->diskon_rupiah ?? 0);
             $diskonRupiah = (float) ($request->diskon_rupiah ?? 0);
             $diskonPersen = (float) ($request->diskon_persen ?? 0);
+
             if ($diskonHeader <= 0 && $diskonPersen > 0) {
                 $subtotalAfterItemDiscount = max(0, $totalKotor - $diskonItemTotal);
                 $diskonHeader = $subtotalAfterItemDiscount * ($diskonPersen / 100);
@@ -101,6 +140,9 @@ class PenjualanController extends Controller
             $barangIds = $tempItems->pluck('id_barang')->unique()->values();
             $hargaBeliMap = Barang::whereIn('id_barang', $barangIds)->pluck('harga_beli', 'id_barang'); // [id_barang => harga_beli]
 
+            // =========================
+            // CREATE PENJUALAN (kode kamu)
+            // =========================
             $penjualan = Penjualan::create([
                 'id_user' => $userId,
                 'no_nota' => $request->no_nota,
@@ -117,13 +159,32 @@ class PenjualanController extends Controller
                 'total_diskon' => $totalDiskon,
             ]);
 
+            // =========================
+            // TAMBAH POIN MEMBER (BARU)
+            // 1 poin per Rp 10.000 total_pembayaran
+            // =========================
+            if (!empty($penjualan->id_member)) {
+                // pakai total_pembayaran dari penjualan (bukan request) biar konsisten dengan yang tersimpan
+                $total = (float) $penjualan->total_pembayaran;
+
+                $poinTambah = (int) floor($total / 10000);
+
+                if ($poinTambah > 0) {
+                    // lock row member biar aman kalau ada transaksi bersamaan
+                    DataMember::where('id_member', (int) $penjualan->id_member)->lockForUpdate()->increment('poin', $poinTambah);
+                }
+            }
+
             KasMasuk::create([
                 'id_penjualan' => $penjualan->id_penjualan,
                 'tanggal' => $penjualan->tanggal,
-                'jumlah_penerimaan' => (float) $penjualan->total_pembayaran,
+                'jumlah_penerimaan' => (float) $penjualan->jumlah_bayar,
                 'keterangan' => 'Kas masuk dari penjualan. No Nota: ' . $penjualan->no_nota,
             ]);
 
+            // =========================
+            // INSERT DETAIL (kode kamu)
+            // =========================
             $now = now();
             $detailRows = $tempItems
                 ->map(function ($t) use ($penjualan, $now, $hargaBeliMap) {
@@ -145,14 +206,39 @@ class PenjualanController extends Controller
 
             DetailPenjualan::insert($detailRows);
 
+            // =========================
+            // KURANGI STOK + INSERT LOG STOK (BARU)
+            // =========================
+            // kurangi stok berdasarkan total qty per barang
+            foreach ($qtyPerBarang as $idBarang => $qtyButuh) {
+                Stok::where('id_barang', (int) $idBarang)->decrement('jumlah_stok', (int) $qtyButuh);
+            }
+
+            // log_stoks: jenis_mutasi = keluar, status = pending
+            $logRows = [];
+            $tanggalMutasi = now()->toDateString();
+
+            foreach ($qtyPerBarang as $idBarang => $qtyButuh) {
+                $logRows[] = [
+                    'id_barang' => (int) $idBarang,
+                    'jenis_mutasi' => 'keluar',
+                    'jumlah_mutasi' => (int) $qtyButuh,
+                    'tanggal_mutasi' => $tanggalMutasi,
+                    'status' => 'pending',
+                    'keterangan' => 'Penjualan No Nota: ' . $penjualan->no_nota . ' (id_penjualan: ' . $penjualan->id_penjualan . ')',
+                    'created_at' => $now,
+                    'updated_at' => $now,
+                ];
+            }
+
+            LogStok::insert($logRows);
+
+            // =========================
+            // CLEAR TEMP (kode kamu)
+            // =========================
             TempDetailPenjualan::where('id_user', $userId)->where('cart_key', $cartKey)->delete();
-            logActivity(
-                'CREATE',
-                'Transaksi penjualan dibuat. ' .
-                'No Nota: ' . $penjualan->no_nota .
-                ' | Total: Rp ' . number_format($penjualan->total_pembayaran, 0, ',', '.') .
-                ' | Item: ' . count($detailRows)
-            );
+
+            logActivity('CREATE', 'Transaksi penjualan dibuat. ' . 'No Nota: ' . $penjualan->no_nota . ' | Total: Rp ' . number_format($penjualan->total_pembayaran, 0, ',', '.') . ' | Item: ' . count($detailRows));
 
             if ($request->boolean('print_nota')) {
                 return redirect()->route('penjualan.print', $penjualan->id_penjualan);
