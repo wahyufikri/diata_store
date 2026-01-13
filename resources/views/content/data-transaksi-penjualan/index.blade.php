@@ -4,7 +4,7 @@
 
 @section('content')
 
-<h3 class="fw-bold mb-3">Transaksi Penjualan</h3>
+    <h3 class="fw-bold mb-3">Transaksi Penjualan</h3>
 
     <div class="card">
         <div class="card-header">
@@ -100,8 +100,9 @@
                                                 <i class="fa fa-eye"></i>
                                             </a>
 
-                                             <a href="{{ route('penjualan.cicilan.index', $item->id_penjualan) }}"
-                                                class="btn btn-sm" style="background-color: grey; color: white" title="Lihat Cicilan">
+                                            <a href="{{ route('penjualan.cicilan.index', $item->id_penjualan) }}"
+                                                class="btn btn-sm" style="background-color: grey; color: white"
+                                                title="Lihat Cicilan">
                                                 <i class="fa fa-credit-card"></i>
                                             </a>
                                             {{-- {{ route('penjualan.cicilan', $item->id_penjualan) }} --}}
