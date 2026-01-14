@@ -33,8 +33,6 @@ class SatuanController extends Controller
                     $button .= '<form action="' . route('satuan.destroy', $data->id_satuan) . '" method="POST">
                                     ' . csrf_field() . '
                                     ' . method_field('DELETE') . '
-                                    <button type="submit"
-                                        class="btn btn-danger btn-icon btn-icon-sm">
                                     <button type="button"
                                         class="btn btn-danger btn-icon btn-icon-sm" onclick="confirmDelete(this)">
                                         <i class="fa fa-trash"></i>

@@ -263,6 +263,7 @@ Route::middleware(['auth', 'role:admin,kasir'])->group(function () {
 
     Route::prefix('data-return-supplier')->name('data_return_supplier.')->group(function () {
         Route::get('/', [DataReturnSupplierController::class, 'index'])->name('index');
+        Route::get('/{id}', [DataReturnSupplierController::class, 'show'])->name('show');
         Route::delete('/{id}', [DataReturnSupplierController::class, 'destroy'])->name('destroy');
         Route::get('/print', [DataReturnSupplierController::class, 'print'])->name('print');
     });
