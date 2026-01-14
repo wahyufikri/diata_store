@@ -336,6 +336,7 @@
                                     <span class="sub-item">Info Rokok</span>
                                 </a>
                             </li>
+                            @endif
                         @endif
 
                         @if (hasRole(['admin', 'kasir']))
