@@ -196,62 +196,93 @@
                 {{-- ================= LAPORAN ================= --}}
 
                 @if (hasRole(['admin']))
-                    <li
-                        class="nav-item submenu {{ request()->is('laporan-pendapatan*', 'laporan-laba-rugi*') ? 'active' : '' }}">
-                        <a data-bs-toggle="collapse" href="#laporanMenu"
-                            class="{{ request()->is('laporan-pendapatan*', 'laporan-laba-rugi*') ? '' : 'collapsed' }}"
-                            aria-expanded="{{ request()->is('laporan-pendapatan*', 'laporan-laba-rugi*') ? 'true' : 'false' }}">
-                            <i class="fas fa-file-invoice"></i>
-                            <p>Laporan</p>
-                            <span class="caret"></span>
-                        </a>
+                <li
+                    class="nav-item submenu {{ request()->is(
+                        'laporan/penjualan*',
+                        'laporan-pendapatan*',
+                        'laporan/pembelian*',
+                        'laporan-mutasi-stok*',
+                        'laporan-laba-rugi*',
+                        'laporan_harian_kasir*'
+                    ) ? 'active' : '' }}">
 
-                        <div class="collapse {{ request()->is('laporan-pendapatan*', 'laporan-laba-rugi*') ? 'show' : '' }}"
-                            id="laporanMenu">
-                            <ul class="nav nav-collapse">
-                                <li class="{{ request()->is('laporan-penjualan*') ? 'active' : '' }}">
-                                    <a href="{{ route('laporan.penjualan.index') }}">
-                                        <span class="sub-item">Laporan Penjualan</span>
-                                    </a>
-                                </li>
-                                <li class="{{ request()->is('laporan-pendapatan*') ? 'active' : '' }}">
-                                    <a href="/laporan-pendapatan">
-                                        <span class="sub-item">Laporan Pendapatan</span>
-                                    </a>
-                                </li>
+                    <a data-bs-toggle="collapse" href="#laporanMenu"
+                        class="{{ request()->is(
+                            'laporan/penjualan*',
+                            'laporan-pendapatan*',
+                            'laporan/pembelian*',
+                            'laporan-mutasi-stok*',
+                            'laporan-laba-rugi*',
+                            'laporan_harian_kasir*'
+                        ) ? '' : 'collapsed' }}"
+                        aria-expanded="{{ request()->is(
+                            'laporan/penjualan*',
+                            'laporan-pendapatan*',
+                            'laporan/pembelian*',
+                            'laporan-mutasi-stok*',
+                            'laporan-laba-rugi*',
+                            'laporan_harian_kasir*'
+                        ) ? 'true' : 'false' }}">
 
-                    </li>
-                    <li class="{{ request()->is('laporan-pembelian*') ? 'active' : '' }}">
-                        <a href="{{ route('laporan.pembelian.index') }}">
-                            <span class="sub-item">Laporan Pembelian</span>
-                        </a>
-
-                    </li>
-                    <li class="{{ request()->is('laporan-mutasi-stok*') ? 'active' : '' }}">
-                        <a href="{{ route('laporan-mutasi-stok.index') }}">
-                            <span class="sub-item">Laporan Mutasi Stok</span>
-                        </a>
-                    </li>
-
-                    <li class="{{ request()->is('laporan-laba-rugi*') ? 'active' : '' }}">
-                        <a href="/laporan-laba-rugi">
-                            <span class="sub-item">Laporan Laba Rugi</span>
-                        </a>
-                    </li>
-            </ul>
-        </div>
-        </li>
-        @endif
-
-                @if(hasRole(['admin','kasir']))
-                <li class="nav-item submenu {{ request()->routeIs(['tamu_sales.*', 'pengembangan_usaha.*', 'info-rokok.*', 'kritik-saran.*', 'laporan_harian_kasir.*']) ? 'active' : '' }}">
-                    <a data-bs-toggle="collapse" href="#pencatatanMenu"
-                    class="{{ request()->routeIs(['tamu_sales.*', 'pengembangan_usaha.*', 'info-rokok.*', 'kritik-saran.*', 'laporan_harian_kasir.*']) ? '' : 'collapsed' }}"
-                    aria-expanded="{{ request()->routeIs(['tamu_sales.*', 'pengembangan_usaha.*', 'info-rokok.*', 'kritik-saran.*','laporan_harian_kasir.*']) ? 'true' : 'false' }}">
-                        <i class="fas fa-clipboard-list"></i>
-                        <p>Pencatatan</p>
+                        <i class="fas fa-file-invoice"></i>
+                        <p>Laporan</p>
                         <span class="caret"></span>
                     </a>
+
+                    <div class="collapse {{ request()->is(
+                        'laporan/penjualan*',
+                        'laporan-pendapatan*',
+                        'laporan/pembelian*',
+                        'laporan-mutasi-stok*',
+                        'laporan-laba-rugi*',
+                        'laporan_harian_kasir*'
+                    ) ? 'show' : '' }}" id="laporanMenu">
+
+                        <ul class="nav nav-collapse">
+                            <li class="{{ request()->is('laporan/penjualan*') ? 'active' : '' }}">
+                                <a href="/laporan/penjualan">
+                                    <span class="sub-item">Laporan Penjualan</span>
+                                </a>
+                            </li>
+
+                            <li class="{{ request()->is('laporan-pendapatan*') ? 'active' : '' }}">
+                                <a href="/laporan-pendapatan">
+                                    <span class="sub-item">Laporan Pendapatan</span>
+                                </a>
+                            </li>
+
+                            <li class="{{ request()->is('laporan/pembelian*') ? 'active' : '' }}">
+                                <a href="{{ route('laporan.pembelian.index') }}">
+                                    <span class="sub-item">Laporan Pembelian</span>
+                                </a>
+                            </li>
+
+                            <li class="{{ request()->is('laporan-mutasi-stok*') ? 'active' : '' }}">
+                                <a href="{{ route('laporan-mutasi-stok.index') }}">
+                                    <span class="sub-item">Laporan Mutasi Stok</span>
+                                </a>
+                            </li>
+
+                            <li class="{{ request()->is('laporan-laba-rugi*') ? 'active' : '' }}">
+                                <a href="/laporan-laba-rugi">
+                                    <span class="sub-item">Laporan Laba Rugi</span>
+                                </a>
+                            </li>
+
+                            @if (hasRole(['admin','kasir']))
+                            <li class="{{ request()->routeIs('laporan_harian_kasir.*') ? 'active' : '' }}">
+                                <a href="{{ route('laporan_harian_kasir.index') }}">
+                                    <span class="sub-item">Laporan Harian Kasir</span>
+                                </a>
+                            </li>
+                            @endif
+                        </ul>
+                    </div>
+                </li>
+                @endif
+
+
+        {{-- ================= STOK & INVENTORI ================= --}}
 
         @if (hasRole(['admin']))
             <li
@@ -316,15 +347,7 @@
                             </li>
                         @endif
 
-                            @if (hasRole(['admin','kasir']))
-                            <li class="{{ request()->routeIs('laporan_harian_kasir.*') ? 'active' : '' }}">
-                                <a href="{{ route('laporan_harian_kasir.index') }}">
-                                    <span class="sub-item">Laporan Harian Kasir</span>
-                                </a>
-                            </li>
-                            @endif
-
-                            @if(hasRole(['admin']))
+                        @if (hasRole(['admin']))
                             <li class="{{ request()->routeIs('pengembangan_usaha.*') ? 'active' : '' }}">
                                 <a href="{{ route('pengembangan_usaha.index') }}">
                                     <span class="sub-item">Catatan Pengembangan</span>
@@ -336,7 +359,7 @@
                                     <span class="sub-item">Info Rokok</span>
                                 </a>
                             </li>
-                            @endif
+                            
                         @endif
 
                         @if (hasRole(['admin', 'kasir']))
