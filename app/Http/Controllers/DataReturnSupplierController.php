@@ -137,13 +137,28 @@ class DataReturnSupplierController extends Controller
     }
 
     public function destroy($id_return_supplier)
-    {
-        ReturnSupplier::where('id_return_supplier', $id_return_supplier)->delete();
+{
+    $return = ReturnSupplier::with('supplier')
+        ->where('id_return_supplier', $id_return_supplier)
+        ->firstOrFail();
 
-        return redirect()->route('data_return_supplier.index')
-            ->with('success', 'Data return supplier berhasil dihapus');
-    }
-    
+    $kode = $return->no_data;
+    $supplier = $return->supplier->nama_supplier ?? '-';
+
+    $return->delete();
+
+    // 🔴 LOG ACTIVITY
+    logActivity(
+        'DELETE',
+        'Menghapus data return supplier ' . $kode . ' - ' . $supplier
+    );
+
+    return redirect()
+        ->route('data_return_supplier.index')
+        ->with('success', 'Data return supplier berhasil dihapus');
+}
+
+
 
     /**
      * Show the form for creating a new resource.
@@ -170,9 +185,9 @@ class DataReturnSupplierController extends Controller
             'supplier',
             'user',
             'details.barang',
-            'pembelian',              
-            'pembelian.user',        
-            'pembelian.supplier',    
+            'pembelian',
+            'pembelian.user',
+            'pembelian.supplier',
             'pembelian.details.barang'
         ])
         ->findOrFail($id);

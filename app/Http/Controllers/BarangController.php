@@ -23,7 +23,7 @@ class BarangController extends Controller
     public function index(Request $request)
     {
         if ($request->ajax()) {
-            $query = Barang::with(['kategoriBarang'])->select('id_barang', 'kode_barang', 'nama_barang', 'id_kategori_barang', 'harga_jual', 'harga_grosir');
+            $query = Barang::with(['kategoriBarang'])->select('id_barang', 'kode_barang', 'nama_barang', 'id_kategori_barang', 'harga_beli', 'harga_jual', 'harga_grosir');
 
             // FILTER KATEGORI
             if ($request->filled('id_kategori_barang')) {
@@ -39,8 +39,19 @@ class BarangController extends Controller
             return datatables()
                 ->of($query)
                 ->addIndexColumn()
+                ->editColumn('harga_beli', function ($data) {
+                    return 'Rp ' . number_format($data->harga_beli, 0, ',', '.');
+                })
                 ->editColumn('harga_jual', function ($data) {
                     return 'Rp ' . number_format($data->harga_jual, 0, ',', '.');
+                })
+                ->addColumn('hpp', function ($data) {
+                    return 'Rp ' . number_format(
+                        $data->harga_jual - $data->harga_beli,
+                        0,
+                        ',',
+                        '.'
+                    );
                 })
                 ->editColumn('harga_grosir', function ($data) {
                     return 'Rp ' . number_format($data->harga_grosir, 0, ',', '.');
@@ -60,25 +71,25 @@ class BarangController extends Controller
                             </a>';
 
                     if (hasRole(['admin']))
-                    $button .=
-                        '<a href="' .
-                        route('barang.edit', $data->id_barang) .
-                        '"
+                        $button .=
+                            '<a href="' .
+                            route('barang.edit', $data->id_barang) .
+                            '"
                                 class="btn btn-warning btn-icon btn-icon-sm">
                                 <i class="fa fa-pen"></i>
                             </a>';
 
                     if (hasRole(['admin']))
-                    $button .=
-                        '<form action="' .
-                        route('barang.destroy', $data->id_barang) .
-                        '"
+                        $button .=
+                            '<form action="' .
+                            route('barang.destroy', $data->id_barang) .
+                            '"
                                 method="POST" onsubmit="return confirm(\'Yakin ingin menghapus?\')">
                                 ' .
-                        csrf_field() .
-                        method_field('DELETE') .
-                        '
-                                <button type="submit" class="btn btn-danger btn-icon btn-icon-sm">
+                            csrf_field() .
+                            method_field('DELETE') .
+                            '
+                                <button type="button" class="btn btn-danger btn-icon btn-icon-sm" onclick="confirmDelete(this)">
                                     <i class="fa fa-trash"></i>
                                 </button>
                             </form>';
@@ -107,28 +118,37 @@ class BarangController extends Controller
      * Store a newly created resource in storage.
      */
 
-    
+
 
     public function store(BarangRequest $request)
-    {
-        // Barang::create($request->validated());
-        DB::beginTransaction();
-        try {
-            $barang = Barang::create($request->validated());
+{
+    DB::beginTransaction();
+    try {
+        $barang = Barang::create($request->validated());
 
-            $stok = Stok::create([
-                'id_barang' => $barang->id_barang,
-                'jumlah_stok' => $request->input('stok'),
-            ]);
+        Stok::create([
+            'id_barang' => $barang->id_barang,
+            'jumlah_stok' => $request->input('stok'),
+        ]);
 
-            DB::commit();
+        DB::commit();
 
-            return redirect()->route('barang.index')->with('success', 'Data barang berhasil ditambahkan.');
-        } catch (\Throwable $e) {
-            DB::rollBack();
-            dd('Terjadi kesalahan saat menyimpan data: ' . $e->getMessage());
-        }
+        // ✅ LOG CREATE
+        logActivity(
+            'CREATE',
+            'Menambahkan barang: ' . $barang->nama_barang
+        );
+
+        return redirect()
+            ->route('barang.index')
+            ->with('success', 'Data barang berhasil ditambahkan.');
+
+    } catch (\Throwable $e) {
+        DB::rollBack();
+        return back()->with('error', 'Terjadi kesalahan saat menyimpan data');
     }
+}
+
 
     /**
      * Display the specified resource.
@@ -155,28 +175,59 @@ class BarangController extends Controller
      * Update the specified resource in storage.
      */
     public function update(BarangRequest $request, string $id)
-    {
-        $barang = Barang::findOrFail($id);
+{
+    $barang = Barang::findOrFail($id);
 
-        $barang->update($request->validated());
+    $namaLama = $barang->nama_barang;
 
-        return redirect()->route('barang.index')->with('success', 'Data barang berhasil diperbarui.');
-    }
+    $barang->update($request->validated());
+
+    // ✅ LOG UPDATE
+    logActivity(
+        'UPDATE',
+        'Update barang: ' . $namaLama
+    );
+
+    return redirect()
+        ->route('barang.index')
+        ->with('success', 'Data barang berhasil diperbarui.');
+}
+
 
     /**
      * Remove the specified resource from storage.
      */
     public function destroy(string $id)
-    {
-        $barang = Barang::findOrFail($id);
-        if ($barang) {
-            Stok::where('id_barang', $id)->delete();
-            $barang->delete();
-            return redirect()->route('barang.index')->with('success', 'Data barang berhasil dihapus.');
-        } else {
-            return redirect()->route('barang.index')->with('error', 'Data barang tidak ditemukan.');
-        }
+{
+    $barang = Barang::findOrFail($id);
+
+    $namaBarang = $barang->nama_barang;
+
+    DB::beginTransaction();
+    try {
+        Stok::where('id_barang', $id)->delete();
+        $barang->delete();
+
+        DB::commit();
+
+        // ✅ LOG DELETE
+        logActivity(
+            'DELETE',
+            'Menghapus barang: ' . $namaBarang
+        );
+
+        return redirect()
+            ->route('barang.index')
+            ->with('success', 'Data barang berhasil dihapus.');
+
+    } catch (\Throwable $e) {
+        DB::rollBack();
+        return redirect()
+            ->route('barang.index')
+            ->with('error', 'Gagal menghapus data barang');
     }
+}
+
 
     public function exportExcel(Request $request)
     {
@@ -208,16 +259,18 @@ class BarangController extends Controller
         // (hapus setelah debugging)
         // dd('MASUK IMPORT', $request->all());
 
-        $request->validate([
-            'file' => ['required', 'file', 'mimes:xlsx,xls,csv'],
-        ],
-        [
-            'file.required' => 'File import wajib diisi.',
-            'file.file' => 'File import wajib berupa file yang valid.',
-            'file.mimes' => 'Format file import wajib .xlsx, .xls, atau .csv.',
-        ]);
+        $request->validate(
+            [
+                'file' => ['required', 'file', 'mimes:xlsx,xls,csv'],
+            ],
+            [
+                'file.required' => 'File import wajib diisi.',
+                'file.file' => 'File import wajib berupa file yang valid.',
+                'file.mimes' => 'Format file import wajib .xlsx, .xls, atau .csv.',
+            ]
+        );
 
-         // Lakukan import dengan transaksi
+        // Lakukan import dengan transaksi
 
         try {
             DB::transaction(function () use ($request) {
@@ -237,5 +290,4 @@ class BarangController extends Controller
             return back()->with('error', 'Import dibatalkan: ' . $e->getMessage());
         }
     }
-
 }

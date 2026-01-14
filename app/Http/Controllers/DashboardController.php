@@ -46,19 +46,18 @@ class DashboardController extends Controller
 
 
 
-        $produkTerlaris = DetailPenjualan::select(
-            'id_barang',
-            DB::raw('SUM(qty) as total_terjual')
-        )
-            ->whereHas('penjualan', function ($q) {
-                $q->whereMonth('tanggal', now()->month)
-                    ->whereYear('tanggal', now()->year);
-            })
-            ->with('barang:id_barang,nama_barang')
-            ->groupBy('id_barang')
-            ->orderByDesc('total_terjual')
-            ->limit(5)
-            ->get();
+        $produkTerlaris = DetailPenjualan::whereHas('barang')
+    ->select('id_barang', DB::raw('SUM(qty) as total_terjual'))
+    ->whereHas('penjualan', function ($q) {
+        $q->whereMonth('tanggal', now()->month)
+          ->whereYear('tanggal', now()->year);
+    })
+    ->with('barang:id_barang,nama_barang')
+    ->groupBy('id_barang')
+    ->orderByDesc('total_terjual')
+    ->limit(5)
+    ->get();
+
 
 
 
@@ -97,9 +96,11 @@ class DashboardController extends Controller
 
 
         $stokMenipis = Stok::where('jumlah_stok', '<', 5)
+    ->whereHas('barang')
     ->with('barang:id_barang,nama_barang')
     ->orderBy('jumlah_stok', 'asc')
     ->get();
+
 
 
         return view('dashboard', compact(

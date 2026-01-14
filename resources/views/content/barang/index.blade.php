@@ -70,8 +70,10 @@
                             <th>Kode Barang</th>
                             <th>Nama Barang</th>
                             <th>Kategori Barang</th>
+                            <th>Modal</th>
                             <th>Harga Jual</th>
                             <th>Harga grosir</th>
+                            <th>HPP</th>
                             <th>Aksi</th>
                         </tr>
                     </thead>
@@ -91,7 +93,26 @@
             }
         }, 3000);
     </script>
+<script>
+        function confirmDelete(button) {
+            const form = button.closest('form');
 
+            Swal.fire({
+                title: 'Apakah kamu yakin?',
+                text: "yakin menghapus data ini?",
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#28a745',
+                cancelButtonColor: '#dc3545',
+                confirmButtonText: 'Ya, hapus!',
+                cancelButtonText: 'Batal',
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    form.submit();
+                }
+            });
+        }
+    </script>
     <script>
         $(document).ready(function() {
             // DataTable
@@ -129,6 +150,12 @@
                         searchable: false
                     },
                     {
+                        data: 'harga_beli',
+                        name: 'harga_beli',
+                        orderable: true,
+                        searchable: false
+                    },
+                    {
                         data: 'harga_jual',
                         name: 'harga_jual',
                         orderable: true,
@@ -138,6 +165,12 @@
                         data: 'harga_grosir',
                         name: 'harga_grosir',
                         orderable: true,
+                        searchable: false
+                    },
+                    {
+                        data: 'hpp',
+                        name: 'hpp',
+                        orderable: false,
                         searchable: false
                     },
                     {

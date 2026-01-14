@@ -4,39 +4,7 @@
 
 @section('content')
 
-<div class="page-header">
-        <h3 class="fw-bold mb-3">Edit Kritik & Saran</h3>
-
-        <ul class="breadcrumbs mb-3">
-            <li class="nav-home">
-                <a href="{{ route('dashboard') }}"
-                class="{{ request()->routeIs('dashboard') ? 'text-primary fw-bold' : '' }}">
-                    <i class="icon-home"></i>
-                </a>
-            </li>
-
-            <li class="separator">
-                <i class="icon-arrow-right"></i>
-            </li>
-
-            <li class="nav-item">
-                <a href="{{ route('kritik-saran.index') }}"
-                class="{{ request()->routeIs('kritik-saran.*') ? 'text-primary fw-bold' : '' }}">
-                    Kritik & Saran
-                </a>
-            </li>
-            <li class="separator">
-                <i class="icon-arrow-right"></i>
-            </li>
-            <li class="nav-item">
-                <a href="{{ route('kritik-saran.edit', $kritikSaran->id_kritik_saran) }}"
-                class="{{ request()->routeIs('kritik-saran.*') ? 'text-primary fw-bold' : '' }}">
-                    Edit
-                </a>
-            </li>
-        </ul>
-    </div>
-
+<h3 class="fw-bold mb-3">Edit Kritik & Saran</h3>
 
 <div class="card">
 

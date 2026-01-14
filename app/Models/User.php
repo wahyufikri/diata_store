@@ -59,5 +59,9 @@ class User extends Authenticatable
     {
         return $this->hasMany(\App\Models\Pembelian::class, 'id_user', 'id');
     }
+    public function catatanKehadirans()
+    {
+        return $this->hasMany(\App\Models\CttKehadiran::class, 'id_user', 'id');
+    }
 
 }

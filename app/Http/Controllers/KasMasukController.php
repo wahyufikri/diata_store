@@ -30,13 +30,23 @@ class KasMasukController extends Controller
      */
     public function store(KasMasukRequest $request)
     {
-        KasMasuk::create([
+        $kasMasuk = KasMasuk::create([
             'tanggal' => now(),
             'jumlah_penerimaan' => $request->jumlah_penerimaan,
             'keterangan' => $request->keterangan
-
         ]);
-        return redirect()->route('buku-kas.index')->with('success', 'Kas Masuk berhasil dibuat.');
+
+        // 🔴 LOG ACTIVITY
+        logActivity(
+            'CREATE',
+            'Menambahkan kas masuk sebesar Rp ' .
+            number_format($kasMasuk->jumlah_penerimaan, 0, ',', '.') .
+            ' (' . $kasMasuk->keterangan . ')'
+        );
+
+        return redirect()
+            ->route('buku-kas.index')
+            ->with('success', 'Kas Masuk berhasil dibuat.');
     }
 
     /**
@@ -62,13 +72,25 @@ class KasMasukController extends Controller
     public function update(KasMasukRequest $request, string $id)
     {
         $masuk = KasMasuk::findOrFail($id);
+
         $masuk->update([
             'tanggal' => now(),
             'jumlah_penerimaan' => $request->jumlah_penerimaan,
             'keterangan' => $request->keterangan
-
         ]);
-        return redirect()->route('buku-kas.index')->with('success', 'Kas Masuk berhasil diperbarui.');
+
+        // 🔴 LOG ACTIVITY
+        logActivity(
+            'UPDATE',
+            'Memperbarui kas masuk ID ' . $masuk->id .
+            ' menjadi Rp ' .
+            number_format($masuk->jumlah_penerimaan, 0, ',', '.') .
+            ' (' . $masuk->keterangan . ')'
+        );
+
+        return redirect()
+            ->route('buku-kas.index')
+            ->with('success', 'Kas Masuk berhasil diperbarui.');
     }
 
     /**
@@ -77,7 +99,22 @@ class KasMasukController extends Controller
     public function destroy(string $id)
     {
         $masuk = KasMasuk::findOrFail($id);
+
+        $jumlah = $masuk->jumlah_penerimaan;
+        $keterangan = $masuk->keterangan;
+
         $masuk->delete();
-        return redirect()->route('buku-kas.index')->with('success', 'Kas Masuk berhasil dihapus.');
+
+        // 🔴 LOG ACTIVITY
+        logActivity(
+            'DELETE',
+            'Menghapus kas masuk sebesar Rp ' .
+            number_format($jumlah, 0, ',', '.') .
+            ' (' . $keterangan . ')'
+        );
+
+        return redirect()
+            ->route('buku-kas.index')
+            ->with('success', 'Kas Masuk berhasil dihapus.');
     }
 }

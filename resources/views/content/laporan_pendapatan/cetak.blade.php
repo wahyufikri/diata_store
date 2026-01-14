@@ -2,9 +2,13 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <title>Laporan Laba Rugi</title>
+    <title>Laporan Pendapatan</title>
     <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
 
         body {
             font-family: Arial, sans-serif;
@@ -25,13 +29,32 @@
             text-transform: uppercase;
         }
 
-        .header h3 { font-size: 14px; margin-bottom: 3px; }
-        .header p  { font-size: 12px; color: #666; }
+        .header h3 {
+            font-size: 14px;
+            margin-bottom: 3px;
+        }
 
-        .info { margin-bottom: 15px; }
-        .info table { font-size: 11px; }
-        .info td { padding: 3px 0; }
-        .info td:first-child { width: 120px; font-weight: bold; }
+        .header p {
+            font-size: 12px;
+            color: #666;
+        }
+
+        .info {
+            margin-bottom: 15px;
+        }
+
+        .info table {
+            font-size: 11px;
+        }
+
+        .info td {
+            padding: 3px 0;
+        }
+
+        .info td:first-child {
+            width: 120px;
+            font-weight: bold;
+        }
 
         table.data {
             width: 100%;
@@ -52,10 +75,17 @@
             font-weight: bold;
         }
 
-        table.data tr:nth-child(even) { background-color: #f9f9f9; }
+        table.data tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
 
-        .text-center { text-align: center; }
-        .text-end { text-align: right; }
+        .text-center {
+            text-align: center;
+        }
+
+        .text-end {
+            text-align: right;
+        }
 
         tfoot tr {
             background-color: #e8f5e9;
@@ -76,7 +106,7 @@
 
     {{-- HEADER --}}
     <div class="header">
-        <h2>LAPORAN LABA RUGI</h2>
+        <h2>LAPORAN PENDAPATAN</h2>
         <h3>{{ optional($settings)->nama_toko ?? '-' }}</h3>
         <p>{{ optional($settings)->alamat ?? '-' }}</p>
     </div>
@@ -85,16 +115,12 @@
     <div class="info">
         <table>
             <tr>
-                <td>Tanggal Cetak</td>
-                <td>: {{ date('d/m/Y H:i:s') }}</td>
+                <td>Tahun</td>
+                <td>: {{ $tahun }}</td>
             </tr>
             <tr>
-                <td>Periode</td>
-                <td>:
-                    {{ \Carbon\Carbon::parse($tanggalDari)->format('d/m/Y') }}
-                    s/d
-                    {{ \Carbon\Carbon::parse($tanggalSampai)->format('d/m/Y') }}
-                </td>
+                <td>Tanggal Cetak</td>
+                <td>: {{ date('d/m/Y H:i:s') }}</td>
             </tr>
         </table>
     </div>
@@ -104,36 +130,37 @@
         <thead>
             <tr>
                 <th width="40">No</th>
-                <th>Keterangan</th>
-                <th>Pengeluaran</th>
-                <th>Pemasukan</th>
+                <th>Bulan</th>
+                <th>Pendapatan Penjualan</th>
+                <th>Biaya Lainnya</th>
+                <th>Pendapatan Bersih</th>
             </tr>
         </thead>
         <tbody>
             @php
-                $totalPengeluaran = 0;
-                $totalPemasukan = 0;
-
-                $rows = [
-                    ['Pendapatan Kotor', 0, $pendapatanKotor ?? 0],
-                    ['Potongan Harga Penjualan', $potonganHarga ?? 0, 0],
-                    ['Pengembalian Barang (Return Customer)', $pengembalianBarang ?? 0, 0],
-                    ['Penjualan Bersih', 0, $penjualanBersih ?? 0],
-                    ['HPP', $hpp ?? 0, 0],
-                    ['Laba Kotor (Penjualan Bersih - HPP)', 0, $labaKotor ?? 0],
-                ];
+                $totalPenjualan = 0;
+                $totalBiaya = 0;
+                $totalBersih = 0;
             @endphp
 
-            @foreach($rows as $i => $r)
+            @foreach($data as $i => $row)
                 @php
-                    $totalPengeluaran += (float) $r[1];
-                    $totalPemasukan   += (float) $r[2];
+                    $totalPenjualan += $row['pendapatan_penjualan'];
+                    $totalBiaya += $row['biaya_lainnya'];
+                    $totalBersih += $row['pendapatan_bersih'];
                 @endphp
                 <tr>
                     <td class="text-center">{{ $i + 1 }}</td>
-                    <td>{!! in_array($i, [3,5]) ? '<b>'.$r[0].'</b>' : $r[0] !!}</td>
-                    <td class="text-end">Rp {{ number_format($r[1], 0, ',', '.') }}</td>
-                    <td class="text-end">Rp {{ number_format($r[2], 0, ',', '.') }}</td>
+                    <td>{{ $row['bulan'] }}</td>
+                    <td class="text-end">
+                        Rp {{ number_format($row['pendapatan_penjualan'], 0, ',', '.') }}
+                    </td>
+                    <td class="text-end">
+                        Rp {{ number_format($row['biaya_lainnya'], 0, ',', '.') }}
+                    </td>
+                    <td class="text-end">
+                        Rp {{ number_format($row['pendapatan_bersih'], 0, ',', '.') }}
+                    </td>
                 </tr>
             @endforeach
         </tbody>
@@ -141,15 +168,22 @@
         <tfoot>
             <tr>
                 <td colspan="2" class="text-end">TOTAL</td>
-                <td class="text-end">Rp {{ number_format($totalPengeluaran, 0, ',', '.') }}</td>
-                <td class="text-end">Rp {{ number_format($totalPemasukan, 0, ',', '.') }}</td>
+                <td class="text-end">
+                    Rp {{ number_format($totalPenjualan, 0, ',', '.') }}
+                </td>
+                <td class="text-end">
+                    Rp {{ number_format($totalBiaya, 0, ',', '.') }}
+                </td>
+                <td class="text-end">
+                    Rp {{ number_format($totalBersih, 0, ',', '.') }}
+                </td>
             </tr>
         </tfoot>
     </table>
 
     {{-- FOOTER --}}
     <div class="footer">
-        Dicetak pada {{ date('d/m/Y H:i:s') }} | Laporan Laba Rugi
+        Dicetak pada {{ date('d/m/Y H:i:s') }} | Laporan Pendapatan
     </div>
 
 </body>

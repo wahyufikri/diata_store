@@ -243,35 +243,53 @@ class DataReturnCustomerController extends Controller
      * Delete Return Customer
      */
     public function destroy($id)
-    {
-        DB::beginTransaction();
+{
+    DB::beginTransaction();
 
-        try {
-            $returnCustomer = ReturnCustomer::with('detailReturnCustomers')
-                ->findOrFail($id);
+    try {
+        $returnCustomer = ReturnCustomer::with([
+            'detailReturnCustomers',
+            'penjualan'
+        ])->findOrFail($id);
 
-            // KEMBALIKAN STOK
-            foreach ($returnCustomer->detailReturnCustomers as $detail) {
-                Stok::where('id_barang', $detail->id_barang)
-                    ->decrement('jumlah_stok', $detail->quantity);
-            }
+        $noNota = $returnCustomer->penjualan->no_nota
+            ?? '#'.$returnCustomer->id_return_customer;
 
-            // HAPUS DETAIL
-            $returnCustomer->detailReturnCustomers()->delete();
-
-            // HAPUS HEADER
-            $returnCustomer->delete();
-
-            DB::commit();
-
-            return redirect()
-                ->route('data_return_customer.index')
-                ->with('success', 'Return customer berhasil dihapus');
-
-        } catch (\Exception $e) {
-            DB::rollBack();
-
-            return back()->with('error', $e->getMessage());
+        // KEMBALIKAN STOK
+        foreach ($returnCustomer->detailReturnCustomers as $detail) {
+            Stok::where('id_barang', $detail->id_barang)
+                ->decrement('jumlah_stok', $detail->quantity);
         }
+
+        // HAPUS DETAIL
+        $returnCustomer->detailReturnCustomers()->delete();
+
+        // HAPUS HEADER
+        $returnCustomer->delete();
+
+        DB::commit();
+
+        // 🔴 LOG ACTIVITY
+        logActivity(
+            'DELETE',
+            'Menghapus return customer transaksi ' . $noNota
+        );
+
+        return redirect()
+            ->route('data_return_customer.index')
+            ->with('success', 'Return customer berhasil dihapus');
+
+    } catch (\Exception $e) {
+        DB::rollBack();
+
+        // 🔴 LOG ERROR (OPSIONAL)
+        logActivity(
+            'ERROR',
+            'Gagal menghapus return customer ID ' . $id
+        );
+
+        return back()->with('error', $e->getMessage());
     }
+}
+
 }

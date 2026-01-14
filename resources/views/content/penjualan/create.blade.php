@@ -501,13 +501,20 @@
         function setManualMode(isManual) {
             const harga = document.getElementById('harga_satuan');
             const qty = document.getElementById('qty');
+
+            // harga mengikuti checkbox manual
             if (harga) harga.readOnly = !isManual;
-            if (qty) qty.readOnly = !isManual;
-            if (!isManual && qty) {
-                qty.value = 1;
+
+            // qty SELALU boleh diketik
+            if (qty) qty.readOnly = false;
+
+            // jangan paksa qty balik 1 saat non-manual
+            // (biar user tetap bisa input manual qty meskipun inputManual tidak dicentang)
+            if (!isManual) {
                 refreshHargaByTipeItem();
             }
         }
+
 
         let syncDiskonLock = false;
 
@@ -653,8 +660,8 @@
             if (data.stok != null) document.getElementById('stok').value = data.stok;
             refreshHargaByTipeItem();
 
-            const isManual = document.getElementById('inputManual')?.checked;
-            if (!isManual) document.getElementById('qty').value = 1;
+            // const isManual = document.getElementById('inputManual')?.checked;
+            // if (!isManual) document.getElementById('qty').value = 1;
         }
 
         function refreshHargaByTipeItem() {
