@@ -147,7 +147,7 @@
                                 </td>
 
                                 {{-- kalau mau aksi detail/hapus, buka ini --}}
-                                
+
                                 <td class="text-center">
                                     <form action="{{ route('data_return_supplier.destroy', $rs['id_return_supplier']) }}"
                                           method="POST"
@@ -161,7 +161,7 @@
                                         </button>
                                     </form>
                                 </td>
-                               
+
                             </tr>
                         @empty
                             <tr>
