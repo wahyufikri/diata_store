@@ -211,7 +211,10 @@ Route::middleware(['auth', 'role:admin,kasir'])->group(function () {
     // Transaksi Penjualan
     Route::resource('data-penjualan', DataTransPenjualanController::class);
     Route::delete('/detail-penjualan/{id}', [DetailPenjualanController::class, 'destroy'])->name('detail-penjualan.destroy');
-    Route::resource('penjualan', PenjualanController::class);
+
+    Route::get('/penjualan/{id_penjualan}/print', [PenjualanController::class, 'print'])
+    ->name('penjualan.print');
+    Route::resource('penjualan', PenjualanController::class)->except(['show','edit','update','destroy']);
 
     // Transaksi Pembelian
     Route::prefix('pembelian')->name('pembelian.')->group(function () {
@@ -291,7 +294,7 @@ Route::middleware(['auth', 'role:admin,kasir'])->group(function () {
         Route::get('/items', [TempDetailPenjualanController::class, 'items'])
             ->name('temp-detail-penjualan.items');
 
-    Route::post('/nota', [PenjualanController::class, 'previewNota'])
+        Route::post('/nota', [PenjualanController::class, 'previewNota'])
         ->name('trigger-nota');
 })->middleware('auth');
         Route::get('/select2/barang-kode', [Select2Controller::class, 'byKode'])->name('select2.barang.kode');
@@ -340,6 +343,16 @@ Route::get('/select2/pembayaran', [Select2Controller::class, 'pembayaran'])->nam
 Route::get('/laporan-laba-rugi', [LaporanLabaRugiController::class, 'index'])->name('laba_rugi.index');
 Route::get('laporan-laba-rugi/cetak', [LaporanLabaRugiController::class, 'cetak'])->name('laba_rugi.cetak');
 
-// Route::view('/laporan-harian-kasir', 'content.laporan_harian_kasir.index')->name('laporan_harian_kasir.index');
-Route::resource('laporan_harian_kasir', LaporanHarianKasirController::class)->only(['index']);
+// // Route::view('/laporan-harian-kasir', 'content.laporan_harian_kasir.index')->name('laporan_harian_kasir.index');
+// Route::resource('laporan_harian_kasir', LaporanHarianKasirController::class);
+// Route::get('/laporan_harian_kasir/get-data', [LaporanHarianKasirController::class, 'getDataByDate'])
+//     ->name('laporan_harian_kasir.get-data');
+
+Route::get('/laporan_harian_kasir/get-data', [LaporanHarianKasirController::class, 'getDataByDate'])
+    ->name('laporan_harian_kasir.get-data');
+
+    // Gunakan resource dengan only untuk method yang diperlukan
+Route::resource('laporan_harian_kasir', LaporanHarianKasirController::class)->only([
+    'index', 'store'
+]);
 
