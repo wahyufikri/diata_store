@@ -243,7 +243,15 @@
         </li>
         @endif
 
-        {{-- ================= STOK & INVENTORI ================= --}}
+                @if(hasRole(['admin','kasir']))
+                <li class="nav-item submenu {{ request()->routeIs(['tamu_sales.*', 'pengembangan_usaha.*', 'info-rokok.*', 'kritik-saran.*', 'laporan_harian_kasir.*']) ? 'active' : '' }}">
+                    <a data-bs-toggle="collapse" href="#pencatatanMenu"
+                    class="{{ request()->routeIs(['tamu_sales.*', 'pengembangan_usaha.*', 'info-rokok.*', 'kritik-saran.*', 'laporan_harian_kasir.*']) ? '' : 'collapsed' }}"
+                    aria-expanded="{{ request()->routeIs(['tamu_sales.*', 'pengembangan_usaha.*', 'info-rokok.*', 'kritik-saran.*','laporan_harian_kasir.*']) ? 'true' : 'false' }}">
+                        <i class="fas fa-clipboard-list"></i>
+                        <p>Pencatatan</p>
+                        <span class="caret"></span>
+                    </a>
 
         @if (hasRole(['admin']))
             <li
@@ -308,7 +316,15 @@
                             </li>
                         @endif
 
-                        @if (hasRole(['admin']))
+                            @if (hasRole(['admin','kasir']))
+                            <li class="{{ request()->routeIs('laporan_harian_kasir.*') ? 'active' : '' }}">
+                                <a href="{{ route('laporan_harian_kasir.index') }}">
+                                    <span class="sub-item">Laporan Harian Kasir</span>
+                                </a>
+                            </li>
+                            @endif
+
+                            @if(hasRole(['admin']))
                             <li class="{{ request()->routeIs('pengembangan_usaha.*') ? 'active' : '' }}">
                                 <a href="{{ route('pengembangan_usaha.index') }}">
                                     <span class="sub-item">Catatan Pengembangan</span>

@@ -26,6 +26,7 @@ use App\Http\Controllers\DataReturnSupplierController;
 use App\Http\Controllers\DetailPenjualanController;
 use App\Http\Controllers\KritikSaranController;
 use App\Http\Controllers\KtgPembayaranController;
+use App\Http\Controllers\LaporanHarianKasirController;
 use App\Http\Controllers\LaporanLabaRugiController;
 use App\Http\Controllers\LaporanMutasiStokController;
 use App\Http\Controllers\StokController;
@@ -364,5 +365,16 @@ Route::get('/laporan-laba-rugi', [LaporanLabaRugiController::class, 'index'])->n
 Route::get('laporan-laba-rugi/cetak', [LaporanLabaRugiController::class, 'cetak'])->name('laba_rugi.cetak');
 Route::get('/log-activity', [LogActivityController::class, 'index']) ->name('logactivity.index');
 
+// // Route::view('/laporan-harian-kasir', 'content.laporan_harian_kasir.index')->name('laporan_harian_kasir.index');
+// Route::resource('laporan_harian_kasir', LaporanHarianKasirController::class);
+// Route::get('/laporan_harian_kasir/get-data', [LaporanHarianKasirController::class, 'getDataByDate'])
+//     ->name('laporan_harian_kasir.get-data');
 
+Route::get('/laporan_harian_kasir/get-data', [LaporanHarianKasirController::class, 'getDataByDate'])
+    ->name('laporan_harian_kasir.get-data');
+
+    // Gunakan resource dengan only untuk method yang diperlukan
+Route::resource('laporan_harian_kasir', LaporanHarianKasirController::class)->only([
+    'index', 'store'
+]);
 
