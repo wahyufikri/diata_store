@@ -13,9 +13,9 @@
             {{-- =======================
                 NO NOTA & TANGGAL
             ======================= --}}
-            <div class="row">
-                <div class="col-md-4">
-                    <label>No Nota Penjualan <span class="text-danger">*</span></label>
+            <div class="row g-2">
+                <div class="col-lg-6 col-md-6">
+                    <label class="form-label">No Nota Penjualan <span class="text-danger">*</span></label>
                     <select id="no_nota"
                             name="no_nota"
                             class="form-control select2-nota"
@@ -36,8 +36,8 @@
                            value="{{ session('id_penjualan_selected') }}">
                 </div>
 
-                <div class="col-md-4">
-                    <label>Tanggal <span class="text-danger">*</span></label>
+                <div class="col-lg-4 col-md-6">
+                    <label class="form-label">Tanggal <span class="text-danger">*</span></label>
                     <input type="date"
                            name="tanggal"
                            value="{{ date('Y-m-d') }}"
@@ -51,17 +51,17 @@
             {{-- =======================
                 INPUT BARANG
             ======================= --}}
-            <div class="row align-items-end">
-                <div class="col-md-3">
-                    <label>Kode Barang</label>
+            <div class="row g-2 align-items-end">
+                <div class="col-lg-3 col-md-6">
+                    <label class="form-label">Kode Barang</label>
                     <input type="text"
                            id="kode_barang"
                            class="form-control"
                            {{ session('id_penjualan_selected') ? '' : 'disabled' }}>
                 </div>
 
-                <div class="col-md-3">
-                    <label>Nama Barang</label>
+                <div class="col-lg-3 col-md-6">
+                    <label class="form-label">Nama Barang</label>
                     <select id="nama_barang"
                             class="form-control select2-barang"
                             {{ session('id_penjualan_selected') ? '' : 'disabled' }}>
@@ -69,16 +69,16 @@
                     </select>
                 </div>
 
-                <div class="col-md-2">
-                    <label>Qty Jual</label>
+                <div class="col-lg-2 col-md-4">
+                    <label class="form-label">Qty Jual</label>
                     <input type="text"
                            id="qty_jual"
                            class="form-control"
                            readonly>
                 </div>
 
-                <div class="col-md-2">
-                    <label>Qty Return</label>
+                <div class="col-lg-2 col-md-4">
+                    <label class="form-label">Qty Return</label>
                     <input type="number"
                            id="qty"
                            class="form-control"
@@ -86,59 +86,63 @@
                            {{ session('id_penjualan_selected') ? '' : 'disabled' }}>
                 </div>
 
-                <div class="col-md-2 d-flex gap-2">
-                    <button type="button"
-                            id="btnTambah"
-                            class="btn btn-secondary"
-                            {{ session('id_penjualan_selected') ? '' : 'disabled' }}>
-                        Tambah
-                    </button>
+                <div class="col-lg-2 col-md-4">
+                    <div class="d-flex gap-1 flex-wrap">
+                        <button type="button"
+                                id="btnTambah"
+                                class="btn btn-secondary btn-sm flex-fill"
+                                {{ session('id_penjualan_selected') ? '' : 'disabled' }}>
+                            Tambah
+                        </button>
 
-                    <a href="{{ route('return.clearItems') }}"
-                       class="btn btn-warning">
-                        Clear
-                    </a>
+                        <a href="{{ route('return.clearItems') }}"
+                           class="btn btn-warning btn-sm flex-fill">
+                            Clear
+                        </a>
+                    </div>
                 </div>
             </div>
 
             {{-- =======================
-                TABEL RETURN
+                TABEL RETURN (RESPONSIVE WRAPPER)
             ======================= --}}
-            <table class="table table-bordered mt-4">
-                <thead class="table-light">
-                    <tr>
-                        <th>No</th>
-                        <th>Kode</th>
-                        <th>Nama</th>
-                        <th>Qty</th>
-                        <th>Harga Return</th>
-                        <th>Subtotal</th>
-                        <th>Aksi</th>
-                    </tr>
-                </thead>
+            <div class="table-responsive mt-4">
+                <table class="table table-bordered">
+                    <thead class="table-light">
+                        <tr>
+                            <th style="min-width: 50px;">No</th>
+                            <th style="min-width: 100px;">Kode</th>
+                            <th style="min-width: 200px;">Nama</th>
+                            <th style="min-width: 80px;">Qty</th>
+                            <th style="min-width: 120px;">Harga Return</th>
+                            <th style="min-width: 120px;">Subtotal</th>
+                            <th style="min-width: 80px;">Aksi</th>
+                        </tr>
+                    </thead>
 
-                <tbody>
-                @php $total = 0; @endphp
-                @foreach(session('return_items', []) as $i => $item)
-                    @php $total += $item['subtotal']; @endphp
-                    <tr>
-                        <td>{{ $i+1 }}</td>
-                        <td>{{ $item['kode_barang'] }}</td>
-                        <td>{{ $item['nama_barang'] }}</td>
-                        <td>{{ $item['quantity'] }}</td>
-                        <td>Rp {{ number_format($item['harga_jual']) }}</td>
-                        <td>Rp {{ number_format($item['subtotal']) }}</td>
-                        <td>
-                            <a href="{{ route('return.removeItem', $i) }}"
-                                class="btn btn-danger btn-sm"
-                                onclick="confirmDeleteItem(event, this)">
-                                    <i class="fa fa-trash"></i>
-                            </a>
-                        </td>
-                    </tr>
-                @endforeach
-                </tbody>
-            </table>
+                    <tbody>
+                    @php $total = 0; @endphp
+                    @foreach(session('return_items', []) as $i => $item)
+                        @php $total += $item['subtotal']; @endphp
+                        <tr>
+                            <td>{{ $i+1 }}</td>
+                            <td>{{ $item['kode_barang'] }}</td>
+                            <td>{{ $item['nama_barang'] }}</td>
+                            <td>{{ $item['quantity'] }}</td>
+                            <td>Rp {{ number_format($item['harga_jual']) }}</td>
+                            <td>Rp {{ number_format($item['subtotal']) }}</td>
+                            <td>
+                                <a href="{{ route('return.removeItem', $i) }}"
+                                    class="btn btn-danger btn-sm"
+                                    onclick="confirmDeleteItem(event, this)">
+                                        <i class="fa fa-trash"></i>
+                                </a>
+                            </td>
+                        </tr>
+                    @endforeach
+                    </tbody>
+                </table>
+            </div>
 
             <h5 class="mt-3">
                 Total Return : <strong>Rp {{ number_format($total) }}</strong>
@@ -147,7 +151,7 @@
             {{-- =======================
                 ACTION
             ======================= --}}
-            <div class="mt-4 d-flex gap-2">
+            <div class="mt-4 d-flex gap-2 flex-wrap">
                 <button type="submit"
                         class="btn btn-primary"
                         {{ session('id_penjualan_selected') ? '' : 'disabled' }}>
@@ -178,6 +182,41 @@
     .select2-container {
         width: 100% !important;
     }
+
+    /* Pastikan table responsive tidak overflow dari card */
+    .table-responsive {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    /* Pastikan form tidak overflow */
+    .card-body {
+        overflow-x: hidden;
+    }
+
+    /* Pastikan row tidak melebihi lebar card */
+    .row {
+        margin-left: 0;
+        margin-right: 0;
+    }
+
+    /* Optional: Styling untuk button group agar lebih rapi di mobile */
+    @media (max-width: 768px) {
+        .d-flex.gap-2.flex-wrap {
+            gap: 0.5rem !important;
+        }
+
+        .d-flex.gap-2.flex-wrap > * {
+            min-width: auto;
+        }
+    }
+
+    @media (max-width: 576px) {
+        .btn-sm {
+            font-size: 0.875rem;
+            padding: 0.25rem 0.5rem;
+        }
+    }
 </style>
 @endpush
 
@@ -191,6 +230,8 @@ $(document).ready(function() {
 
     $('.select2-nota').select2({
         theme: 'bootstrap-5',
+        width: '100%',
+        dropdownParent: $('.card-body'),
         ajax: {
             url: "{{ route('return.searchNota') }}",
             dataType: 'json',
@@ -236,6 +277,8 @@ $(document).ready(function() {
 
         $('.select2-barang').select2({
             theme: 'bootstrap-5',
+            width: '100%',
+            dropdownParent: $('.card-body'),
             ajax: {
                 url: "{{ route('return.searchBarangFromPenjualan') }}",
                 dataType: 'json',
