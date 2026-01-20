@@ -188,7 +188,7 @@ class PembelianController extends Controller
                     'qty'          => (int) $item['qty'],
                     'harga_beli'   => (float) $item['harga_beli'],
                     'diskon'       => (float) ($item['diskon'] ?? 0),
-                    'sub_total'    => (float) $item['sub    _total'],
+                    'sub_total'    => (float) $item['sub_total'],
                 ]);
 
                 // ✅ REVISI: update harga beli barang dari transaksi pembelian

@@ -276,6 +276,62 @@
         });
     </script>
 
+    <script>
+async function loadLowStockNotif() {
+    // ambil count
+    const countRes = await fetch('/notif/low-stock/count');
+    const countData = await countRes.json();
+
+    const badge = document.getElementById('notifBadge');
+    const title = document.getElementById('notifTitle');
+
+    if (countData.count > 0) {
+        badge.textContent = countData.count;
+        badge.style.display = 'inline-block';
+        title.textContent = `Stok Menipis (${countData.count})`;
+    } else {
+        badge.style.display = 'none';
+        title.textContent = 'Stok Menipis';
+    }
+
+    // ambil list
+    const listRes = await fetch('/notif/low-stock/list');
+    const items = await listRes.json();
+
+    const list = document.getElementById('notifList');
+
+    if (items.length === 0) {
+        list.innerHTML = `
+            <div class="text-center text-muted py-3">
+                Tidak ada stok menipis
+            </div>
+        `;
+        return;
+    }
+
+    list.innerHTML = items.map(item => `
+        <a href="/barang/${item.id_barang}">
+            <div class="notif-icon notif-danger">
+                <i class="fa fa-box"></i>
+            </div>
+            <div class="notif-content">
+                <span class="block">
+                    ${item.nama_barang}
+                </span>
+                <span class="time">
+                    Stok ${item.stok_sekarang} / Min ${item.minimum_stok}
+                </span>
+            </div>
+        </a>
+    `).join('');
+}
+
+// load awal + refresh tiap 15 detik
+loadLowStockNotif();
+setInterval(loadLowStockNotif, 15000);
+</script>
+
+
     @stack('script')
 
     @stack('custom-js')
