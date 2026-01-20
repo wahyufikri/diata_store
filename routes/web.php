@@ -45,6 +45,8 @@ use App\Http\Controllers\LaporanPenjualanController;
 use App\Http\Controllers\LogActivityController;
 use App\Http\Controllers\LogStokController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\NotifikasiController;
+
 
 // ==================== PUBLIC ROUTES ====================
 Route::get('/login', [LoginController::class, 'login'])->name('login');
@@ -378,4 +380,9 @@ Route::get('/laporan_harian_kasir/get-data', [LaporanHarianKasirController::clas
 Route::resource('laporan_harian_kasir', LaporanHarianKasirController::class)->only([
     'index', 'store'
 ]);
+
+// notif
+Route::get('/notif/low-stock/count', [NotifikasiController::class, 'countLowStock']);
+Route::get('/notif/low-stock/list',  [NotifikasiController::class, 'listLowStock']);
+
 

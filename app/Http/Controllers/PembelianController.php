@@ -27,8 +27,12 @@ class PembelianController extends Controller
         return 'Halaman detail pembelian ID: ' . $id;
     }
 
-    public function create()
+    public function create(Request $request)
     {
+        if ($request->get('mode') !== 'continue') {
+        session()->forget('pembelian_id_supplier');
+        session()->forget('cart_pembelian'); 
+        }
         $suppliers = Suplier::all();
         $cart = session()->get('cart_pembelian', []);
         $noNota = 'PB-' . now()->format('Ymd-His');
@@ -103,8 +107,9 @@ class PembelianController extends Controller
 
         session()->put('cart_pembelian', $cart);
 
-        return redirect()->route('pembelian.create')
-            ->with('success', 'Item ditambahkan.');
+        return redirect()->route('pembelian.create', ['mode' => 'continue'])
+        ->with('success', 'Item ditambahkan.');
+
     }
 
 
@@ -125,6 +130,8 @@ class PembelianController extends Controller
     public function cartClear()
     {
         session()->forget('cart_pembelian');
+        session()->forget('pembelian_id_supplier');
+
         return redirect()->back()->with('success', 'Keranjang dikosongkan.');
     }
 
@@ -188,7 +195,7 @@ class PembelianController extends Controller
                     'qty'          => (int) $item['qty'],
                     'harga_beli'   => (float) $item['harga_beli'],
                     'diskon'       => (float) ($item['diskon'] ?? 0),
-                    'sub_total'    => (float) $item['sub    _total'],
+                    'sub_total'    => (float) $item['sub_total'],
                 ]);
 
                 // ✅ REVISI: update harga beli barang dari transaksi pembelian
@@ -233,6 +240,8 @@ class PembelianController extends Controller
         });
 
         session()->forget('cart_pembelian');
+        session()->forget('pembelian_id_supplier'); 
+
 
         return redirect()->route('pembelian.index')
             ->with('success', 'Transaksi pembelian berhasil disimpan.');
@@ -319,13 +328,18 @@ class PembelianController extends Controller
         return response()->json(['ok' => true, 'data' => $data]);
     }
 
+
     public function setSupplierSession(Request $request)
     {
         $request->validate([
-            'id_supplier' => 'nullable'
+            'id_supplier' => 'nullable|exists:supliers,id_supplier',
         ]);
 
-        session(['pembelian_id_supplier' => $request->id_supplier]);
+        if ($request->filled('id_supplier')) {
+            session(['pembelian_id_supplier' => $request->id_supplier]);
+        } else {
+            session()->forget('pembelian_id_supplier');
+        }
 
         return response()->json(['ok' => true]);
     }

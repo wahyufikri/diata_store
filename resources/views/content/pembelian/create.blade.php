@@ -21,12 +21,12 @@
 
       <div class="card-body">
 
-        @if(session('success'))
+        {{-- @if(session('success'))
           <div class="alert alert-success">{{ session('success') }}</div>
         @endif
         @if(session('error'))
           <div class="alert alert-danger">{{ session('error') }}</div>
-        @endif
+        @endif --}}
 
         <div class="row">
           <div class="col-md-4">
@@ -47,6 +47,9 @@
                 <label>
                   Supplier <span class="text-danger">*</span>
                 </label>
+                @php
+                  $selectedSupplier = old('id_supplier', session('pembelian_id_supplier'));
+                @endphp
 
                 <select name="id_supplier"
                         class="form-control @error('id_supplier') is-invalid @enderror"
@@ -55,11 +58,12 @@
                   <option value="">-- pilih supplier --</option>
                   @foreach($suppliers as $s)
                     <option value="{{ $s->id_supplier }}"
-                      {{ old('id_supplier') == $s->id_supplier ? 'selected' : '' }}>
+                      {{ (string)$selectedSupplier === (string)$s->id_supplier ? 'selected' : '' }}>
                       {{ $s->nama_supplier }}
                     </option>
                   @endforeach
                 </select>
+
             </div>
 
           </div>
@@ -136,7 +140,7 @@
             <div class="col-md-4">
               <div class="form-group">
                 <label>Diskon Item (%)</label>
-                <input type="number" name="diskon" class="form-control" min="0" max="100" value="0">
+                <input type="number" name="diskon" class="form-control js-zeroable" min="0" max="100" value="0">
               </div>
             </div>
           </div>
@@ -230,15 +234,16 @@
             <div class="col-md-3">
               <div class="form-group">
                 <label>Diskon Global (%)</label>
-                <input type="number" name="diskon_global" id="diskon_global" class="form-control" min="0" max="100" value="0">
+                <input type="number" name="diskon_global" id="diskon_global"
+                  class="form-control js-zeroable" min="0" max="100" value="0">
               </div>
             </div>
 
             <div class="col-md-3">
               <div class="form-group">
                 <label>PPN (%)</label>
-                <input type="number" name="ppn_global" id="ppn_global" class="form-control" min="0" max="100" value="0">
-              </div>
+                <input type="number" name="ppn_global" id="ppn_global"
+                      class="form-control js-zeroable" min="0" max="100" value="0">              </div>
             </div>
 
             <div class="col-md-3">
@@ -258,7 +263,8 @@
                 <label>Bayar</label>
                 <div class="input-group">
                   <span class="input-group-text">Rp</span>
-                  <input type="number" name="bayar_awal" id="bayar_awal" class="form-control" min="0" value="0">
+                  <input type="number" name="bayar_awal" id="bayar_awal"
+                        class="form-control js-zeroable" min="0" value="0">
                 </div>
                 <small class="form-text text-muted">Tidak boleh melebihi total tagihan.</small>
               </div>
@@ -438,7 +444,25 @@
       body: JSON.stringify({ id_supplier: supplierSelect.value })
     });
   });
+
+
+
+document.addEventListener('DOMContentLoaded', () => {
+  document.querySelectorAll('input.js-zeroable').forEach((el) => {
+    el.addEventListener('focus', () => {
+      if (el.value === '0') el.value = '';
+    });
+
+    el.addEventListener('blur', () => {
+      if (el.value.trim() === '') el.value = '0';
+    });
+  });
+});
 </script>
+
+
+
+
 @endsection
 
 
