@@ -5,22 +5,6 @@
 @section('content')
     <h1>Kategori Barang</h1>
 
-    {{-- ALERT SUCCESS --}}
-    @if (session('success'))
-        <div class="alert alert-success alert-dismissible fade show" role="alert">
-            {{ session('success') }}
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-        </div>
-    @endif
-
-    {{-- ALERT ERROR --}}
-    @if (session('error'))
-        <div class="alert alert-error alert-dismissible fade show" role="alert">
-            {{ session('error') }}
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-        </div>
-    @endif
-
     {{-- TABLE --}}
     <div class="card">
         <div class="card-header d-flex justify-content-between align-items-center">
@@ -51,8 +35,16 @@
 @push('custom-js')
 
     {{-- SweetAlert --}}
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-
+   
+<script>
+        setTimeout(() => {
+            const alert = document.querySelector('.alert');
+            if (alert) {
+                alert.classList.remove('show');
+                alert.classList.add('fade');
+            }
+        }, 3000);
+    </script>
     {{-- Delete Confirmation --}}
     <script>
         function confirmDelete(button) {
@@ -76,15 +68,7 @@
     </script>
 
     {{-- Auto hide alert --}}
-    <script>
-        setTimeout(() => {
-            const alert = document.querySelector('.alert');
-            if (alert) {
-                alert.classList.remove('show');
-                alert.classList.add('fade');
-            }
-        }, 3000);
-    </script>
+
 
     {{-- DataTable --}}
     <script>
