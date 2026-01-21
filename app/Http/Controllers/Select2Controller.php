@@ -21,29 +21,24 @@ class Select2Controller extends Controller
 
         $rows = Barang::query()
             ->leftJoin('stok', 'stok.id_barang', '=', 'barang.id_barang')
-            ->select(
-                'barang.id_barang',
-                'barang.kode_barang',
-                'barang.nama_barang',
-                'barang.harga_jual',
-                'barang.harga_grosir',
-                DB::raw('COALESCE(stok.jumlah_stok, 0) as jumlah_stok')
-            )
+            ->select('barang.id_barang', 'barang.kode_barang', 'barang.nama_barang', 'barang.harga_jual', 'barang.harga_grosir', DB::raw('COALESCE(stok.jumlah_stok, 0) as jumlah_stok'))
             ->when($q !== '', fn($qr) => $qr->where('barang.kode_barang', 'like', "%{$q}%"))
             ->orderBy('barang.kode_barang')
             ->limit(20)
             ->get();
 
         return response()->json([
-            'results' => $rows->map(fn($b) => [
-                'id'         => $b->id_barang,
-                'text'       => $b->kode_barang,
-                'kode_barang'=> $b->kode_barang,
-                'nama_barang'=> $b->nama_barang,
-                'harga_jual' => (int) $b->harga_jual,
-                'harga_grosir'=> (int) ($b->harga_grosir),
-                'stok'       => (int) $b->jumlah_stok,
-            ])
+            'results' => $rows->map(
+                fn($b) => [
+                    'id' => $b->id_barang,
+                    'text' => $b->kode_barang,
+                    'kode_barang' => $b->kode_barang,
+                    'nama_barang' => $b->nama_barang,
+                    'harga_jual' => (int) $b->harga_jual,
+                    'harga_grosir' => (int) $b->harga_grosir,
+                    'stok' => (int) $b->jumlah_stok,
+                ],
+            ),
         ]);
     }
 
@@ -53,29 +48,24 @@ class Select2Controller extends Controller
 
         $rows = Barang::query()
             ->leftJoin('stok', 'stok.id_barang', '=', 'barang.id_barang')
-            ->select(
-                'barang.id_barang',
-                'barang.kode_barang',
-                'barang.nama_barang',
-                'barang.harga_jual',
-                'barang.harga_grosir',
-                DB::raw('COALESCE(stok.jumlah_stok, 0) as jumlah_stok')
-            )
+            ->select('barang.id_barang', 'barang.kode_barang', 'barang.nama_barang', 'barang.harga_jual', 'barang.harga_grosir', DB::raw('COALESCE(stok.jumlah_stok, 0) as jumlah_stok'))
             ->when($q !== '', fn($qr) => $qr->where('barang.nama_barang', 'like', "%{$q}%"))
             ->orderBy('barang.nama_barang')
             ->limit(20)
             ->get();
 
         return response()->json([
-            'results' => $rows->map(fn($b) => [
-                'id'         => $b->id_barang,
-                'text'       => $b->nama_barang,
-                'kode_barang'=> $b->kode_barang,
-                'nama_barang'=> $b->nama_barang,
-                'harga_jual' => (int) $b->harga_jual,
-                'harga_grosir'=> (int) ($b->harga_grosir),
-                'stok'       => (int) $b->jumlah_stok,
-            ])
+            'results' => $rows->map(
+                fn($b) => [
+                    'id' => $b->id_barang,
+                    'text' => $b->nama_barang,
+                    'kode_barang' => $b->kode_barang,
+                    'nama_barang' => $b->nama_barang,
+                    'harga_jual' => (int) $b->harga_jual,
+                    'harga_grosir' => (int) $b->harga_grosir,
+                    'stok' => (int) $b->jumlah_stok,
+                ],
+            ),
         ]);
     }
     public function member(Request $request)
@@ -89,14 +79,15 @@ class Select2Controller extends Controller
         if ($q !== '') {
             $query->where(function ($w) use ($q) {
                 $w->where('nama_lengkap', 'like', "%{$q}%")
-                  ->orWhere('no_telp', 'like', "%{$q}%")
-                  ->orWhere('kode_member', 'like', "%{$q}%");
+                    ->orWhere('no_telp', 'like', "%{$q}%")
+                    ->orWhere('kode_member', 'like', "%{$q}%");
             });
         }
 
         $total = (clone $query)->count();
 
-        $rows = $query->orderBy('nama_lengkap')
+        $rows = $query
+            ->orderBy('nama_lengkap')
             ->skip(($page - 1) * $perPage)
             ->take($perPage)
             ->get(['id_member', 'nama_lengkap', 'no_telp', 'poin']);
@@ -114,12 +105,36 @@ class Select2Controller extends Controller
 
         return response()->json([
             'results' => $results,
-            'pagination' => ['more' => ($page * $perPage) < $total],
+            'pagination' => ['more' => $page * $perPage < $total],
         ]);
     }
 
     public function pembayaran(Request $request)
     {
+        // 🔹 kalau ada id → lookup by ID (khusus default)
+        if ($request->filled('id')) {
+            $p = KtgPembayaran::select('id_ktg_pembayaran', 'nama_pembayaran', 'keterangan')->where('id_ktg_pembayaran', $request->id)->first();
+
+            if (!$p) {
+                return response()->json(['results' => []]);
+            }
+
+            $text = $p->nama_pembayaran;
+            if (!empty($p->keterangan)) {
+                $text .= " - {$p->keterangan}";
+            }
+
+            return response()->json([
+                'results' => [
+                    [
+                        'id' => $p->id_ktg_pembayaran,
+                        'text' => $text,
+                    ],
+                ],
+            ]);
+        }
+
+        // 🔹 behaviour lama (search)
         $q = trim((string) $request->get('q', ''));
         $page = max(1, (int) $request->get('page', 1));
         $perPage = 10;
@@ -128,31 +143,32 @@ class Select2Controller extends Controller
 
         if ($q !== '') {
             $query->where(function ($w) use ($q) {
-                $w->where('nama_pembayaran', 'like', "%{$q}%")
-                  ->orWhere('keterangan', 'like', "%{$q}%");
+                $w->where('nama_pembayaran', 'like', "%{$q}%")->orWhere('keterangan', 'like', "%{$q}%");
             });
         }
 
         $total = (clone $query)->count();
 
-        $rows = $query->orderBy('nama_pembayaran')
+        $rows = $query
+            ->orderBy('nama_pembayaran')
             ->skip(($page - 1) * $perPage)
             ->take($perPage)
             ->get(['id_ktg_pembayaran', 'nama_pembayaran', 'keterangan']);
 
         $results = $rows->map(function ($p) {
             $text = $p->nama_pembayaran;
-            if (!empty($p->keterangan)) $text .= " - {$p->keterangan}";
+            if (!empty($p->keterangan)) {
+                $text .= " - {$p->keterangan}";
+            }
             return [
                 'id' => $p->id_ktg_pembayaran,
                 'text' => $text,
-                'nama_pembayaran' => $p->nama_pembayaran,
             ];
         });
 
         return response()->json([
             'results' => $results,
-            'pagination' => ['more' => ($page * $perPage) < $total],
+            'pagination' => ['more' => $page * $perPage < $total],
         ]);
     }
 
@@ -233,41 +249,43 @@ class Select2Controller extends Controller
     //end select2 untuk halaman tambah barang
 
     public function kasir(Request $request)
-{
-    $term = $request->get('q');
-    $page = (int) $request->get('page', 1);
-    $perPage = 10;
+    {
+        $term = $request->get('q');
+        $page = (int) $request->get('page', 1);
+        $perPage = 10;
 
-    $query = User::query()
-        ->whereHas('detailUser', function ($q) {
-            $q->where('role', 'kasir');
-        })
-        ->with('detailUser')
-        ->orderBy('name');
+        $query = User::query()
+            ->whereHas('detailUser', function ($q) {
+                $q->where('role', 'kasir');
+            })
+            ->with('detailUser')
+            ->orderBy('name');
 
-    if ($term) {
-        $query->where(function ($q) use ($term) {
-            $q->where('name', 'like', "%{$term}%")
-              ->orWhereHas('detailUser', function ($dq) use ($term) {
-                  $dq->where('nama_lengkap', 'like', "%{$term}%");
-              });
-        });
+        if ($term) {
+            $query->where(function ($q) use ($term) {
+                $q->where('name', 'like', "%{$term}%")->orWhereHas('detailUser', function ($dq) use ($term) {
+                    $dq->where('nama_lengkap', 'like', "%{$term}%");
+                });
+            });
+        }
+
+        $paginator = $query->paginate($perPage, ['*'], 'page', $page);
+
+        $results = $paginator
+            ->getCollection()
+            ->map(function ($u) {
+                return [
+                    'id' => $u->id,
+                    'text' => $u->detailUser->nama_lengkap ?? $u->name,
+                ];
+            })
+            ->values();
+
+        return response()->json([
+            'results' => $results,
+            'pagination' => [
+                'more' => $paginator->hasMorePages(),
+            ],
+        ]);
     }
-
-    $paginator = $query->paginate($perPage, ['*'], 'page', $page);
-
-    $results = $paginator->getCollection()->map(function ($u) {
-        return [
-            'id' => $u->id,
-            'text' => $u->detailUser->nama_lengkap ?? $u->name,
-        ];
-    })->values();
-
-    return response()->json([
-        'results' => $results,
-        'pagination' => [
-            'more' => $paginator->hasMorePages(),
-        ],
-    ]);
-}
 }
