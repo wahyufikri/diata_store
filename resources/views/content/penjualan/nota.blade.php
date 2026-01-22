@@ -106,6 +106,7 @@
 
     <table>
         <tr>
+            <td><strong>Nama Barang</strong></td>
             <td class="center" colspan="2"><strong>Qty</strong></td>
             <td class="center"><strong>Harga</strong></td>
             <td class="center"><strong>Disc</strong></td>
@@ -141,8 +142,6 @@
 
             <tr>
                 <td colspan="5">{{ \Illuminate\Support\Str::limit($nama, 40) }}</td>
-            </tr>
-            <tr>
                 <td class="center" style="width:35px;">{{ $qty }}</td>
                 <td class="center" style="width:10px;">X</td>
                 <td class="right" style="width:90px;">{{ number_format($harga, 0, ',', '.') }}</td>
@@ -202,9 +201,9 @@
         });
 
         // OPTIONAL: setelah print, balik ke kasir
-        window.addEventListener('afterprint', () => {
-            window.location.href = @json(route('penjualan.create'));
-        });
+        // window.addEventListener('afterprint', () => {
+        //     window.location.href = @json(route('penjualan.create'));
+        // });
     </script>
 </body>
 

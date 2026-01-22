@@ -415,10 +415,12 @@
                 </a>
             </li>
             <li class="nav-item {{ request()->routeIs('backup.*') ? 'active' : '' }}">
-                <a href="/backup"><i class="fas fa-user"></i>
-                    <p>Backup</p>
-                </a>
-            </li>
+    <a href="/backup" target="_blank" rel="noopener noreferrer">
+        <i class="fas fa-database"></i>
+        <p>Backup</p>
+    </a>
+</li>
+
         @endif
 
         </ul>
