@@ -359,7 +359,7 @@
                                     <span class="sub-item">Info Rokok</span>
                                 </a>
                             </li>
-                            
+
                         @endif
 
                         @if (hasRole(['admin', 'kasir']))
@@ -412,6 +412,11 @@
             <li class="nav-item {{ request()->routeIs('logactivities.*') ? 'active' : '' }}">
                 <a href="/log-activity"><i class="fas fa-user"></i>
                     <p>Log Activities</p>
+                </a>
+            </li>
+            <li class="nav-item {{ request()->routeIs('backup.*') ? 'active' : '' }}">
+                <a href="/backup"><i class="fas fa-user"></i>
+                    <p>Backup</p>
                 </a>
             </li>
         @endif

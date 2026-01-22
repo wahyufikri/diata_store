@@ -1,4 +1,6 @@
 <?php
+
+use App\Http\Controllers\BackupController;
 use App\Http\Controllers\LoginController;
 use App\Http\Controllers\PengembanganUsahaController;
 use App\Http\Controllers\SettingController;
@@ -384,5 +386,8 @@ Route::resource('laporan_harian_kasir', LaporanHarianKasirController::class)->on
 // notif
 Route::get('/notif/low-stock/count', [NotifikasiController::class, 'countLowStock']);
 Route::get('/notif/low-stock/list',  [NotifikasiController::class, 'listLowStock']);
+
+Route::get('/backup', [BackupController::class, 'index'])->name('backup.index');
+Route::post('/backup/process', [BackupController::class, 'backup'])->name('backup.process');
 
 
