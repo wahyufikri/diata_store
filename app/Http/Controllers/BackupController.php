@@ -13,12 +13,12 @@ class BackupController extends Controller
         return view('content.backup.index');
     }
 
-   public function backup()
+  public function backup()
 {
-    $dbHost = env('DB_HOST');
-    $dbUser = env('DB_USERNAME');
-    $dbPass = env('DB_PASSWORD');
-    $dbName = env('DB_DATABASE');
+    $dbHost = config('database.connections.mysql.host');
+    $dbUser = config('database.connections.mysql.username');
+    $dbPass = config('database.connections.mysql.password');
+    $dbName = config('database.connections.mysql.database');
 
     $fileName = 'backup_' . date('Y-m-d_H-i-s') . '.sql';
     $backupPath = storage_path('app/backup');
@@ -27,24 +27,40 @@ class BackupController extends Controller
         mkdir($backupPath, 0777, true);
     }
 
-    $mysqldump = '"C:\xampp\mysql\bin\mysqldump.exe"';
+    $possiblePaths = [
+        'C:\xampp\mysql\bin\mysqldump.exe',
+        'C:\laragon\bin\mysql\mysql-8.0.30-winx64\bin\mysqldump.exe',
+        'C:\Program Files\MySQL\MySQL Server 8.0\bin\mysqldump.exe'
+    ];
+
+    $mysqldump = null;
+    foreach ($possiblePaths as $path) {
+        if (file_exists($path)) {
+            $mysqldump = "\"$path\"";
+            break;
+        }
+    }
+
+    if (!$mysqldump) {
+        $mysqldump = 'mysqldump';
+    }
 
     $command = "$mysqldump -h $dbHost -u $dbUser";
-
-    if (!empty($dbPass)) {
+    if ($dbPass) {
         $command .= " -p$dbPass";
     }
-
     $command .= " $dbName > \"$backupPath\\$fileName\"";
 
-    exec($command, $output, $returnVar);
+    exec($command, $output, $status);
 
-    if ($returnVar !== 0) {
-        return back()->with('error', 'Backup database gagal!');
+    if ($status !== 0) {
+        return back()->with('error', 'Backup gagal di server ini');
     }
+
     return response()->download(
         $backupPath . '\\' . $fileName
-    )->deleteFileAfterSend(false);
+    );
 }
+
 
 }
