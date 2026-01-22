@@ -777,6 +777,8 @@
                 $('#member_text').val('Umum');
             });
 
+            const DEFAULT_PEMBAYARAN_ID = 1;
+
             $('#id_ktg_pembayaran').select2({
                 width: '100%',
                 placeholder: $('#id_ktg_pembayaran').data('placeholder'),
@@ -789,12 +791,24 @@
                         q: params.term,
                         page: params.page || 1
                     }),
-                    processResults: (data, params) => {
-                        params.page = params.page || 1;
-                        return data;
-                    }
+                    processResults: data => data
                 }
             });
+
+            // ✅ ambil text dari DB via endpoint yang sama
+            if (DEFAULT_PEMBAYARAN_ID) {
+                $.get(SELECT2.pembayaran, {
+                        id: DEFAULT_PEMBAYARAN_ID
+                    })
+                    .done(function(res) {
+                        if (res.results && res.results.length) {
+                            const d = res.results[0];
+                            const opt = new Option(d.text, d.id, true, true);
+                            $('#id_ktg_pembayaran').append(opt).trigger('change');
+                        }
+                    });
+            }
+
         }
 
         function clearInputItem() {
