@@ -12,11 +12,11 @@ namespace App\Models {
      * @property float|null $diskon
      * @property float $harga_grosir
      * @property float $persentase_keuntungan
-     * @property mixed $id_kategori_penjualan
+     * @property int|null $id_kategori_penjualan
      * @property float $harga_jual
      * @property float $harga_beli
-     * @property mixed $id_satuan
-     * @property mixed $id_kategori_barang
+     * @property int|null $id_satuan
+     * @property int|null $id_kategori_barang
      * @property string $nama_barang
      * @property string $kode_barang
      * @property int $id_barang
@@ -173,9 +173,6 @@ namespace App\Models {
      * @method static mixed havingNotNull($columns, $boolean)
      * @method static mixed orHavingNotNull($column)
      * @method static mixed havingBetween($column, iterable $values, $boolean, $not)
-     * @method static mixed havingNotBetween($column, iterable $values, $boolean)
-     * @method static mixed orHavingBetween($column, iterable $values)
-     * @method static mixed orHavingNotBetween($column, iterable $values)
      * @method static mixed havingRaw($sql, array $bindings, $boolean)
      * @method static mixed orHavingRaw($sql, array $bindings)
      * @method static mixed orderBy($column, $direction)
@@ -492,9 +489,6 @@ namespace App\Models {
      * @method static mixed havingNotNull($columns, $boolean)
      * @method static mixed orHavingNotNull($column)
      * @method static mixed havingBetween($column, iterable $values, $boolean, $not)
-     * @method static mixed havingNotBetween($column, iterable $values, $boolean)
-     * @method static mixed orHavingBetween($column, iterable $values)
-     * @method static mixed orHavingNotBetween($column, iterable $values)
      * @method static mixed havingRaw($sql, array $bindings, $boolean)
      * @method static mixed orHavingRaw($sql, array $bindings)
      * @method static mixed orderBy($column, $direction)
@@ -672,7 +666,7 @@ namespace App\Models {
      * @property string|null $keterangan
      * @property float $jumlah_bayar
      * @property string $tanggal_bayar
-     * @property mixed $id_pembelian
+     * @property int $id_pembelian
      * @property int $id_cicilan
      * @property-read \App\Models\Pembelian $pembelian
      * @property-read \App\Models\KasKeluar $kasKeluar
@@ -814,9 +808,6 @@ namespace App\Models {
      * @method static mixed havingNotNull($columns, $boolean)
      * @method static mixed orHavingNotNull($column)
      * @method static mixed havingBetween($column, iterable $values, $boolean, $not)
-     * @method static mixed havingNotBetween($column, iterable $values, $boolean)
-     * @method static mixed orHavingBetween($column, iterable $values)
-     * @method static mixed orHavingNotBetween($column, iterable $values)
      * @method static mixed havingRaw($sql, array $bindings, $boolean)
      * @method static mixed orHavingRaw($sql, array $bindings)
      * @method static mixed orderBy($column, $direction)
@@ -989,21 +980,7 @@ namespace App\Models {
     /**
      * App\Models\CicilanPenjualan
      *
-     * @property \Illuminate\Support\Carbon|null $updated_at
-     * @property \Illuminate\Support\Carbon|null $created_at
-     * @property string|null $keterangan
-     * @property float $jumlah_bayar
-     * @property \Illuminate\Support\Carbon $tanggal_bayar
-     * @property mixed $id_penjualan
-     * @property int $id
      * @property-read \App\Models\Penjualan $penjualan
-     * @method static \Illuminate\Database\Eloquent\Builder<CicilanPenjualan>|CicilanPenjualan whereId($value)
-     * @method static \Illuminate\Database\Eloquent\Builder<CicilanPenjualan>|CicilanPenjualan whereIdPenjualan($value)
-     * @method static \Illuminate\Database\Eloquent\Builder<CicilanPenjualan>|CicilanPenjualan whereTanggalBayar($value)
-     * @method static \Illuminate\Database\Eloquent\Builder<CicilanPenjualan>|CicilanPenjualan whereJumlahBayar($value)
-     * @method static \Illuminate\Database\Eloquent\Builder<CicilanPenjualan>|CicilanPenjualan whereKeterangan($value)
-     * @method static \Illuminate\Database\Eloquent\Builder<CicilanPenjualan>|CicilanPenjualan whereCreatedAt($value)
-     * @method static \Illuminate\Database\Eloquent\Builder<CicilanPenjualan>|CicilanPenjualan whereUpdatedAt($value)
      * @method static \Illuminate\Database\Eloquent\Builder<CicilanPenjualan>|CicilanPenjualan newModelQuery()
      * @method static \Illuminate\Database\Eloquent\Builder<CicilanPenjualan>|CicilanPenjualan newQuery()
      * @method static \Illuminate\Database\Eloquent\Builder<CicilanPenjualan>|CicilanPenjualan query()
@@ -1135,9 +1112,6 @@ namespace App\Models {
      * @method static mixed havingNotNull($columns, $boolean)
      * @method static mixed orHavingNotNull($column)
      * @method static mixed havingBetween($column, iterable $values, $boolean, $not)
-     * @method static mixed havingNotBetween($column, iterable $values, $boolean)
-     * @method static mixed orHavingBetween($column, iterable $values)
-     * @method static mixed orHavingNotBetween($column, iterable $values)
      * @method static mixed havingRaw($sql, array $bindings, $boolean)
      * @method static mixed orHavingRaw($sql, array $bindings)
      * @method static mixed orderBy($column, $direction)
@@ -1310,21 +1284,7 @@ namespace App\Models {
     /**
      * App\Models\CttKehadiran
      *
-     * @property \Illuminate\Support\Carbon|null $updated_at
-     * @property \Illuminate\Support\Carbon|null $created_at
-     * @property string|null $keterangan
-     * @property mixed $status
-     * @property \Illuminate\Support\Carbon $tanggal
-     * @property mixed $id_user
-     * @property int $id_kehadiran
      * @property-read \App\Models\User $user
-     * @method static \Illuminate\Database\Eloquent\Builder<CttKehadiran>|CttKehadiran whereIdKehadiran($value)
-     * @method static \Illuminate\Database\Eloquent\Builder<CttKehadiran>|CttKehadiran whereIdUser($value)
-     * @method static \Illuminate\Database\Eloquent\Builder<CttKehadiran>|CttKehadiran whereTanggal($value)
-     * @method static \Illuminate\Database\Eloquent\Builder<CttKehadiran>|CttKehadiran whereStatus($value)
-     * @method static \Illuminate\Database\Eloquent\Builder<CttKehadiran>|CttKehadiran whereKeterangan($value)
-     * @method static \Illuminate\Database\Eloquent\Builder<CttKehadiran>|CttKehadiran whereCreatedAt($value)
-     * @method static \Illuminate\Database\Eloquent\Builder<CttKehadiran>|CttKehadiran whereUpdatedAt($value)
      * @method static \Illuminate\Database\Eloquent\Builder<CttKehadiran>|CttKehadiran newModelQuery()
      * @method static \Illuminate\Database\Eloquent\Builder<CttKehadiran>|CttKehadiran newQuery()
      * @method static \Illuminate\Database\Eloquent\Builder<CttKehadiran>|CttKehadiran query()
@@ -1456,9 +1416,6 @@ namespace App\Models {
      * @method static mixed havingNotNull($columns, $boolean)
      * @method static mixed orHavingNotNull($column)
      * @method static mixed havingBetween($column, iterable $values, $boolean, $not)
-     * @method static mixed havingNotBetween($column, iterable $values, $boolean)
-     * @method static mixed orHavingBetween($column, iterable $values)
-     * @method static mixed orHavingNotBetween($column, iterable $values)
      * @method static mixed havingRaw($sql, array $bindings, $boolean)
      * @method static mixed orHavingRaw($sql, array $bindings)
      * @method static mixed orderBy($column, $direction)
@@ -1634,7 +1591,7 @@ namespace App\Models {
      * @property \Illuminate\Support\Carbon|null $updated_at
      * @property \Illuminate\Support\Carbon|null $created_at
      * @property string $tanggal_daftar
-     * @property mixed $poin
+     * @property int|null $poin
      * @property mixed $jenis_kelamin
      * @property string $no_telp
      * @property string $nama_lengkap
@@ -1780,9 +1737,6 @@ namespace App\Models {
      * @method static mixed havingNotNull($columns, $boolean)
      * @method static mixed orHavingNotNull($column)
      * @method static mixed havingBetween($column, iterable $values, $boolean, $not)
-     * @method static mixed havingNotBetween($column, iterable $values, $boolean)
-     * @method static mixed orHavingBetween($column, iterable $values)
-     * @method static mixed orHavingNotBetween($column, iterable $values)
      * @method static mixed havingRaw($sql, array $bindings, $boolean)
      * @method static mixed orHavingRaw($sql, array $bindings)
      * @method static mixed orderBy($column, $direction)
@@ -1960,9 +1914,9 @@ namespace App\Models {
      * @property float $subtotal
      * @property float $harga_jual
      * @property float $harga_satuan
-     * @property mixed $quantity
-     * @property mixed $id_barang
-     * @property mixed $id_return_customer
+     * @property int $quantity
+     * @property int $id_barang
+     * @property int $id_return_customer
      * @property int $id_dtl_return_customer
      * @method static \Illuminate\Database\Eloquent\Builder<DataReturnCustomers>|DataReturnCustomers whereIdDtlReturnCustomer($value)
      * @method static \Illuminate\Database\Eloquent\Builder<DataReturnCustomers>|DataReturnCustomers whereIdReturnCustomer($value)
@@ -2104,9 +2058,6 @@ namespace App\Models {
      * @method static mixed havingNotNull($columns, $boolean)
      * @method static mixed orHavingNotNull($column)
      * @method static mixed havingBetween($column, iterable $values, $boolean, $not)
-     * @method static mixed havingNotBetween($column, iterable $values, $boolean)
-     * @method static mixed orHavingBetween($column, iterable $values)
-     * @method static mixed orHavingNotBetween($column, iterable $values)
      * @method static mixed havingRaw($sql, array $bindings, $boolean)
      * @method static mixed orHavingRaw($sql, array $bindings)
      * @method static mixed orderBy($column, $direction)
@@ -2424,9 +2375,6 @@ namespace App\Models {
      * @method static mixed havingNotNull($columns, $boolean)
      * @method static mixed orHavingNotNull($column)
      * @method static mixed havingBetween($column, iterable $values, $boolean, $not)
-     * @method static mixed havingNotBetween($column, iterable $values, $boolean)
-     * @method static mixed orHavingBetween($column, iterable $values)
-     * @method static mixed orHavingNotBetween($column, iterable $values)
      * @method static mixed havingRaw($sql, array $bindings, $boolean)
      * @method static mixed orHavingRaw($sql, array $bindings)
      * @method static mixed orderBy($column, $direction)
@@ -2752,9 +2700,6 @@ namespace App\Models {
      * @method static mixed havingNotNull($columns, $boolean)
      * @method static mixed orHavingNotNull($column)
      * @method static mixed havingBetween($column, iterable $values, $boolean, $not)
-     * @method static mixed havingNotBetween($column, iterable $values, $boolean)
-     * @method static mixed orHavingBetween($column, iterable $values)
-     * @method static mixed orHavingNotBetween($column, iterable $values)
      * @method static mixed havingRaw($sql, array $bindings, $boolean)
      * @method static mixed orHavingRaw($sql, array $bindings)
      * @method static mixed orderBy($column, $direction)
@@ -3080,9 +3025,6 @@ namespace App\Models {
      * @method static mixed havingNotNull($columns, $boolean)
      * @method static mixed orHavingNotNull($column)
      * @method static mixed havingBetween($column, iterable $values, $boolean, $not)
-     * @method static mixed havingNotBetween($column, iterable $values, $boolean)
-     * @method static mixed orHavingBetween($column, iterable $values)
-     * @method static mixed orHavingNotBetween($column, iterable $values)
      * @method static mixed havingRaw($sql, array $bindings, $boolean)
      * @method static mixed orHavingRaw($sql, array $bindings)
      * @method static mixed orderBy($column, $direction)
@@ -4061,9 +4003,6 @@ namespace App\Models {
      * @method static mixed havingNotNull($columns, $boolean)
      * @method static mixed orHavingNotNull($column)
      * @method static mixed havingBetween($column, iterable $values, $boolean, $not)
-     * @method static mixed havingNotBetween($column, iterable $values, $boolean)
-     * @method static mixed orHavingBetween($column, iterable $values)
-     * @method static mixed orHavingNotBetween($column, iterable $values)
      * @method static mixed havingRaw($sql, array $bindings, $boolean)
      * @method static mixed orHavingRaw($sql, array $bindings)
      * @method static mixed orderBy($column, $direction)
@@ -4385,9 +4324,6 @@ namespace App\Models {
      * @method static mixed havingNotNull($columns, $boolean)
      * @method static mixed orHavingNotNull($column)
      * @method static mixed havingBetween($column, iterable $values, $boolean, $not)
-     * @method static mixed havingNotBetween($column, iterable $values, $boolean)
-     * @method static mixed orHavingBetween($column, iterable $values)
-     * @method static mixed orHavingNotBetween($column, iterable $values)
      * @method static mixed havingRaw($sql, array $bindings, $boolean)
      * @method static mixed orHavingRaw($sql, array $bindings)
      * @method static mixed orderBy($column, $direction)
@@ -4706,9 +4642,6 @@ namespace App\Models {
      * @method static mixed havingNotNull($columns, $boolean)
      * @method static mixed orHavingNotNull($column)
      * @method static mixed havingBetween($column, iterable $values, $boolean, $not)
-     * @method static mixed havingNotBetween($column, iterable $values, $boolean)
-     * @method static mixed orHavingBetween($column, iterable $values)
-     * @method static mixed orHavingNotBetween($column, iterable $values)
      * @method static mixed havingRaw($sql, array $bindings, $boolean)
      * @method static mixed orHavingRaw($sql, array $bindings)
      * @method static mixed orderBy($column, $direction)
@@ -5024,9 +4957,6 @@ namespace App\Models {
      * @method static mixed havingNotNull($columns, $boolean)
      * @method static mixed orHavingNotNull($column)
      * @method static mixed havingBetween($column, iterable $values, $boolean, $not)
-     * @method static mixed havingNotBetween($column, iterable $values, $boolean)
-     * @method static mixed orHavingBetween($column, iterable $values)
-     * @method static mixed orHavingNotBetween($column, iterable $values)
      * @method static mixed havingRaw($sql, array $bindings, $boolean)
      * @method static mixed orHavingRaw($sql, array $bindings)
      * @method static mixed orderBy($column, $direction)
@@ -5344,9 +5274,6 @@ namespace App\Models {
      * @method static mixed havingNotNull($columns, $boolean)
      * @method static mixed orHavingNotNull($column)
      * @method static mixed havingBetween($column, iterable $values, $boolean, $not)
-     * @method static mixed havingNotBetween($column, iterable $values, $boolean)
-     * @method static mixed orHavingBetween($column, iterable $values)
-     * @method static mixed orHavingNotBetween($column, iterable $values)
      * @method static mixed havingRaw($sql, array $bindings, $boolean)
      * @method static mixed orHavingRaw($sql, array $bindings)
      * @method static mixed orderBy($column, $direction)
@@ -5663,9 +5590,6 @@ namespace App\Models {
      * @method static mixed havingNotNull($columns, $boolean)
      * @method static mixed orHavingNotNull($column)
      * @method static mixed havingBetween($column, iterable $values, $boolean, $not)
-     * @method static mixed havingNotBetween($column, iterable $values, $boolean)
-     * @method static mixed orHavingBetween($column, iterable $values)
-     * @method static mixed orHavingNotBetween($column, iterable $values)
      * @method static mixed havingRaw($sql, array $bindings, $boolean)
      * @method static mixed orHavingRaw($sql, array $bindings)
      * @method static mixed orderBy($column, $direction)
@@ -5979,9 +5903,6 @@ namespace App\Models {
      * @method static mixed havingNotNull($columns, $boolean)
      * @method static mixed orHavingNotNull($column)
      * @method static mixed havingBetween($column, iterable $values, $boolean, $not)
-     * @method static mixed havingNotBetween($column, iterable $values, $boolean)
-     * @method static mixed orHavingBetween($column, iterable $values)
-     * @method static mixed orHavingNotBetween($column, iterable $values)
      * @method static mixed havingRaw($sql, array $bindings, $boolean)
      * @method static mixed orHavingRaw($sql, array $bindings)
      * @method static mixed orderBy($column, $direction)
@@ -6310,9 +6231,6 @@ namespace App\Models {
      * @method static mixed havingNotNull($columns, $boolean)
      * @method static mixed orHavingNotNull($column)
      * @method static mixed havingBetween($column, iterable $values, $boolean, $not)
-     * @method static mixed havingNotBetween($column, iterable $values, $boolean)
-     * @method static mixed orHavingBetween($column, iterable $values)
-     * @method static mixed orHavingNotBetween($column, iterable $values)
      * @method static mixed havingRaw($sql, array $bindings, $boolean)
      * @method static mixed orHavingRaw($sql, array $bindings)
      * @method static mixed orderBy($column, $direction)
@@ -6485,21 +6403,7 @@ namespace App\Models {
     /**
      * App\Models\LogActivity
      *
-     * @property \Illuminate\Support\Carbon|null $updated_at
-     * @property \Illuminate\Support\Carbon|null $created_at
-     * @property string|null $description
-     * @property string $activity
-     * @property string|null $role
-     * @property mixed $user_id
-     * @property int $id
      * @property-read \App\Models\User $user
-     * @method static \Illuminate\Database\Eloquent\Builder<LogActivity>|LogActivity whereId($value)
-     * @method static \Illuminate\Database\Eloquent\Builder<LogActivity>|LogActivity whereUserId($value)
-     * @method static \Illuminate\Database\Eloquent\Builder<LogActivity>|LogActivity whereRole($value)
-     * @method static \Illuminate\Database\Eloquent\Builder<LogActivity>|LogActivity whereActivity($value)
-     * @method static \Illuminate\Database\Eloquent\Builder<LogActivity>|LogActivity whereDescription($value)
-     * @method static \Illuminate\Database\Eloquent\Builder<LogActivity>|LogActivity whereCreatedAt($value)
-     * @method static \Illuminate\Database\Eloquent\Builder<LogActivity>|LogActivity whereUpdatedAt($value)
      * @method static \Illuminate\Database\Eloquent\Builder<LogActivity>|LogActivity newModelQuery()
      * @method static \Illuminate\Database\Eloquent\Builder<LogActivity>|LogActivity newQuery()
      * @method static \Illuminate\Database\Eloquent\Builder<LogActivity>|LogActivity query()
@@ -6631,9 +6535,6 @@ namespace App\Models {
      * @method static mixed havingNotNull($columns, $boolean)
      * @method static mixed orHavingNotNull($column)
      * @method static mixed havingBetween($column, iterable $values, $boolean, $not)
-     * @method static mixed havingNotBetween($column, iterable $values, $boolean)
-     * @method static mixed orHavingBetween($column, iterable $values)
-     * @method static mixed orHavingNotBetween($column, iterable $values)
      * @method static mixed havingRaw($sql, array $bindings, $boolean)
      * @method static mixed orHavingRaw($sql, array $bindings)
      * @method static mixed orderBy($column, $direction)
@@ -6806,25 +6707,7 @@ namespace App\Models {
     /**
      * App\Models\LogStok
      *
-     * @property \Illuminate\Support\Carbon|null $updated_at
-     * @property \Illuminate\Support\Carbon|null $created_at
-     * @property string|null $keterangan
-     * @property mixed $status
-     * @property string $tanggal_mutasi
-     * @property mixed $jumlah_mutasi
-     * @property mixed $jenis_mutasi
-     * @property mixed $id_barang
-     * @property int $id_log_stok
      * @property-read \App\Models\Barang $barang
-     * @method static \Illuminate\Database\Eloquent\Builder<LogStok>|LogStok whereIdLogStok($value)
-     * @method static \Illuminate\Database\Eloquent\Builder<LogStok>|LogStok whereIdBarang($value)
-     * @method static \Illuminate\Database\Eloquent\Builder<LogStok>|LogStok whereJenisMutasi($value)
-     * @method static \Illuminate\Database\Eloquent\Builder<LogStok>|LogStok whereJumlahMutasi($value)
-     * @method static \Illuminate\Database\Eloquent\Builder<LogStok>|LogStok whereTanggalMutasi($value)
-     * @method static \Illuminate\Database\Eloquent\Builder<LogStok>|LogStok whereStatus($value)
-     * @method static \Illuminate\Database\Eloquent\Builder<LogStok>|LogStok whereKeterangan($value)
-     * @method static \Illuminate\Database\Eloquent\Builder<LogStok>|LogStok whereCreatedAt($value)
-     * @method static \Illuminate\Database\Eloquent\Builder<LogStok>|LogStok whereUpdatedAt($value)
      * @method static \Illuminate\Database\Eloquent\Builder<LogStok>|LogStok newModelQuery()
      * @method static \Illuminate\Database\Eloquent\Builder<LogStok>|LogStok newQuery()
      * @method static \Illuminate\Database\Eloquent\Builder<LogStok>|LogStok query()
@@ -6956,9 +6839,6 @@ namespace App\Models {
      * @method static mixed havingNotNull($columns, $boolean)
      * @method static mixed orHavingNotNull($column)
      * @method static mixed havingBetween($column, iterable $values, $boolean, $not)
-     * @method static mixed havingNotBetween($column, iterable $values, $boolean)
-     * @method static mixed orHavingBetween($column, iterable $values)
-     * @method static mixed orHavingNotBetween($column, iterable $values)
      * @method static mixed havingRaw($sql, array $bindings, $boolean)
      * @method static mixed orHavingRaw($sql, array $bindings)
      * @method static mixed orderBy($column, $direction)
@@ -7133,9 +7013,9 @@ namespace App\Models {
      *
      * @property \Illuminate\Support\Carbon|null $updated_at
      * @property \Illuminate\Support\Carbon|null $created_at
-     * @property mixed $counter
+     * @property int $counter
      * @property string $tanggal
-     * @property mixed $user_id
+     * @property int $user_id
      * @property int $id_nota_counter
      * @property-read \App\Models\User $user
      * @method static \Illuminate\Database\Eloquent\Builder<NotaCounter>|NotaCounter whereIdNotaCounter($value)
@@ -7275,9 +7155,6 @@ namespace App\Models {
      * @method static mixed havingNotNull($columns, $boolean)
      * @method static mixed orHavingNotNull($column)
      * @method static mixed havingBetween($column, iterable $values, $boolean, $not)
-     * @method static mixed havingNotBetween($column, iterable $values, $boolean)
-     * @method static mixed orHavingBetween($column, iterable $values)
-     * @method static mixed orHavingNotBetween($column, iterable $values)
      * @method static mixed havingRaw($sql, array $bindings, $boolean)
      * @method static mixed orHavingRaw($sql, array $bindings)
      * @method static mixed orderBy($column, $direction)
@@ -7454,10 +7331,10 @@ namespace App\Models {
      * @property \Illuminate\Support\Carbon|null $created_at
      * @property float $ppn
      * @property float $diskon
-     * @property mixed $id_supplier
+     * @property int $id_supplier
      * @property string $tanggal
      * @property string $no_nota
-     * @property mixed $id_user
+     * @property int $id_user
      * @property int $id_pembelian
      * @property-read \App\Models\Suplier $supplier
      * @property-read \App\Models\User $user
@@ -7605,9 +7482,6 @@ namespace App\Models {
      * @method static mixed havingNotNull($columns, $boolean)
      * @method static mixed orHavingNotNull($column)
      * @method static mixed havingBetween($column, iterable $values, $boolean, $not)
-     * @method static mixed havingNotBetween($column, iterable $values, $boolean)
-     * @method static mixed orHavingBetween($column, iterable $values)
-     * @method static mixed orHavingNotBetween($column, iterable $values)
      * @method static mixed havingRaw($sql, array $bindings, $boolean)
      * @method static mixed orHavingRaw($sql, array $bindings)
      * @method static mixed orderBy($column, $direction)
@@ -7784,7 +7658,7 @@ namespace App\Models {
      * @property \Illuminate\Support\Carbon|null $created_at
      * @property float $jumlah_modal
      * @property string $tanggal
-     * @property mixed $id_user
+     * @property int $id_user
      * @property string $kode_modal
      * @property int $id_modal
      * @property-read \App\Models\User $user
@@ -7926,9 +7800,6 @@ namespace App\Models {
      * @method static mixed havingNotNull($columns, $boolean)
      * @method static mixed orHavingNotNull($column)
      * @method static mixed havingBetween($column, iterable $values, $boolean, $not)
-     * @method static mixed havingNotBetween($column, iterable $values, $boolean)
-     * @method static mixed orHavingBetween($column, iterable $values)
-     * @method static mixed orHavingNotBetween($column, iterable $values)
      * @method static mixed havingRaw($sql, array $bindings, $boolean)
      * @method static mixed orHavingRaw($sql, array $bindings)
      * @method static mixed orderBy($column, $direction)
@@ -8244,9 +8115,6 @@ namespace App\Models {
      * @method static mixed havingNotNull($columns, $boolean)
      * @method static mixed orHavingNotNull($column)
      * @method static mixed havingBetween($column, iterable $values, $boolean, $not)
-     * @method static mixed havingNotBetween($column, iterable $values, $boolean)
-     * @method static mixed orHavingBetween($column, iterable $values)
-     * @method static mixed orHavingNotBetween($column, iterable $values)
      * @method static mixed havingRaw($sql, array $bindings, $boolean)
      * @method static mixed orHavingRaw($sql, array $bindings)
      * @method static mixed orderBy($column, $direction)
@@ -8429,11 +8297,11 @@ namespace App\Models {
      * @property float|null $diskon_rupiah
      * @property float $sub_total_pembayaran
      * @property float|null $diskon_persen
-     * @property mixed $id_ktg_pembayaran
-     * @property mixed $id_member
+     * @property int|null $id_ktg_pembayaran
+     * @property int|null $id_member
      * @property string $tanggal
      * @property string $no_nota
-     * @property mixed $id_user
+     * @property int|null $id_user
      * @property int $id_penjualan
      * @property-read \App\Models\User $user
      * @property-read \App\Models\Barang $barang
@@ -8591,9 +8459,6 @@ namespace App\Models {
      * @method static mixed havingNotNull($columns, $boolean)
      * @method static mixed orHavingNotNull($column)
      * @method static mixed havingBetween($column, iterable $values, $boolean, $not)
-     * @method static mixed havingNotBetween($column, iterable $values, $boolean)
-     * @method static mixed orHavingBetween($column, iterable $values)
-     * @method static mixed orHavingNotBetween($column, iterable $values)
      * @method static mixed havingRaw($sql, array $bindings, $boolean)
      * @method static mixed orHavingRaw($sql, array $bindings)
      * @method static mixed orderBy($column, $direction)
@@ -8907,9 +8772,6 @@ namespace App\Models {
      * @method static mixed havingNotNull($columns, $boolean)
      * @method static mixed orHavingNotNull($column)
      * @method static mixed havingBetween($column, iterable $values, $boolean, $not)
-     * @method static mixed havingNotBetween($column, iterable $values, $boolean)
-     * @method static mixed orHavingBetween($column, iterable $values)
-     * @method static mixed orHavingNotBetween($column, iterable $values)
      * @method static mixed havingRaw($sql, array $bindings, $boolean)
      * @method static mixed orHavingRaw($sql, array $bindings)
      * @method static mixed orderBy($column, $direction)
@@ -9086,8 +8948,8 @@ namespace App\Models {
      * @property \Illuminate\Support\Carbon|null $created_at
      * @property float $total_return
      * @property string $tanggal
-     * @property mixed $id_penjualan
-     * @property mixed $id_user
+     * @property int $id_penjualan
+     * @property int $id_user
      * @property int $id_return_customer
      * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\DetailReturnCustomer> $detailReturnCustomers
      * @property-read int|null $detailReturnCustomers_count
@@ -9231,9 +9093,6 @@ namespace App\Models {
      * @method static mixed havingNotNull($columns, $boolean)
      * @method static mixed orHavingNotNull($column)
      * @method static mixed havingBetween($column, iterable $values, $boolean, $not)
-     * @method static mixed havingNotBetween($column, iterable $values, $boolean)
-     * @method static mixed orHavingBetween($column, iterable $values)
-     * @method static mixed orHavingNotBetween($column, iterable $values)
      * @method static mixed havingRaw($sql, array $bindings, $boolean)
      * @method static mixed orHavingRaw($sql, array $bindings)
      * @method static mixed orderBy($column, $direction)
@@ -9409,10 +9268,10 @@ namespace App\Models {
      * @property \Illuminate\Support\Carbon|null $deleted_at
      * @property \Illuminate\Support\Carbon|null $updated_at
      * @property \Illuminate\Support\Carbon|null $created_at
-     * @property mixed $id_user
+     * @property int|null $id_user
      * @property float $total
      * @property string $tanggal
-     * @property mixed $id_supplier
+     * @property int $id_supplier
      * @property string $no_data
      * @property int $id_return_supplier
      * @property-read \App\Models\Suplier $supplier
@@ -9561,9 +9420,6 @@ namespace App\Models {
      * @method static mixed havingNotNull($columns, $boolean)
      * @method static mixed orHavingNotNull($column)
      * @method static mixed havingBetween($column, iterable $values, $boolean, $not)
-     * @method static mixed havingNotBetween($column, iterable $values, $boolean)
-     * @method static mixed orHavingBetween($column, iterable $values)
-     * @method static mixed orHavingNotBetween($column, iterable $values)
      * @method static mixed havingRaw($sql, array $bindings, $boolean)
      * @method static mixed orHavingRaw($sql, array $bindings)
      * @method static mixed orderBy($column, $direction)
@@ -9877,9 +9733,6 @@ namespace App\Models {
      * @method static mixed havingNotNull($columns, $boolean)
      * @method static mixed orHavingNotNull($column)
      * @method static mixed havingBetween($column, iterable $values, $boolean, $not)
-     * @method static mixed havingNotBetween($column, iterable $values, $boolean)
-     * @method static mixed orHavingBetween($column, iterable $values)
-     * @method static mixed orHavingNotBetween($column, iterable $values)
      * @method static mixed havingRaw($sql, array $bindings, $boolean)
      * @method static mixed orHavingRaw($sql, array $bindings)
      * @method static mixed orderBy($column, $direction)
@@ -10195,9 +10048,6 @@ namespace App\Models {
      * @method static mixed havingNotNull($columns, $boolean)
      * @method static mixed orHavingNotNull($column)
      * @method static mixed havingBetween($column, iterable $values, $boolean, $not)
-     * @method static mixed havingNotBetween($column, iterable $values, $boolean)
-     * @method static mixed orHavingBetween($column, iterable $values)
-     * @method static mixed orHavingNotBetween($column, iterable $values)
      * @method static mixed havingRaw($sql, array $bindings, $boolean)
      * @method static mixed orHavingRaw($sql, array $bindings)
      * @method static mixed orderBy($column, $direction)
@@ -10372,8 +10222,8 @@ namespace App\Models {
      *
      * @property \Illuminate\Support\Carbon|null $updated_at
      * @property \Illuminate\Support\Carbon|null $created_at
-     * @property mixed $jumlah_stok
-     * @property mixed $id_barang
+     * @property int $jumlah_stok
+     * @property int $id_barang
      * @property int $id_stok
      * @property-read \App\Models\Barang $barang
      * @method static \Illuminate\Database\Eloquent\Builder<Stok>|Stok whereIdStok($value)
@@ -10512,9 +10362,6 @@ namespace App\Models {
      * @method static mixed havingNotNull($columns, $boolean)
      * @method static mixed orHavingNotNull($column)
      * @method static mixed havingBetween($column, iterable $values, $boolean, $not)
-     * @method static mixed havingNotBetween($column, iterable $values, $boolean)
-     * @method static mixed orHavingBetween($column, iterable $values)
-     * @method static mixed orHavingNotBetween($column, iterable $values)
      * @method static mixed havingRaw($sql, array $bindings, $boolean)
      * @method static mixed orHavingRaw($sql, array $bindings)
      * @method static mixed orderBy($column, $direction)
@@ -10840,9 +10687,6 @@ namespace App\Models {
      * @method static mixed havingNotNull($columns, $boolean)
      * @method static mixed orHavingNotNull($column)
      * @method static mixed havingBetween($column, iterable $values, $boolean, $not)
-     * @method static mixed havingNotBetween($column, iterable $values, $boolean)
-     * @method static mixed orHavingBetween($column, iterable $values)
-     * @method static mixed orHavingNotBetween($column, iterable $values)
      * @method static mixed havingRaw($sql, array $bindings, $boolean)
      * @method static mixed orHavingRaw($sql, array $bindings)
      * @method static mixed orderBy($column, $direction)
@@ -11162,9 +11006,6 @@ namespace App\Models {
      * @method static mixed havingNotNull($columns, $boolean)
      * @method static mixed orHavingNotNull($column)
      * @method static mixed havingBetween($column, iterable $values, $boolean, $not)
-     * @method static mixed havingNotBetween($column, iterable $values, $boolean)
-     * @method static mixed orHavingBetween($column, iterable $values)
-     * @method static mixed orHavingNotBetween($column, iterable $values)
      * @method static mixed havingRaw($sql, array $bindings, $boolean)
      * @method static mixed orHavingRaw($sql, array $bindings)
      * @method static mixed orderBy($column, $direction)
@@ -11339,13 +11180,13 @@ namespace App\Models {
      *
      * @property \Illuminate\Support\Carbon|null $updated_at
      * @property \Illuminate\Support\Carbon|null $created_at
-     * @property mixed $subtotal
+     * @property int $subtotal
      * @property float $diskon
-     * @property mixed $harga_jual
-     * @property mixed $qty
-     * @property mixed $id_barang
+     * @property int $harga_jual
+     * @property int $qty
+     * @property int $id_barang
      * @property string $cart_key
-     * @property mixed $id_user
+     * @property int $id_user
      * @property int $id_temp_detail
      * @property-read \App\Models\Barang $barang
      * @method static \Illuminate\Database\Eloquent\Builder<TempDetailPenjualan>|TempDetailPenjualan whereIdTempDetail($value)
@@ -11489,9 +11330,6 @@ namespace App\Models {
      * @method static mixed havingNotNull($columns, $boolean)
      * @method static mixed orHavingNotNull($column)
      * @method static mixed havingBetween($column, iterable $values, $boolean, $not)
-     * @method static mixed havingNotBetween($column, iterable $values, $boolean)
-     * @method static mixed orHavingBetween($column, iterable $values)
-     * @method static mixed orHavingNotBetween($column, iterable $values)
      * @method static mixed havingRaw($sql, array $bindings, $boolean)
      * @method static mixed orHavingRaw($sql, array $bindings)
      * @method static mixed orderBy($column, $direction)
@@ -11820,9 +11658,6 @@ namespace App\Models {
      * @method static mixed havingNotNull($columns, $boolean)
      * @method static mixed orHavingNotNull($column)
      * @method static mixed havingBetween($column, iterable $values, $boolean, $not)
-     * @method static mixed havingNotBetween($column, iterable $values, $boolean)
-     * @method static mixed orHavingBetween($column, iterable $values)
-     * @method static mixed orHavingNotBetween($column, iterable $values)
      * @method static mixed havingRaw($sql, array $bindings, $boolean)
      * @method static mixed orHavingRaw($sql, array $bindings)
      * @method static mixed orderBy($column, $direction)
