@@ -252,6 +252,7 @@
                         <p>Pencatatan</p>
                         <span class="caret"></span>
                     </a>
+                @endif
 
         @if (hasRole(['admin']))
             <li
@@ -316,26 +317,26 @@
                             </li>
                         @endif
 
-                            @if (hasRole(['admin','kasir']))
-                            <li class="{{ request()->routeIs('laporan_harian_kasir.*') ? 'active' : '' }}">
-                                <a href="{{ route('laporan_harian_kasir.index') }}">
-                                    <span class="sub-item">Laporan Harian Kasir</span>
-                                </a>
-                            </li>
-                            @endif
+                        @if (hasRole(['admin','kasir']))
+                        <li class="{{ request()->routeIs('laporan_harian_kasir.*') ? 'active' : '' }}">
+                            <a href="{{ route('laporan_harian_kasir.index') }}">
+                                <span class="sub-item">Laporan Harian Kasir</span>
+                            </a>
+                        </li>
+                        @endif
 
-                            @if(hasRole(['admin']))
-                            <li class="{{ request()->routeIs('pengembangan_usaha.*') ? 'active' : '' }}">
-                                <a href="{{ route('pengembangan_usaha.index') }}">
-                                    <span class="sub-item">Catatan Pengembangan</span>
-                                </a>
-                            </li>
+                        @if(hasRole(['admin']))
+                        <li class="{{ request()->routeIs('pengembangan_usaha.*') ? 'active' : '' }}">
+                            <a href="{{ route('pengembangan_usaha.index') }}">
+                                <span class="sub-item">Catatan Pengembangan</span>
+                            </a>
+                        </li>
 
-                            <li class="{{ request()->routeIs('info-rokok.*') ? 'active' : '' }}">
-                                <a href="{{ route('info-rokok.index') }}">
-                                    <span class="sub-item">Info Rokok</span>
-                                </a>
-                            </li>
+                        <li class="{{ request()->routeIs('info-rokok.*') ? 'active' : '' }}">
+                            <a href="{{ route('info-rokok.index') }}">
+                                <span class="sub-item">Info Rokok</span>
+                            </a>
+                        </li>
                         @endif
 
                         @if (hasRole(['admin', 'kasir']))
