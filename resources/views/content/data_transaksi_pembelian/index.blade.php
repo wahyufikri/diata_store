@@ -64,29 +64,62 @@
 
                 <tbody>
                     @foreach ($data as $item)
+
+                        @php
+                            $total = $item->details->sum('sub_total');
+                            $terbayar = $item->cicilan->sum('jumlah_bayar');
+                            $sisa = $total - $terbayar;
+                        @endphp
+
                         <tr>
                             <td>{{ $loop->iteration }}</td>
                             <td>{{ $item->no_nota }}</td>
                             <td>{{ $item->tanggal }}</td>
                             <td>{{ $item->supplier->nama_supplier ?? '-' }}</td>
                             <td>{{ $item->user->name ?? '-' }}</td>
-                            <td>{{ number_format($item->cicilan->where('keterangan', 'DP')->sum('jumlah_bayar'), 0, ',', '.') }}</td>
-                            <td>{{ number_format($item->details->sum('sub_total') - $item->cicilan->sum('jumlah_bayar'), 0, ',', '.') }}</td>
+
+                            {{-- Sudah Bayar --}}
+                            <td>
+                                Rp {{ number_format($terbayar, 0, ',', '.') }}
+                            </td>
+
+                            {{-- Sisa Bayar --}}
+                            <td>
+                                @if ($sisa <= 0)
+                                    <span class="badge bg-success">
+                                        LUNAS
+                                    </span>
+                                @else
+                                    <span class="text-danger fw-bold">
+                                        Rp {{ number_format($sisa, 0, ',', '.') }}
+                                    </span>
+                                @endif
+                            </td>
+
+                            {{-- ACTION --}}
                             <td>
                                 <div class="d-flex gap-1">
                                     <a href="{{ route('pembelian.detail', $item->id_pembelian) }}"
-                                        class="btn btn-info btn-sm">
+                                       class="btn btn-info btn-sm">
                                         <i class="fa fa-eye"></i>
                                     </a>
 
-                                    <a href="{{ route('pembayaran.detail', $item->id_pembelian) }}"
-                                        class="btn btn-warning btn-sm">
-                                        <i class="fa fa-credit-card"></i>
-                                    </a>
+                                    {{-- Tombol Bayar --}}
+                                    @if ($sisa > 0)
+                                        <a href="{{ route('pembayaran.detail', $item->id_pembelian) }}"
+                                           class="btn btn-warning btn-sm">
+                                            <i class="fa fa-credit-card"></i>
+                                        </a>
+                                    @else
+                                        <button class="btn btn-secondary btn-sm" disabled>
+                                            <i class="fa fa-check"></i>
+                                        </button>
+                                    @endif
 
+                                    {{-- Delete --}}
                                     <form action="{{ route('pembelian.destroy', $item->id_pembelian) }}"
                                           method="POST"
-                                        class="d-inline form-delete">
+                                          class="d-inline form-delete">
                                         @csrf
                                         @method('DELETE')
                                         <button class="btn btn-danger btn-sm">
@@ -105,6 +138,7 @@
 </div>
 
 @endsection
+
 @push('script')
 <script>
 $(document).ready(function () {

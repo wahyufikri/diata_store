@@ -95,11 +95,20 @@ class DashboardController extends Controller
 
 
 
-        $stokMenipis = Stok::where('jumlah_stok', '<', 5)
-    ->whereHas('barang')
-    ->with('barang:id_barang,nama_barang')
+        $stokMenipis = Stok::whereHas('barang.kategoriPenjualan', function ($q) {
+        $q->whereColumn(
+            'stok.jumlah_stok',
+            '<',
+            'kategori_penjualans.minimum_stok'
+        );
+    })
+    ->with([
+        'barang:id_barang,nama_barang,id_kategori_penjualan',
+        'barang.kategoriPenjualan:id_ktg_penjualan,minimum_stok'
+    ])
     ->orderBy('jumlah_stok', 'asc')
     ->get();
+
 
 
 

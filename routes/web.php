@@ -1,4 +1,6 @@
 <?php
+
+use App\Http\Controllers\BackupController;
 use App\Http\Controllers\LoginController;
 use App\Http\Controllers\PengembanganUsahaController;
 use App\Http\Controllers\SettingController;
@@ -45,6 +47,8 @@ use App\Http\Controllers\LaporanPenjualanController;
 use App\Http\Controllers\LogActivityController;
 use App\Http\Controllers\LogStokController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\NotifikasiController;
+
 
 // ==================== PUBLIC ROUTES ====================
 Route::get('/login', [LoginController::class, 'login'])->name('login');
@@ -263,6 +267,7 @@ Route::middleware(['auth', 'role:admin,kasir'])->group(function () {
 
     Route::prefix('data-return-supplier')->name('data_return_supplier.')->group(function () {
         Route::get('/', [DataReturnSupplierController::class, 'index'])->name('index');
+        Route::get('/{id}', [DataReturnSupplierController::class, 'show'])->name('show');
         Route::delete('/{id}', [DataReturnSupplierController::class, 'destroy'])->name('destroy');
         Route::get('/print', [DataReturnSupplierController::class, 'print'])->name('print');
     });
@@ -377,4 +382,12 @@ Route::get('/laporan_harian_kasir/get-data', [LaporanHarianKasirController::clas
 Route::resource('laporan_harian_kasir', LaporanHarianKasirController::class)->only([
     'index', 'store'
 ]);
+
+// notif
+Route::get('/notif/low-stock/count', [NotifikasiController::class, 'countLowStock']);
+Route::get('/notif/low-stock/list',  [NotifikasiController::class, 'listLowStock']);
+
+Route::get('/backup', [BackupController::class, 'index'])->name('backup.index');
+Route::post('/backup/process', [BackupController::class, 'backup'])->name('backup.process');
+
 

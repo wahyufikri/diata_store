@@ -2233,8 +2233,8 @@ namespace App\Models {
      * @property \Illuminate\Support\Carbon|null $updated_at
      * @property \Illuminate\Support\Carbon|null $created_at
      * @property float $total_penjualan
-     * @property int $id_ktg_pembayaran
-     * @property int $id_laporan
+     * @property mixed $id_ktg_pembayaran
+     * @property mixed $id_laporan
      * @property int $id_detail
      * @property-read \App\Models\LaporanHarianKasir $laporan
      * @property-read \App\Models\KtgPembayaran $ktgPembayaran
@@ -2553,9 +2553,9 @@ namespace App\Models {
      * @property float $sub_total
      * @property float $diskon
      * @property float $harga_beli
-     * @property int $qty
-     * @property int $id_barang
-     * @property int $id_pembelian
+     * @property mixed $qty
+     * @property mixed $id_barang
+     * @property mixed $id_pembelian
      * @property int $id_dtl_pembelian
      * @property-read \App\Models\Pembelian $pembelian
      * @property-read \App\Models\Barang $barang
@@ -2878,9 +2878,9 @@ namespace App\Models {
      * @property float|null $diskon
      * @property float $harga_jual
      * @property float $harga_beli
-     * @property int $qty
-     * @property int|null $id_barang
-     * @property int $id_penjualan
+     * @property mixed $qty
+     * @property mixed $id_barang
+     * @property mixed $id_penjualan
      * @property int $id_dtl_penjualan
      * @property-read \App\Models\Penjualan $penjualan
      * @property-read \App\Models\Barang $barang
@@ -3202,10 +3202,10 @@ namespace App\Models {
      * @property float $subtotal
      * @property float $harga_jual
      * @property float $harga_satuan
-     * @property int $quantity
-     * @property int $id_barang
-     * @property int $id_return_customer
-     * @property int $id_dtl_return_customer
+     * @property mixed $quantity
+     * @property mixed $id_barang
+     * @property mixed $id_return_customer
+     * @property mixed $id_dtl_return_customer
      * @property-read \App\Models\ReturnCustomer $returnCustomer
      * @property-read \App\Models\Barang $barang
      * @method static \Illuminate\Database\Eloquent\Builder<DetailReturnCustomer>|DetailReturnCustomer whereIdDtlReturnCustomer($value)
@@ -3348,6 +3348,9 @@ namespace App\Models {
      * @method static mixed havingNotNull($columns, $boolean)
      * @method static mixed orHavingNotNull($column)
      * @method static mixed havingBetween($column, iterable $values, $boolean, $not)
+     * @method static mixed havingNotBetween($column, iterable $values, $boolean)
+     * @method static mixed orHavingBetween($column, iterable $values)
+     * @method static mixed orHavingNotBetween($column, iterable $values)
      * @method static mixed havingRaw($sql, array $bindings, $boolean)
      * @method static mixed orHavingRaw($sql, array $bindings)
      * @method static mixed orderBy($column, $direction)
@@ -3524,9 +3527,9 @@ namespace App\Models {
      * @property \Illuminate\Support\Carbon|null $created_at
      * @property float $subtotal
      * @property float $harga
-     * @property int $qty
-     * @property int $id_barang
-     * @property int $id_return_supplier
+     * @property mixed $qty
+     * @property mixed $id_barang
+     * @property mixed $id_return_supplier
      * @property int $id_dtl_return_supplier
      * @property-read \App\Models\ReturnSupplier $returnSupplier
      * @property-read \App\Models\Barang $barang
@@ -3669,6 +3672,9 @@ namespace App\Models {
      * @method static mixed havingNotNull($columns, $boolean)
      * @method static mixed orHavingNotNull($column)
      * @method static mixed havingBetween($column, iterable $values, $boolean, $not)
+     * @method static mixed havingNotBetween($column, iterable $values, $boolean)
+     * @method static mixed orHavingBetween($column, iterable $values)
+     * @method static mixed orHavingNotBetween($column, iterable $values)
      * @method static mixed havingRaw($sql, array $bindings, $boolean)
      * @method static mixed orHavingRaw($sql, array $bindings)
      * @method static mixed orderBy($column, $direction)
@@ -3847,11 +3853,11 @@ namespace App\Models {
      * @property string $alamat
      * @property string|null $no_telp
      * @property mixed $jenis_kelamin
-     * @property int $no_penampungan_nota
+     * @property mixed $no_penampungan_nota
      * @property mixed $role
      * @property string $nama_lengkap
      * @property string $username
-     * @property int $user_id
+     * @property mixed $user_id
      * @property int $id_detail
      * @property-read \App\Models\User $user
      * @method static \Illuminate\Database\Eloquent\Builder<DetailUser>|DetailUser whereIdDetail($value)
@@ -4174,8 +4180,8 @@ namespace App\Models {
      * @property string|null $keterangan
      * @property float $jumlah_pengeluaran
      * @property string $tanggal
-     * @property int|null $id_lainnya
-     * @property int|null $id_cicilan
+     * @property mixed $id_lainnya
+     * @property mixed $id_cicilan
      * @property int $id
      * @property-read \App\Models\CicilanPembayaran $cicilan
      * @property-read \App\Models\BiayaLainnya $biaya_lainnya
@@ -4495,7 +4501,7 @@ namespace App\Models {
      * @property string|null $keterangan
      * @property float $jumlah_penerimaan
      * @property string $tanggal
-     * @property int|null $id_penjualan
+     * @property mixed $id_penjualan
      * @property int $id
      * @property-read \App\Models\Penjualan $penjualan
      * @method static \Illuminate\Database\Eloquent\Builder<KasMasuk>|KasMasuk whereId($value)
@@ -5126,8 +5132,8 @@ namespace App\Models {
      * @property \Illuminate\Support\Carbon|null $updated_at
      * @property \Illuminate\Support\Carbon|null $created_at
      * @property string|null $keterangan
-     * @property int $stok_wajib
-     * @property int $minimum_stok
+     * @property mixed $stok_wajib
+     * @property mixed $minimum_stok
      * @property string $nama_ktg_penjualan
      * @property int $id_ktg_penjualan
      * @method static \Illuminate\Database\Eloquent\Builder<KategoriPenjualan>|KategoriPenjualan whereIdKtgPenjualan($value)
@@ -5442,7 +5448,7 @@ namespace App\Models {
      *
      * @property \Illuminate\Support\Carbon|null $updated_at
      * @property \Illuminate\Support\Carbon|null $created_at
-     * @property int $created_by
+     * @property mixed $created_by
      * @property string|null $saran
      * @property string|null $kritik
      * @property int $id_kritik_saran
@@ -6074,11 +6080,11 @@ namespace App\Models {
      * @property string|null $lainnya
      * @property string|null $keterangan
      * @property float $selisih
-     * @property int $total_member
+     * @property mixed $total_member
      * @property float $total_konter_cash
      * @property float $uang_laci
      * @property \Illuminate\Support\Carbon $tanggal
-     * @property int $id_user
+     * @property mixed $id_user
      * @property int $id_laporan
      * @property-read \App\Models\User $user
      * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\DetailLaporanHarian> $details
@@ -9259,6 +9265,7 @@ namespace App\Models {
     /**
      * App\Models\ReturnSupplier
      *
+     * @property \Illuminate\Support\Carbon|null $deleted_at
      * @property \Illuminate\Support\Carbon|null $updated_at
      * @property \Illuminate\Support\Carbon|null $created_at
      * @property int|null $id_user
@@ -9281,6 +9288,7 @@ namespace App\Models {
      * @method static \Illuminate\Database\Eloquent\Builder<ReturnSupplier>|ReturnSupplier whereIdUser($value)
      * @method static \Illuminate\Database\Eloquent\Builder<ReturnSupplier>|ReturnSupplier whereCreatedAt($value)
      * @method static \Illuminate\Database\Eloquent\Builder<ReturnSupplier>|ReturnSupplier whereUpdatedAt($value)
+     * @method static \Illuminate\Database\Eloquent\Builder<ReturnSupplier>|ReturnSupplier whereDeletedAt($value)
      * @method static \Illuminate\Database\Eloquent\Builder<ReturnSupplier>|ReturnSupplier newModelQuery()
      * @method static \Illuminate\Database\Eloquent\Builder<ReturnSupplier>|ReturnSupplier newQuery()
      * @method static \Illuminate\Database\Eloquent\Builder<ReturnSupplier>|ReturnSupplier query()
