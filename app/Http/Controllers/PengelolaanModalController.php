@@ -120,13 +120,23 @@ class PengelolaanModalController extends Controller
      * Store a newly created resource in storage.
      */
     public function store(PengelolaanModalRequest $request)
-    {
-        $validatedData = $request->validated();
+{
+    $validatedData = $request->validated();
 
-        PengelolaanModal::create($validatedData);
+    $modal = PengelolaanModal::create($validatedData);
 
-        return redirect()->route('pengelolaan_modal.index')->with('success', 'Modal berhasil ditambahkan.');
-    }
+    // 🔴 LOG ACTIVITY
+    logActivity(
+        'CREATE',
+        'Menambahkan modal sebesar Rp ' . number_format($modal->jumlah_modal, 0, ',', '.')
+        . ($modal->user ? ' untuk kasir ' . $modal->user->name : '')
+    );
+
+    return redirect()
+        ->route('pengelolaan_modal.index')
+        ->with('success', 'Modal berhasil ditambahkan.');
+}
+
 
     /**
      * Show the form for creating a new resource kasir.
@@ -146,24 +156,29 @@ class PengelolaanModalController extends Controller
 {
     $validatedData = $request->validated();
 
-    // Generate kode modal
     $last = PengelolaanModal::orderBy('kode_modal', 'desc')->first();
     $validatedData['kode_modal'] = $last ? $last->kode_modal + 1 : 1;
-
-    // Dari user login
     $validatedData['id_user'] = auth()->id();
     $validatedData['tanggal'] = now()->toDateString();
 
-    PengelolaanModal::create($validatedData);
+    $modal = PengelolaanModal::create($validatedData);
 
-    // 🔥 UPDATE PENANDA HARIAN
     auth()->user()->detailUser->update([
         'last_modal_date' => now()->toDateString()
     ]);
 
-    return redirect()->route('dashboard')
+    // 🔴 LOG ACTIVITY
+    logActivity(
+        'CREATE',
+        'Kasir menambahkan modal harian sebesar Rp '
+        . number_format($modal->jumlah_modal, 0, ',', '.')
+    );
+
+    return redirect()
+        ->route('dashboard')
         ->with('success', 'Modal hari ini berhasil disimpan');
 }
+
 
 
 
@@ -191,21 +206,51 @@ class PengelolaanModalController extends Controller
      * Update the specified resource in storage.
      */
     public function update(PengelolaanModalRequest $request, string $id)
-    {
-        $kelolaModal = PengelolaanModal::findOrFail($id);
-        $kelolaModal->update($request->all());
+{
+    $kelolaModal = PengelolaanModal::findOrFail($id);
 
-        return redirect()->route('pengelolaan_modal.index')->with('success', 'Data modal berhasil diperbarui!');
-    }
+    $oldJumlah = $kelolaModal->jumlah_modal;
+
+    $kelolaModal->update($request->all());
+
+    // 🔴 LOG ACTIVITY
+    logActivity(
+        'UPDATE',
+        'Mengubah modal dari Rp '
+        . number_format($oldJumlah, 0, ',', '.')
+        . ' menjadi Rp '
+        . number_format($kelolaModal->jumlah_modal, 0, ',', '.')
+    );
+
+    return redirect()
+        ->route('pengelolaan_modal.index')
+        ->with('success', 'Data modal berhasil diperbarui!');
+}
+
 
     /**
      * Remove the specified resource from storage.
      */
     public function destroy(string $id)
-    {
-        $kelolaModal = PengelolaanModal::findOrFail($id);
-        $kelolaModal->delete();
+{
+    $kelolaModal = PengelolaanModal::findOrFail($id);
 
-        return redirect()->route('pengelolaan_modal.index')->with('success', 'Modal berhasil dihapus!');
-    }
+    $jumlah = $kelolaModal->jumlah_modal;
+    $kasir  = $kelolaModal->user->name ?? 'N/A';
+
+    $kelolaModal->delete();
+
+    // 🔴 LOG ACTIVITY
+    logActivity(
+        'DELETE',
+        'Menghapus modal Rp '
+        . number_format($jumlah, 0, ',', '.')
+        . ' milik kasir ' . $kasir
+    );
+
+    return redirect()
+        ->route('pengelolaan_modal.index')
+        ->with('success', 'Modal berhasil dihapus!');
+}
+
 }

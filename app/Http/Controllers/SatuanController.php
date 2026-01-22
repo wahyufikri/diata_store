@@ -20,12 +20,12 @@ class SatuanController extends Controller
                 ->addColumn('action', function ($data) {
                     $button  = '<div class="d-flex gap-1">';
 
-                    $button .= '<a href="' . route('satuan.show', $data->id_satuan) . '" 
+                    $button .= '<a href="' . route('satuan.show', $data->id_satuan) . '"
                                     class="btn btn-info btn-icon btn-icon-sm">
                                     <i class="fa fa-eye"></i>
                                 </a>';
 
-                    $button .= '<a href="' . route('satuan.edit', $data->id_satuan) . '" 
+                    $button .= '<a href="' . route('satuan.edit', $data->id_satuan) . '"
                                     class="btn btn-warning btn-icon btn-icon-sm">
                                     <i class="fa fa-pen"></i>
                                 </a>';
@@ -33,8 +33,10 @@ class SatuanController extends Controller
                     $button .= '<form action="' . route('satuan.destroy', $data->id_satuan) . '" method="POST">
                                     ' . csrf_field() . '
                                     ' . method_field('DELETE') . '
-                                    <button type="submit" 
+                                    <button type="submit"
                                         class="btn btn-danger btn-icon btn-icon-sm">
+                                    <button type="button"
+                                        class="btn btn-danger btn-icon btn-icon-sm" onclick="confirmDelete(this)">
                                         <i class="fa fa-trash"></i>
                                     </button>
                                 </form>';
@@ -61,10 +63,19 @@ class SatuanController extends Controller
      * Store a newly created resource in storage.
      */
     public function store(SatuanRequest $request)
-    {
-        Satuan::create($request->validated());
-        return redirect()->route('satuan.index')->with('success', 'Satuan barang berhasil ditambahkan.');
-    }
+{
+    $data = Satuan::create($request->validated());
+
+    // 🔴 LOG ACTIVITY
+    logActivity(
+        'CREATE',
+        'Menambahkan satuan barang: ' . $data->nama_satuan
+    );
+
+    return redirect()->route('satuan.index')
+        ->with('success', 'Satuan barang berhasil ditambahkan.');
+}
+
 
     /**
      * Display the specified resource.
@@ -94,25 +105,41 @@ class SatuanController extends Controller
      * Update the specified resource in storage.
      */
     public function update(SatuanRequest $request, string $id)
-    {
-        $satuan = Satuan::findOrFail($id);
-        if (!$satuan) {
-            return redirect()->route('satuan.index')->with('error', 'Satuan barang tidak ditemukan.');
-        }
-        $satuan->update($request->validated());
-        return redirect()->route('satuan.index')->with('success', 'Satuan barang berhasil diperbarui.');
-    }
+{
+    $satuan = Satuan::findOrFail($id);
+    $oldNama = $satuan->nama_satuan;
+
+    $satuan->update($request->validated());
+
+    // 🔴 LOG ACTIVITY
+    logActivity(
+        'UPDATE',
+        'Mengubah satuan barang dari "' . $oldNama . '" menjadi "' . $satuan->nama_satuan . '"'
+    );
+
+    return redirect()->route('satuan.index')
+        ->with('success', 'Satuan barang berhasil diperbarui.');
+}
+
 
     /**
      * Remove the specified resource from storage.
      */
     public function destroy(string $id)
-    {
-        $satuan = Satuan::findOrFail($id);
-        if (!$satuan) {
-            return redirect()->route('satuan.index')->with('error', 'Satuan barang tidak ditemukan.');
-        }
-        $satuan->delete();
-        return redirect()->route('satuan.index')->with('success', 'Satuan barang berhasil dihapus.');
-    }
+{
+    $satuan = Satuan::findOrFail($id);
+    $nama = $satuan->nama_satuan;
+
+    $satuan->delete();
+
+    // 🔴 LOG ACTIVITY
+    logActivity(
+        'DELETE',
+        'Menghapus satuan barang: ' . $nama
+    );
+
+    return redirect()->route('satuan.index')
+        ->with('success', 'Satuan barang berhasil dihapus.');
+}
+
 }

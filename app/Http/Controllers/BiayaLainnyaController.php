@@ -74,35 +74,40 @@ class BiayaLainnyaController extends Controller
 
 
     public function store(Request $request)
-    {
-        $request->validate([
-            'tanggal'     => 'required|date',
-            'keterangan'  => 'required|string|max:255',
-            'jumlah'      => 'required|numeric',
+{
+    $request->validate([
+        'tanggal'     => 'required|date',
+        'keterangan'  => 'required|string|max:255',
+        'jumlah'      => 'required|numeric',
+    ]);
+
+    DB::transaction(function () use ($request) {
+
+        $biaya = BiayaLainnya::create([
+            'tanggal'    => $request->tanggal,
+            'keterangan' => $request->keterangan,
+            'jumlah'     => $request->jumlah,
         ]);
 
-        DB::transaction(function () use ($request) {
+        KasKeluar::create([
+            'id_cicilan'          => null,
+            'id_lainnya'          => $biaya->id_lainnya ?? $biaya->id,
+            'tanggal'             => $request->tanggal,
+            'jumlah_pengeluaran'  => $request->jumlah,
+            'keterangan'          => $request->keterangan,
+        ]);
 
+        // 🔴 LOG ACTIVITY
+        logActivity(
+            'CREATE',
+            'Menambahkan biaya lainnya (' . $request->keterangan . ') sebesar Rp ' . number_format($request->jumlah, 0, ',', '.')
+        );
+    });
 
-            $biaya = BiayaLainnya::create([
-                'tanggal'    => $request->tanggal,
-                'keterangan' => $request->keterangan,
-                'jumlah'     => $request->jumlah,
-            ]);
+    return redirect()->route('biaya-lainnya.index')
+        ->with('success', 'Data Biaya Lainnya & Kas Keluar berhasil ditambahkan.');
+}
 
-
-            KasKeluar::create([
-                'id_cicilan'          => null,
-                'id_lainnya'          => $biaya->id_lainnya ?? $biaya->id,
-                'tanggal'             => $request->tanggal,
-                'jumlah_pengeluaran'  => $request->jumlah,
-                'keterangan'          => $request->keterangan,
-            ]);
-        });
-
-        return redirect()->route('biaya-lainnya.index')
-            ->with('success', 'Data Biaya Lainnya & Kas Keluar berhasil ditambahkan.');
-    }
     public function show(string $id)
     {
         $biaya_lainnya = BiayaLainnya::find($id);
@@ -123,42 +128,56 @@ class BiayaLainnyaController extends Controller
 
 
     public function update(Request $request, BiayaLainnya $biaya_lainnya)
-    {
-        $request->validate([
-            'tanggal'     => 'required|date',
-            'keterangan'  => 'required|string|max:255',
-            'jumlah'      => 'required|numeric',
+{
+    $request->validate([
+        'tanggal'     => 'required|date',
+        'keterangan'  => 'required|string|max:255',
+        'jumlah'      => 'required|numeric',
+    ]);
+
+    DB::transaction(function () use ($request, $biaya_lainnya) {
+
+        $biaya_lainnya->update([
+            'tanggal'    => $request->tanggal,
+            'keterangan' => $request->keterangan,
+            'jumlah'     => $request->jumlah,
         ]);
 
-        DB::transaction(function () use ($request, $biaya_lainnya) {
-
-
-            $biaya_lainnya->update([
-                'tanggal'    => $request->tanggal,
-                'keterangan' => $request->keterangan,
-                'jumlah'     => $request->jumlah,
+        KasKeluar::where('id_lainnya', $biaya_lainnya->id_lainnya ?? $biaya_lainnya->id)
+            ->whereNull('id_cicilan')
+            ->update([
+                'tanggal'            => $request->tanggal,
+                'jumlah_pengeluaran' => $request->jumlah,
+                'keterangan'         => $request->keterangan,
             ]);
 
+        // 🔴 LOG ACTIVITY
+        logActivity(
+            'UPDATE',
+            'Mengubah biaya lainnya (' . $biaya_lainnya->keterangan . ')'
+        );
+    });
 
-            KasKeluar::where('id_lainnya', $biaya_lainnya->id_lainnya ?? $biaya_lainnya->id)
-                ->whereNull('id_cicilan')
-                ->update([
-                    'tanggal'            => $request->tanggal,
-                    'jumlah_pengeluaran' => $request->jumlah,
-                    'keterangan'         => $request->keterangan,
-                ]);
-        });
+    return redirect()->route('biaya-lainnya.index')
+        ->with('success', 'Data Biaya Lainnya & Kas Keluar berhasil diperbarui.');
+}
 
-        return redirect()->route('biaya-lainnya.index')
-            ->with('success', 'Data Biaya Lainnya & Kas Keluar berhasil diperbarui.');
-    }
 
 
     public function destroy(BiayaLainnya $biaya_lainnya)
-    {
-        $biaya_lainnya->delete();
+{
+    $keterangan = $biaya_lainnya->keterangan;
 
-        return redirect()->route('biaya-lainnya.index')
-            ->with('success', 'Data Biaya Lainnya berhasil dihapus.');
-    }
+    $biaya_lainnya->delete();
+
+    // 🔴 LOG ACTIVITY
+    logActivity(
+        'DELETE',
+        'Menghapus biaya lainnya (' . $keterangan . ')'
+    );
+
+    return redirect()->route('biaya-lainnya.index')
+        ->with('success', 'Data Biaya Lainnya berhasil dihapus.');
+}
+
 }

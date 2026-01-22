@@ -57,7 +57,7 @@ class ReturnSupplierController extends Controller
         $cart  = session($this->cartKey, []);
         $subtotal = array_sum(array_map(fn($x) => (float)$x['subtotal'], $cart));
 
-        $suppliers = Suplier::orderBy('nama_supplier')->get(); 
+        $suppliers = Suplier::orderBy('nama_supplier')->get();
 
         return view('content.return_supplier.create', compact('draft', 'cart', 'subtotal', 'suppliers'));
     }
@@ -319,52 +319,69 @@ class ReturnSupplierController extends Controller
     }
 
     public function store(Request $request)
-    {
-        $this->initSession();
+{
+    $this->initSession();
 
-        $request->validate([
-            'id_pembelian' => 'required|integer|min:1',
-            'no_data'      => 'required|unique:return_suppliers,no_data', // 1 retur per nota
-            'tanggal'      => 'required|date',
-            'id_supplier'  => 'required|exists:supliers,id_supplier',
+    $request->validate([
+        'id_pembelian' => 'required|integer|min:1',
+        'no_data'      => 'required|unique:return_suppliers,no_data',
+        'tanggal'      => 'required|date',
+        'id_supplier'  => 'required|exists:supliers,id_supplier',
+    ]);
+
+    $cart = session($this->cartKey, []);
+    if (count($cart) === 0) {
+        return back()->with('error', 'Item masih kosong');
+    }
+
+    // safety check
+    $p = Pembelian::where('id_pembelian', $request->id_pembelian)->firstOrFail();
+    if (
+        $p->no_nota !== $request->no_data ||
+        (int) $p->id_supplier !== (int) $request->id_supplier
+    ) {
+        return back()->with('error', 'Data pembelian tidak valid (nota/supplier tidak cocok)');
+    }
+
+    DB::transaction(function () use ($request, $cart) {
+
+        $total = array_sum(array_map(fn ($x) => (float) $x['subtotal'], $cart));
+
+        $header = ReturnSupplier::create([
+            'no_data'     => $request->no_data,
+            'id_supplier' => $request->id_supplier,
+            'tanggal'     => $request->tanggal,
+            'total'       => $total,
+            'id_user'     => Auth::id(),
         ]);
 
-        $cart = session($this->cartKey, []);
-        if (count($cart) === 0) return back()->with('error', 'Item masih kosong');
-
-        // safety: pastikan no_data & supplier cocok dengan pembelian yg dipilih
-        $p = Pembelian::where('id_pembelian', $request->id_pembelian)->firstOrFail();
-        if ($p->no_nota !== $request->no_data || (int)$p->id_supplier !== (int)$request->id_supplier) {
-            return back()->with('error', 'Data pembelian tidak valid (nota/supplier tidak cocok)');
+        foreach ($cart as $row) {
+            DetailReturnSupplier::create([
+                'id_return_supplier' => $header->id_return_supplier,
+                'id_barang'          => $row['id_barang'],
+                'qty'                => $row['qty'],
+                'harga'              => $row['harga'],
+                'subtotal'           => $row['subtotal'],
+            ]);
         }
 
-        DB::transaction(function () use ($request, $cart) {
-
-            $total = array_sum(array_map(fn($x) => (float)$x['subtotal'], $cart));
-
-            $header = ReturnSupplier::create([
-                'no_data'     => $request->no_data, // no_nota pembelian
-                'id_supplier' => $request->id_supplier,
-                'tanggal'     => $request->tanggal,
-                'total'       => $total,
-                'id_user'     => Auth::id(),
-            ]);
-
-            // simpan detail (aktifkan kalau model/table sudah ada)
-            foreach ($cart as $row) {
-                DetailReturnSupplier::create([
-                    'id_return_supplier' => $header->id_return_supplier,
-                    'id_barang'      => $row['id_barang'],
-                    'qty'            => $row['qty'],
-                    'harga'          => $row['harga'],
-                    'subtotal'       => $row['subtotal'],
-                ]);
-            }
-
-            session()->forget($this->cartKey);
-            session()->forget($this->draftKey);
+        // 🟢 LOG ACTIVITY (AMAN DARI ROLLBACK)
+        DB::afterCommit(function () use ($header) {
+            logActivity(
+                'CREATE',
+                'Return Supplier dibuat | Nota Pembelian: ' . $header->no_data .
+                ' | Supplier ID: ' . $header->id_supplier .
+                ' | Total: Rp ' . number_format($header->total, 0, ',', '.')
+            );
         });
 
-        return redirect()->route('return_supplier.index')->with('success', 'Transaksi berhasil disimpan');
-    }
+        session()->forget($this->cartKey);
+        session()->forget($this->draftKey);
+    });
+
+    return redirect()
+        ->route('return_supplier.index')
+        ->with('success', 'Transaksi berhasil disimpan');
+}
+
 }
