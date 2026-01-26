@@ -41,6 +41,8 @@ use App\Http\Controllers\TempDetailPenjualanController;
 use App\Http\Controllers\LaporanPembelianController;
 use App\Http\Controllers\LaporanPenjualanController;
 use App\Http\Controllers\LogStokController;
+use App\Http\Controllers\StokOpnameAdminController;
+use App\Http\Controllers\StokOpnameKasirController;
 use Illuminate\Support\Facades\Route;
 
 // ==================== PUBLIC ROUTES ====================
@@ -350,7 +352,31 @@ Route::get('/select2/pembayaran', [Select2Controller::class, 'pembayaran'])->nam
 
             Route::get('/{id}', [CttKehadiranController::class, 'show'])->name('show');
             Route::delete('/{id}', [CttKehadiranController::class, 'destroy'])->name('destroy');
-    });
+        });
+
+        //STOK OPNAME
+        Route::get('/select2/barang', [Select2Controller::class, 'barang'])->name('select2.barang');
+        // KASIR
+        Route::middleware(['role:kasir'])->prefix('stok-opname')->name('stok_opname.kasir.')->group(function () {
+            Route::get('/', [StokOpnameKasirController::class, 'index'])->name('index');
+            Route::get('/datatable', [StokOpnameKasirController::class, 'datatable'])->name('datatable');
+
+            Route::get('/{id_barang}/create', [StokOpnameKasirController::class, 'create'])->name('create');
+            Route::post('/{id_barang}', [StokOpnameKasirController::class, 'store'])->name('store');
+        });
+
+        // ADMIN / SPV
+        Route::middleware(['role:admin,spv'])->prefix('stok-opname-admin')
+        ->name('stok_opname.admin.')->group(function () {
+            Route::get('/', [StokOpnameAdminController::class, 'index'])->name('index');
+            Route::get('/datatable', [StokOpnameAdminController::class, 'datatable'])->name('datatable');
+            Route::get('/tanggal/{tanggal}/user/{id_user}', [StokOpnameAdminController::class, 'showTanggalUser'])
+                ->name('show_tanggal_user');
+            Route::get('/{id}', [StokOpnameAdminController::class, 'show'])->name('show');
+            // Route::post('/{id}/approve', [StokOpnameAdminController::class, 'approve'])->name('approve');
+            // Route::post('/{id}/reject', [StokOpnameAdminController::class, 'reject'])->name('reject');
+            Route::delete('/detail/{id_detail}', [StokOpnameAdminController::class, 'destroyDetail'])->name('detail.destroy');
+        });
 });
 
 
