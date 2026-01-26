@@ -40,13 +40,22 @@ class StokOpnameAdminController extends Controller
             ->orderByDesc('tanggal')
             ->orderByDesc('id_stok_opname');
 
-        $totalSelisih = StokOpname::query()
-            ->whereIn('id_stok_opname', $subLastHeader)
-            ->sum('total_nilai_selisih');
+        $subLastDetailIdsRange = DetailStokOpname::query()
+            ->selectRaw('MAX(detail_stok_opnames.id_detail) as id_detail')
+            ->join('stok_opnames', 'stok_opnames.id_stok_opname', '=', 'detail_stok_opnames.id_stok_opname')
+            ->whereBetween('stok_opnames.tanggal', [$from, $to])
+            ->groupBy(
+                DB::raw('DATE(stok_opnames.tanggal)'),
+                'stok_opnames.id_user',
+                'detail_stok_opnames.id_barang'
+            );
+
+        $totalSelisih = (float) DetailStokOpname::query()
+            ->whereIn('id_detail', $subLastDetailIdsRange)
+            ->sum('nilai_selisih');
 
         return DataTables::of($q)
             ->addIndexColumn()
-
             ->addColumn('tanggal', function ($h) {
                 $raw = $h->getRawOriginal('tanggal');
                 return $raw
