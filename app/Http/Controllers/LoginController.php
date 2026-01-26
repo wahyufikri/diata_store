@@ -14,7 +14,6 @@ class LoginController extends Controller
         return view('login');
     }
 
-
     public function authenticate(Request $request)
     {
         $request->validate([
@@ -26,12 +25,8 @@ class LoginController extends Controller
         $detailUser = DetailUser::where('username', $request->username)->first();
 
         if (!$detailUser) {
-
             // 🔴 LOG ACTIVITY (FAILED LOGIN)
-            logActivity(
-                'LOGIN_FAILED',
-                'Percobaan login gagal. Username tidak ditemukan: ' . $request->username
-            );
+            logActivity('LOGIN_FAILED', 'Percobaan login gagal. Username tidak ditemukan: ' . $request->username);
 
             return back()->withErrors([
                 'username' => 'Username atau password salah.',
@@ -42,12 +37,8 @@ class LoginController extends Controller
         $user = User::find($detailUser->user_id);
 
         if (!$user) {
-
             // 🔴 LOG ACTIVITY (FAILED LOGIN)
-            logActivity(
-                'LOGIN_FAILED',
-                'Percobaan login gagal. User tidak ditemukan untuk username: ' . $request->username
-            );
+            logActivity('LOGIN_FAILED', 'Percobaan login gagal. User tidak ditemukan untuk username: ' . $request->username);
 
             return back()->withErrors([
                 'username' => 'Username atau password salah.',
@@ -55,27 +46,29 @@ class LoginController extends Controller
         }
 
         // 3️⃣ Login pakai user_id + password
-        if (Auth::attempt([
-            'id' => $user->id,
-            'password' => $request->password,
-        ])) {
-
+        if (
+            Auth::attempt([
+                'id' => $user->id,
+                'password' => $request->password,
+            ])
+        ) {
             $request->session()->regenerate();
 
+            // ✅ Buat token API untuk Select2 (stateless) dan simpan plaintext-nya di session
+            // Biar tidak numpuk token terus tiap login, anda bisa bersihkan token lama dulu (opsional).
+            $user->tokens()->where('name', 'select2-web')->delete();
+
+            $apiToken = $user->createToken('select2-web')->plainTextToken;
+
+            session(['api_token' => $apiToken]);
             // 🔴 LOG ACTIVITY (SUCCESS LOGIN)
-            logActivity(
-                'LOGIN',
-                'User login berhasil: ' . $user->name
-            );
+            logActivity('LOGIN', 'User login berhasil: ' . $user->name);
 
             return redirect()->intended('/');
         }
 
         // 🔴 LOG ACTIVITY (FAILED LOGIN)
-        logActivity(
-            'LOGIN_FAILED',
-            'Percobaan login gagal. Password salah untuk username: ' . $request->username
-        );
+        logActivity('LOGIN_FAILED', 'Percobaan login gagal. Password salah untuk username: ' . $request->username);
 
         return back()
             ->withErrors([
@@ -86,18 +79,25 @@ class LoginController extends Controller
 
     public function logout(Request $request)
     {
-        $userName = Auth::user()->name ?? 'Unknown User';
+        $user = Auth::user();
+        $userName = $user->name ?? 'Unknown User';
+
+        // ✅ revoke token select2 (kalau user ada)
+        if ($user) {
+            $user->tokens()->where('name', 'select2-web')->delete();
+            // kalau mau hapus semua token user:
+            // $user->tokens()->delete();
+        }
+
+        // ✅ hapus plaintext token dari session
+        $request->session()->forget('api_token');
 
         Auth::logout();
 
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        // 🔴 LOG ACTIVITY
-        logActivity(
-            'LOGOUT',
-            'User logout: ' . $userName
-        );
+        logActivity('LOGOUT', 'User logout: ' . $userName);
 
         return redirect('/login');
     }

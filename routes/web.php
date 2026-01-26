@@ -310,10 +310,6 @@ Route::middleware(['auth', 'role:admin,kasir'])->group(function () {
         Route::post('/nota', [PenjualanController::class, 'previewNota'])
         ->name('trigger-nota');
 })->middleware('auth');
-        Route::get('/select2/barang-kode', [Select2Controller::class, 'byKode'])->name('select2.barang.kode');
-        Route::get('/select2/barang-nama', [Select2Controller::class, 'byNama'])->name('select2.barang.nama');
-Route::get('/select2/member', [Select2Controller::class, 'member'])->name('select2.member');
-Route::get('/select2/pembayaran', [Select2Controller::class, 'pembayaran'])->name('select2.pembayaran');
 
     Route::middleware(['auth'])->group(function () {
         Route::get('/laporan/pembelian', [LaporanPembelianController::class, 'index'])->name('laporan.pembelian.index');

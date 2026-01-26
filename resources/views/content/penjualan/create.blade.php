@@ -208,15 +208,15 @@
                             <div class="col-12 col-md-6">
                                 <label class="form-label fw-semibold">Diskon Rupiah</label>
                                 {{-- ✅ tambah name --}}
-                                <input type="number" class="form-control" id="diskon_rupiah" name="diskon_rupiah"
-                                    value="0" min="0">
+                                <input type="text" inputmode="numeric" class="form-control" id="diskon_rupiah"
+                                    name="diskon_rupiah" placeholder="0" autocomplete="off">
                             </div>
 
                             <div class="col-12 col-md-6">
                                 <label class="form-label fw-semibold">Diskon Persen</label>
                                 {{-- ✅ tambah name --}}
                                 <input type="text" class="form-control" id="diskon_persen" name="diskon_persen"
-                                    value="0">
+                                    placeholder="0">
                             </div>
 
                             <div class="col-12">
@@ -229,8 +229,8 @@
                             <div class="col-12 ">
                                 <label class="form-label fw-semibold">Bayar</label>
                                 {{-- ✅ name jumlah_bayar --}}
-                                <input type="number" class="form-control" id="bayar" name="jumlah_bayar"
-                                    value="0" min="0">
+                                <input type="text" inputmode="numeric" class="form-control" id="bayar"
+                                    name="jumlah_bayar" placeholder="0" autocomplete="off">
                             </div>
 
                             <div class="col-12 ">
@@ -423,6 +423,19 @@
             return n.toLocaleString('id-ID');
         }
 
+        function setRupiahInput(el, value) {
+            if (!el) return;
+            const num = Number(value || 0);
+            el.value = num ? rupiah(num) : ''; // kalau 0 -> kosong (biar bersih)
+        }
+
+        function getNumberFromInput(el) {
+            if (!el) return 0;
+            // untuk input type="text" yang berisi 15.000
+            return toNumber(el.value);
+        }
+
+
         function toNumber(val) {
             const clean = String(val ?? '').replace(/[^\d]/g, '');
             return clean ? Number(clean) : 0;
@@ -447,11 +460,12 @@
         };
 
         const SELECT2 = {
-            kode: "{{ route('select2.barang.kode') }}",
-            nama: "{{ route('select2.barang.nama') }}",
-            member: "{{ route('select2.member') }}",
-            pembayaran: "{{ route('select2.pembayaran') }}",
+            kode: "{{ route('api.select2.barang.kode') }}",
+            nama: "{{ route('api.select2.barang.nama') }}",
+            member: "{{ route('api.select2.member') }}",
+            pembayaran: "{{ route('api.select2.pembayaran') }}",
         };
+
 
         const NOTA = {
             trigger: "{{ route('trigger-nota') }}",
@@ -459,6 +473,17 @@
 
         function csrf() {
             return document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
+        }
+
+        function apiToken() {
+            return document.querySelector('meta[name="api-token"]')?.getAttribute('content');
+        }
+
+        function authHeaders() {
+            const t = apiToken();
+            return t ? {
+                Authorization: 'Bearer ' + t
+            } : {};
         }
 
         function apiGet(url, data = {}) {
@@ -519,33 +544,38 @@
         let syncDiskonLock = false;
 
         function getSubTotal() {
-            return Number(document.getElementById('sub_total_harga')?.value || 0);
+            return toNumber(document.getElementById('sub_total_harga')?.value || 0);
         }
 
         function hitungKembalian() {
-            const total = Number(document.getElementById('total_harga').value || 0);
-            const bayar = Number(document.getElementById('bayar').value || 0);
+            const total = toNumber(document.getElementById('total_harga').value || 0);
+            const bayar = toNumber(document.getElementById('bayar').value || 0); // bayar tetap number input
+
             const kembali = Math.max(0, bayar - total);
 
-            document.getElementById('kembalian').value = kembali;
+            setRupiahInput(document.getElementById('kembalian'), kembali);
             document.getElementById('kembalian_text').innerText = 'Kembalian: Rp. ' + rupiah(kembali);
         }
 
         function hitungTotalFinal() {
             const subTotal = getSubTotal();
 
-            let diskonRp = Number(document.getElementById('diskon_rupiah')?.value || 0);
+            // ✅ baca diskon pakai toNumber
+            let diskonRp = toNumber(document.getElementById('diskon_rupiah')?.value || 0);
             diskonRp = Math.max(0, diskonRp);
             if (diskonRp > subTotal) diskonRp = subTotal;
 
             const totalFinal = Math.max(0, subTotal - diskonRp);
 
-            document.getElementById('diskon_rupiah').value = diskonRp;
-            document.getElementById('total_harga').value = totalFinal;
+            // ✅ JANGAN set "0", biar placeholder
+            setRupiahInput(document.getElementById('diskon_rupiah'), diskonRp);
 
+            setRupiahInput(document.getElementById('total_harga'), totalFinal);
             document.getElementById('tagihan_text').innerText = 'Tagihan: Rp. ' + rupiah(totalFinal);
+
             hitungKembalian();
         }
+
 
         function syncDiskonFromRupiah() {
             if (syncDiskonLock) return;
@@ -553,18 +583,21 @@
 
             const subTotal = getSubTotal();
 
-            let diskonRp = Number(document.getElementById('diskon_rupiah').value || 0);
+            // ✅ PASTIIN baca diskon pakai toNumber (bukan Number)
+            let diskonRp = toNumber(document.getElementById('diskon_rupiah')?.value || 0);
             diskonRp = Math.max(0, diskonRp);
             if (diskonRp > subTotal) diskonRp = subTotal;
 
             const pct = (subTotal > 0) ? (diskonRp / subTotal) * 100 : 0;
 
-            document.getElementById('diskon_rupiah').value = diskonRp;
-            document.getElementById('diskon_persen').value = formatPercent(pct);
+            // ✅ tulis balik dalam format rupiah, dan kalau 0 -> kosong (placeholder muncul)
+            setRupiahInput(document.getElementById('diskon_rupiah'), diskonRp);
+            document.getElementById('diskon_persen').value = diskonRp ? formatPercent(pct) : '';
 
             syncDiskonLock = false;
             hitungTotalFinal();
         }
+
 
         function syncDiskonFromPersen() {
             if (syncDiskonLock) return;
@@ -577,7 +610,7 @@
 
             const diskonRp = Math.round(subTotal * (pct / 100));
 
-            document.getElementById('diskon_rupiah').value = diskonRp;
+            setRupiahInput(document.getElementById('diskon_rupiah'), diskonRp);
             document.getElementById('diskon_persen').value = formatPercent(pct);
 
             syncDiskonLock = false;
@@ -623,9 +656,9 @@
                 });
             }
 
-            document.getElementById('sub_total_harga').value = subTotalServer;
+            setRupiahInput(document.getElementById('sub_total_harga'), subTotalServer);
 
-            const dr = Number(document.getElementById('diskon_rupiah').value || 0);
+            const dr = toNumber(document.getElementById('diskon_rupiah').value || 0);
             const dp = parsePercent(document.getElementById('diskon_persen').value || 0);
             if (dr > 0) syncDiskonFromRupiah();
             else if (dp > 0) syncDiskonFromPersen();
@@ -674,7 +707,7 @@
             const hargaGrosir = toNumber(LAST_BARANG.harga_grosir ?? 0);
 
             const harga = (tipe === 'grosir') ? hargaGrosir : hargaJual;
-            document.getElementById('harga_satuan').value = harga;
+            setRupiahInput(document.getElementById('harga_satuan'), harga);
         }
 
         function initSelect2Barang() {
@@ -686,6 +719,7 @@
                     url: SELECT2.kode,
                     dataType: 'json',
                     delay: 250,
+                    headers: authHeaders(),
                     data: params => ({
                         q: params.term
                     }),
@@ -701,6 +735,7 @@
                     url: SELECT2.nama,
                     dataType: 'json',
                     delay: 250,
+                    headers: authHeaders(),
                     data: params => ({
                         q: params.term
                     }),
@@ -753,6 +788,7 @@
                     url: SELECT2.member,
                     dataType: 'json',
                     delay: 250,
+                    headers: authHeaders(),
                     data: params => ({
                         q: params.term,
                         page: params.page || 1
@@ -787,6 +823,7 @@
                     url: SELECT2.pembayaran,
                     dataType: 'json',
                     delay: 250,
+                    headers: authHeaders(),
                     data: params => ({
                         q: params.term,
                         page: params.page || 1
@@ -797,17 +834,25 @@
 
             // ✅ ambil text dari DB via endpoint yang sama
             if (DEFAULT_PEMBAYARAN_ID) {
-                $.get(SELECT2.pembayaran, {
+                $.ajax({
+                    url: SELECT2.pembayaran,
+                    method: 'GET',
+                    dataType: 'json',
+                    headers: authHeaders(),
+                    data: {
                         id: DEFAULT_PEMBAYARAN_ID
-                    })
-                    .done(function(res) {
-                        if (res.results && res.results.length) {
-                            const d = res.results[0];
-                            const opt = new Option(d.text, d.id, true, true);
-                            $('#id_ktg_pembayaran').append(opt).trigger('change');
-                        }
-                    });
+                    }
+                }).done(function(res) {
+                    if (res.results && res.results.length) {
+                        const d = res.results[0];
+                        const opt = new Option(d.text, d.id, true, true);
+                        $('#id_ktg_pembayaran').append(opt).trigger('change');
+                    }
+                }).fail(function(xhr) {
+                    console.error('Default pembayaran gagal', xhr.status, xhr.responseText);
+                });
             }
+
 
         }
 
@@ -925,6 +970,40 @@
                     .done(renderCartFromServer)
                     .fail((xhr) => alert(xhr.responseJSON?.message || 'Gagal hapus item.'));
             });
+            document.getElementById('harga_satuan')?.addEventListener('input', (e) => {
+                // hanya format kalau manual mode (biar tidak ganggu auto-fill)
+                const isManual = document.getElementById('inputManual')?.checked;
+                if (!isManual) return;
+
+                const el = e.target;
+                const caret = el.selectionStart;
+                const n = toNumber(el.value);
+                const formatted = n ? rupiah(n) : '';
+                el.value = formatted;
+                // simpel: taruh caret di akhir
+                el.setSelectionRange(el.value.length, el.value.length);
+            });
+
+            function bindRupiahTyping(id) {
+                const el = document.getElementById(id);
+                if (!el) return;
+
+                el.addEventListener('input', () => {
+                    const n = toNumber(el.value);
+                    el.value = n ? rupiah(n) : '';
+                    el.setSelectionRange(el.value.length, el.value.length);
+                });
+
+                // optional: kalau user focus dan nilainya kosong, biar enak ngetik
+                el.addEventListener('focus', () => {
+                    if (el.value === '0') el.value = '';
+                });
+            }
+
+            bindRupiahTyping('diskon_rupiah');
+            bindRupiahTyping('bayar');
+
+
 
             triggerNota();
             document.getElementById('tanggal')?.addEventListener('change', triggerNota);
