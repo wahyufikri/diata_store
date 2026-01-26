@@ -50,34 +50,53 @@ class CttKehadiranController extends Controller
      * Store a newly created resource in storage.
      */
     public function store(Request $request)
-    {
-        $validated = $request->validate([
-            'id_user' => ['required', 'integer', 'exists:users,id'],
-            'tanggal' => ['required', 'date'],
-            'status'  => ['required', Rule::in(['izin', 'lembur'])],
-            'keterangan' => ['nullable', 'string'],
-        ]);
+{
+    $validated = $request->validate([
+        'id_user' => ['required', 'integer', 'exists:users,id'],
+        'tanggal' => ['required', 'date'],
+        'status'  => ['required', Rule::in(['izin', 'lembur'])],
+        'keterangan' => ['nullable', 'string'],
+    ]);
 
-        $isKasir = User::where('id', $validated['id_user'])
-            ->whereHas('detailUser', fn($q) => $q->where('role', 'kasir'))
-            ->exists();
+    $user = User::with('detailUser')->findOrFail($validated['id_user']);
 
-        if (!$isKasir) {
-            return back()->with('error', 'User yang dipilih bukan kasir.')->withInput();
-        }
+    $isKasir = $user->detailUser?->role === 'kasir';
 
-        CttKehadiran::updateOrCreate(
-            ['id_user' => $validated['id_user'], 'tanggal' => $validated['tanggal']],
-            ['status' => $validated['status'], 'keterangan' => $validated['keterangan']]
-        );
-
-        return redirect()->route('catatan_kehadiran.index')->with('success', 'Catatan kehadiran berhasil disimpan.');
+    if (!$isKasir) {
+        return back()->with('error', 'User yang dipilih bukan kasir.')->withInput();
     }
+
+    $existing = CttKehadiran::where('id_user', $validated['id_user'])
+        ->where('tanggal', $validated['tanggal'])
+        ->first();
+
+    CttKehadiran::updateOrCreate(
+        ['id_user' => $validated['id_user'], 'tanggal' => $validated['tanggal']],
+        ['status' => $validated['status'], 'keterangan' => $validated['keterangan']]
+    );
+
+    // 🔴 LOG ACTIVITY
+    $aksi = $existing ? 'UPDATE' : 'CREATE';
+
+    logActivity(
+        $aksi,
+        ucfirst($aksi === 'CREATE' ? 'Menambahkan' : 'Memperbarui') .
+        ' catatan kehadiran kasir ' .
+        ($user->detailUser->nama_lengkap ?? $user->name) .
+        ' tanggal ' . Carbon::parse($validated['tanggal'])->format('d-m-Y') .
+        ' (' . strtoupper($validated['status']) . ')'
+    );
+
+    return redirect()
+        ->route('catatan_kehadiran.index')
+        ->with('success', 'Catatan kehadiran berhasil disimpan.');
+}
+
 
     /**
      * Display the specified resource.
      */
-    
+
     public function show($id)
     {
         $row = CttKehadiran::with(['user.detailUser'])->where('id_kehadiran', $id)->firstOrFail();
@@ -85,7 +104,7 @@ class CttKehadiranController extends Controller
     }
 
 
-    
+
 
     /**
      * Show the form for editing the specified resource.
@@ -107,8 +126,26 @@ class CttKehadiranController extends Controller
      * Remove the specified resource from storage.
      */
     public function destroy($id)
-    {
-        CttKehadiran::where('id_kehadiran', $id)->delete();
-        return back()->with('success', 'Data berhasil dihapus.');
-    }
+{
+    $kehadiran = CttKehadiran::with('user.detailUser')
+        ->where('id_kehadiran', $id)
+        ->firstOrFail();
+
+    $nama = $kehadiran->user->detailUser->nama_lengkap
+        ?? $kehadiran->user->name;
+
+    $tanggal = Carbon::parse($kehadiran->tanggal)->format('d-m-Y');
+
+    $kehadiran->delete();
+
+    // 🔴 LOG ACTIVITY
+    logActivity(
+        'DELETE',
+        'Menghapus catatan kehadiran kasir ' . $nama .
+        ' tanggal ' . $tanggal
+    );
+
+    return back()->with('success', 'Data berhasil dihapus.');
+}
+
 }

@@ -5,7 +5,7 @@ namespace Database\Seeders;
 use App\Models\User;
 use App\Models\Satuan;
 use App\Models\KategoriBarang;
-
+use App\Models\KtgPembayaran;
 // use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
@@ -43,6 +43,11 @@ class DatabaseSeeder extends Seeder
             'keterangan'=>'Satuan dalam bentuk kilogram',],
             ['nama_satuan'=>'Liter',
             'keterangan'=>'Satuan dalam bentuk liter',],
+        ]);
+
+        KtgPembayaran::factory()->createMany([
+            ['nama_pembayaran'=>'Cash / Tunai',],
+            ['nama_pembayaran'=>'Kredit',],
         ]);
 
         $this->call([

@@ -223,6 +223,15 @@ class ReturnCustomerController extends Controller
 
                 $stok->increment('jumlah_stok', $item['quantity']);
             }
+            // 🔴 LOG ACTIVITY - CREATE RETURN CUSTOMER
+logActivity(
+    'CREATE',
+    'Return customer berhasil. No Nota: '
+    . (session('penjualan_data.no_nota') ?? '-')
+    . ', Total Return: Rp '
+    . number_format($return->total_return, 0, ',', '.')
+);
+
 
             DB::commit();
 

@@ -29,13 +29,23 @@ class PermintaanKonsumenController extends Controller
      * Store a newly created resource in storage.
      */
     public function store(PermintaanKonsumenRequest $request)
-    {
-        $validatedData = $request->validated();
+{
+    $validatedData = $request->validated();
 
-        PermintaanKonsumen::create($validatedData);
+    $permintaan = PermintaanKonsumen::create($validatedData);
 
-        return redirect()->route('permintaan_konsumens.index')->with('success', 'Permintaan konsumen berhasil ditambahkan.');
-    }
+    // 🔴 LOG ACTIVITY
+    logActivity(
+        'CREATE',
+        'Menambahkan permintaan konsumen: '
+        . ($permintaan->keterangan ?? 'Tanpa keterangan')
+    );
+
+    return redirect()
+        ->route('permintaan_konsumens.index')
+        ->with('success', 'Permintaan konsumen berhasil ditambahkan.');
+}
+
 
     /**
      * Display the specified resource.
@@ -59,20 +69,44 @@ class PermintaanKonsumenController extends Controller
      * Update the specified resource in storage.
      */
     public function update(PermintaanKonsumenRequest $request, string $id)
-    {
-        $permintaanKonsumen = PermintaanKonsumen::findOrFail($id);
-        $permintaanKonsumen->update($request->all());
+{
+    $permintaanKonsumen = PermintaanKonsumen::findOrFail($id);
 
-        return redirect()->route('permintaan_konsumens.index')->with('success', 'Permintaan konsumen berhasil diperbarui.');
-    }
+    $permintaanKonsumen->update($request->all());
+
+    // 🔴 LOG ACTIVITY
+    logActivity(
+        'UPDATE',
+        'Memperbarui permintaan konsumen: '
+        . ($permintaanKonsumen->keterangan ?? 'Tanpa keterangan')
+    );
+
+    return redirect()
+        ->route('permintaan_konsumens.index')
+        ->with('success', 'Permintaan konsumen berhasil diperbarui.');
+}
+
 
     /**
      * Remove the specified resource from storage.
      */
     public function destroy(string $id)
-    {
-        $permintaanKonsumen = PermintaanKonsumen::findOrFail($id);
-        $permintaanKonsumen->delete();
-        return redirect()->route('permintaan_konsumens.index')->with('success', 'Permintaan konsumen berhasil dihapus.');
-    }
+{
+    $permintaanKonsumen = PermintaanKonsumen::findOrFail($id);
+
+    $keterangan = $permintaanKonsumen->keterangan ?? 'Tanpa keterangan';
+
+    $permintaanKonsumen->delete();
+
+    // 🔴 LOG ACTIVITY
+    logActivity(
+        'DELETE',
+        'Menghapus permintaan konsumen: ' . $keterangan
+    );
+
+    return redirect()
+        ->route('permintaan_konsumens.index')
+        ->with('success', 'Permintaan konsumen berhasil dihapus.');
+}
+
 }

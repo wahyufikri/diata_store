@@ -47,7 +47,9 @@
       {{-- Hanya konten, tanpa sidebar dan navbar --}}
       <div class="container">
         <div class="page-inner py-5">
+
           @yield('content')
+
         </div>
       </div>
     </div>

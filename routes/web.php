@@ -1,4 +1,6 @@
 <?php
+
+use App\Http\Controllers\BackupController;
 use App\Http\Controllers\LoginController;
 use App\Http\Controllers\PengembanganUsahaController;
 use App\Http\Controllers\SettingController;
@@ -15,6 +17,7 @@ use App\Http\Controllers\DataMemberController;
 use App\Http\Controllers\KategoriBarangController;
 use App\Http\Controllers\BarangController;
 use App\Http\Controllers\CicilanController;
+use App\Http\Controllers\CicilanPenjualanController;
 use App\Http\Controllers\CttKehadiranController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DataTransPenjualanController;
@@ -25,6 +28,7 @@ use App\Http\Controllers\DataReturnSupplierController;
 use App\Http\Controllers\DetailPenjualanController;
 use App\Http\Controllers\KritikSaranController;
 use App\Http\Controllers\KtgPembayaranController;
+use App\Http\Controllers\LaporanHarianKasirController;
 use App\Http\Controllers\LaporanLabaRugiController;
 use App\Http\Controllers\LaporanMutasiStokController;
 use App\Http\Controllers\StokController;
@@ -40,10 +44,13 @@ use App\Http\Controllers\Select2Controller;
 use App\Http\Controllers\TempDetailPenjualanController;
 use App\Http\Controllers\LaporanPembelianController;
 use App\Http\Controllers\LaporanPenjualanController;
+use App\Http\Controllers\LogActivityController;
 use App\Http\Controllers\LogStokController;
 use App\Http\Controllers\StokOpnameAdminController;
 use App\Http\Controllers\StokOpnameKasirController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\NotifikasiController;
+
 
 // ==================== PUBLIC ROUTES ====================
 Route::get('/login', [LoginController::class, 'login'])->name('login');
@@ -213,9 +220,12 @@ Route::middleware(['auth', 'role:admin,kasir'])->group(function () {
     Route::resource('tamu_sales', TamuSalesController::class);
 
     // Transaksi Penjualan
+    Route::get('/penjualan/{id}/cicilan', [CicilanPenjualanController::class, 'index'])->name('penjualan.cicilan.index');
+    Route::post('/penjualan/{id}/cicilan', [CicilanPenjualanController::class, 'store'])->name('penjualan.cicilan.store');
+
     Route::resource('data-penjualan', DataTransPenjualanController::class);
     Route::delete('/detail-penjualan/{id}', [DetailPenjualanController::class, 'destroy'])->name('detail-penjualan.destroy');
-    
+
     Route::get('/penjualan/{id_penjualan}/print', [PenjualanController::class, 'print'])
     ->name('penjualan.print');
     Route::resource('penjualan', PenjualanController::class)->except(['show','edit','update','destroy']);
@@ -259,6 +269,7 @@ Route::middleware(['auth', 'role:admin,kasir'])->group(function () {
 
     Route::prefix('data-return-supplier')->name('data_return_supplier.')->group(function () {
         Route::get('/', [DataReturnSupplierController::class, 'index'])->name('index');
+        Route::get('/{id}', [DataReturnSupplierController::class, 'show'])->name('show');
         Route::delete('/{id}', [DataReturnSupplierController::class, 'destroy'])->name('destroy');
         Route::get('/print', [DataReturnSupplierController::class, 'print'])->name('print');
     });
@@ -383,6 +394,26 @@ Route::get('/select2/pembayaran', [Select2Controller::class, 'pembayaran'])->nam
 // laporan laba rugi
 Route::get('/laporan-laba-rugi', [LaporanLabaRugiController::class, 'index'])->name('laba_rugi.index');
 Route::get('laporan-laba-rugi/cetak', [LaporanLabaRugiController::class, 'cetak'])->name('laba_rugi.cetak');
+Route::get('/log-activity', [LogActivityController::class, 'index']) ->name('logactivity.index');
 
+// // Route::view('/laporan-harian-kasir', 'content.laporan_harian_kasir.index')->name('laporan_harian_kasir.index');
+// Route::resource('laporan_harian_kasir', LaporanHarianKasirController::class);
+// Route::get('/laporan_harian_kasir/get-data', [LaporanHarianKasirController::class, 'getDataByDate'])
+//     ->name('laporan_harian_kasir.get-data');
+
+Route::get('/laporan_harian_kasir/get-data', [LaporanHarianKasirController::class, 'getDataByDate'])
+    ->name('laporan_harian_kasir.get-data');
+
+    // Gunakan resource dengan only untuk method yang diperlukan
+Route::resource('laporan_harian_kasir', LaporanHarianKasirController::class)->only([
+    'index', 'store'
+]);
+
+// notif
+Route::get('/notif/low-stock/count', [NotifikasiController::class, 'countLowStock']);
+Route::get('/notif/low-stock/list',  [NotifikasiController::class, 'listLowStock']);
+
+Route::get('/backup', [BackupController::class, 'index'])->name('backup.index');
+Route::post('/backup/process', [BackupController::class, 'backup'])->name('backup.process');
 
 
