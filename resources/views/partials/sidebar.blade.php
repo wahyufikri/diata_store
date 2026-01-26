@@ -382,6 +382,24 @@
             </li>
         @endif
 
+                @if(hasRole(['kasir']))
+                <li class="nav-item {{ request()->routeIs('stok_opname.kasir.*') ? 'active' : '' }}">
+                    <a href="{{ route('stok_opname.kasir.index') }}">
+                        <i class="fas fa-clipboard-check"></i>
+                        <p>Stok Opname (SO)</p>
+                    </a>
+                </li>
+                @endif
+
+                @if(hasRole(['admin','spv']))
+                <li class="nav-item {{ request()->routeIs('stok_opname.admin.*') ? 'active' : '' }}">
+                    <a href="{{ route('stok_opname.admin.index') }}">
+                        <i class="fas fa-clipboard-check"></i>
+                        <p>Stok Opname (SO)</p>
+                    </a>
+                </li>
+                @endif
+
 
         @if (hasRole(['admin']))
             <li class="nav-item {{ request()->routeIs('buku-kas.*') ? 'active' : '' }}">

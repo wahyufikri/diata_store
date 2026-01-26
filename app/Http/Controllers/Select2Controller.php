@@ -246,6 +246,28 @@ class Select2Controller extends Controller
 
         return response()->json($data);
     }
+
+    public function barang(Request $request)
+    {
+        $q = $request->get('q');
+
+        $data = \App\Models\Barang::query()
+            ->when($q, function ($query) use ($q) {
+                $query->where('nama_barang', 'like', "%{$q}%")
+                    ->orWhere('kode_barang', 'like', "%{$q}%");
+            })
+            ->orderBy('nama_barang')
+            ->limit(20)
+            ->get()
+            ->map(function ($b) {
+                return [
+                    'id' => $b->id_barang,
+                    'text' => $b->nama_barang . ' (' . $b->kode_barang . ')',
+                ];
+            });
+
+        return response()->json($data);
+    }
     //end select2 untuk halaman tambah barang
 
     public function kasir(Request $request)
