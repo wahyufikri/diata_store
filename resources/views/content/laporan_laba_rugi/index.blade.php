@@ -14,7 +14,7 @@
             <form method="GET" action="{{ route('laba_rugi.index') }}" class="row g-2 align-items-end">
                 <div class="col-md-3">
                     <label class="form-label">Dari</label>
-                    <input id="fromDate" type="date" name="from" value="{{ $from }}" class="form-control">
+                    <input id="flromDate" type="date" name="from" value="{{ $from }}" class="form-control">
                 </div>
 
                 <div class="col-md-3">
@@ -36,6 +36,8 @@
 
     @php
         $rp = fn($n) => 'Rp ' . number_format((float)$n, 0, ',', '.');
+        $isPlus = fn($n) => (float)$n > 0;
+        $isMinus = fn($n) => (float)$n < 0;
     @endphp
 
     {{-- Header Laporan --}}
@@ -106,6 +108,66 @@
                             <td>Laba Kotor (Penjualan Bersih - HPP)</td>
                             <td class="text-end"></td>
                             <td class="text-end">{{ $rp($labaKotor) }}</td>
+                        </tr>
+                        <tr class="table-light fw-bold">
+                            <td colspan="4">BIAYA OPERASIONAL</td>
+                        </tr>
+
+                        {{-- Rincian (opsional) --}}
+                        @php $no = 7; @endphp
+                        @forelse($rincianBiayaOperasional as $b)
+                            <tr>
+                                <th class="text-center">{{ $no++ }}</th>
+                                <td>
+                                    {{ $b->keterangan ?? 'Biaya Operasional' }}
+                                    <div class="text-muted small">
+                                        {{ \Carbon\Carbon::parse($b->tanggal)->translatedFormat('j F Y') }}
+                                    </div>
+                                </td>
+                                <td class="text-end">{{ $rp($b->jumlah_pengeluaran) }}</td>
+                                <td class="text-end"></td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <th class="text-center">{{ $no++ }}</th>
+                                <td>Biaya Operasional</td>
+                                <td class="text-end">{{ $rp(0) }}</td>
+                                <td class="text-end"></td>
+                            </tr>
+                        @endforelse
+
+                        <tr class="fw-bold">
+                            <th class="text-center">{{ $no++ }}</th>
+                            <td>Total Biaya Operasional</td>
+                            <td class="text-end">{{ $rp($totalBiayaOperasional) }}</td>
+                            <td class="text-end"></td>
+                        </tr>
+
+                        <tr class="table-light fw-bold">
+                            <td colspan="4">PENYESUAIAN STOK OPNAME</td>
+                        </tr>
+
+                        <tr>
+                            <th class="text-center">{{ $no++ }}</th>
+                            <td>Penyesuaian SO (nilai selisih)</td>
+
+                            {{-- kalau negatif masuk pengeluaran, kalau positif masuk pemasukan --}}
+                            <td class="text-end {{ $isMinus($penyesuaianSO) ? 'text-danger' : '' }}">
+                                {{ $isMinus($penyesuaianSO) ? $rp(abs($penyesuaianSO)) : '' }}
+                            </td>
+
+                            <td class="text-end {{ $isPlus($penyesuaianSO) ? 'text-success' : '' }}">
+                                {{ $isPlus($penyesuaianSO) ? $rp($penyesuaianSO) : '' }}
+                            </td>
+                        </tr>
+
+                        <tr class="fw-bold table-warning">
+                            <th class="text-center">{{ $no++ }}</th>
+                            <td>LABA BERSIH</td>
+                            <td class="text-end"></td>
+                            <td class="text-end {{ $isMinus($labaBersih) ? 'text-danger' : 'text-success' }}">
+                                {{ $rp($labaBersih) }}
+                            </td>
                         </tr>
                     </tbody>
                 </table>

@@ -3,11 +3,14 @@
 namespace App\Http\Controllers;
 
 use App\Models\DetailPenjualan;
+use App\Models\DetailStokOpname;
+use App\Models\KasKeluar;
 use App\Models\Penjualan;
 use App\Models\ReturnCustomer;
 use App\Models\Setting;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Http\Request;
 
 class LaporanLabaRugiController extends Controller
@@ -40,10 +43,37 @@ class LaporanLabaRugiController extends Controller
         $penjualanBersih = $pendapatanKotor - $potonganHarga - $pengembalianBarang;
         $labaKotor = $penjualanBersih - $hpp;
 
+        $totalBiayaOperasional = (float) KasKeluar::query()
+            ->whereBetween('tanggal', [$from, $to])
+            ->sum('jumlah_pengeluaran');
+
+        $rincianBiayaOperasional = KasKeluar::query()
+            ->whereBetween('tanggal', [$from, $to])
+            ->orderBy('tanggal')
+            ->get(['tanggal','keterangan','jumlah_pengeluaran']);
+
+        $subLastDetailIdsRange = DetailStokOpname::query()
+            ->selectRaw('MAX(detail_stok_opnames.id_detail) as id_detail')
+            ->join('stok_opnames', 'stok_opnames.id_stok_opname', '=', 'detail_stok_opnames.id_stok_opname')
+            ->whereBetween('stok_opnames.tanggal', [$from, $to])
+            ->groupBy(
+                DB::raw('DATE(stok_opnames.tanggal)'),
+                'stok_opnames.id_user',
+                'detail_stok_opnames.id_barang'
+            );
+
+        $penyesuaianSO = (float) DetailStokOpname::query()
+            ->whereIn('id_detail', $subLastDetailIdsRange)
+            ->sum('nilai_selisih'); 
+
+        $labaBersih = (float) $labaKotor - $totalBiayaOperasional + $penyesuaianSO;
+
         return view('content.laporan_laba_rugi.index', compact(
-            'from','to', 'namaPT',
+            'from','to','namaPT',
             'pendapatanKotor','potonganHarga','pengembalianBarang',
-            'penjualanBersih','hpp','labaKotor'
+            'penjualanBersih','hpp','labaKotor',
+            'totalBiayaOperasional','rincianBiayaOperasional',
+            'penyesuaianSO','labaBersih'
         ));
     }
 
