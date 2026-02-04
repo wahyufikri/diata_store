@@ -12,4 +12,5 @@ Route::middleware('auth:sanctum')->prefix('select2')->name('api.select2.')->grou
     Route::get('barang-nama', [Select2Controller::class, 'byNama'])->name('barang.nama');
     Route::get('member', [Select2Controller::class, 'member'])->name('member');
     Route::get('pembayaran', [Select2Controller::class, 'pembayaran'])->name('pembayaran');
+    Route::get('barang-barcode', [Select2Controller::class, 'byBarcode'])->name('barang.barcode');
 });

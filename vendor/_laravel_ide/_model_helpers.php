@@ -3480,6 +3480,9 @@ namespace App\Models {
      * @method static mixed havingNotNull($columns, $boolean)
      * @method static mixed orHavingNotNull($column)
      * @method static mixed havingBetween($column, iterable $values, $boolean, $not)
+     * @method static mixed havingNotBetween($column, iterable $values, $boolean)
+     * @method static mixed orHavingBetween($column, iterable $values)
+     * @method static mixed orHavingNotBetween($column, iterable $values)
      * @method static mixed havingRaw($sql, array $bindings, $boolean)
      * @method static mixed orHavingRaw($sql, array $bindings)
      * @method static mixed orderBy($column, $direction)
@@ -3808,6 +3811,9 @@ namespace App\Models {
      * @method static mixed havingNotNull($columns, $boolean)
      * @method static mixed orHavingNotNull($column)
      * @method static mixed havingBetween($column, iterable $values, $boolean, $not)
+     * @method static mixed havingNotBetween($column, iterable $values, $boolean)
+     * @method static mixed orHavingBetween($column, iterable $values)
+     * @method static mixed orHavingNotBetween($column, iterable $values)
      * @method static mixed havingRaw($sql, array $bindings, $boolean)
      * @method static mixed orHavingRaw($sql, array $bindings)
      * @method static mixed orderBy($column, $direction)
@@ -3982,35 +3988,14 @@ namespace App\Models {
     /**
      * App\Models\DetailStokOpname
      *
-     * @property \Illuminate\Support\Carbon|null $updated_at
-     * @property \Illuminate\Support\Carbon|null $created_at
-     * @property string|null $jam
-     * @property float $nilai_selisih
-     * @property float $harga_modal
-     * @property mixed $selisih_qty
-     * @property mixed $stok_input
-     * @property mixed $stok_sistem
-     * @property mixed $id_barang
-     * @property mixed $id_stok_opname
-     * @property int $id_detail
      * @property-read \App\Models\StokOpname $header
      * @property-read \App\Models\Barang $barang
-     * @method static \Illuminate\Database\Eloquent\Builder<DetailStokOpname>|DetailStokOpname whereIdDetail($value)
-     * @method static \Illuminate\Database\Eloquent\Builder<DetailStokOpname>|DetailStokOpname whereIdStokOpname($value)
-     * @method static \Illuminate\Database\Eloquent\Builder<DetailStokOpname>|DetailStokOpname whereIdBarang($value)
-     * @method static \Illuminate\Database\Eloquent\Builder<DetailStokOpname>|DetailStokOpname whereStokSistem($value)
-     * @method static \Illuminate\Database\Eloquent\Builder<DetailStokOpname>|DetailStokOpname whereStokInput($value)
-     * @method static \Illuminate\Database\Eloquent\Builder<DetailStokOpname>|DetailStokOpname whereSelisihQty($value)
-     * @method static \Illuminate\Database\Eloquent\Builder<DetailStokOpname>|DetailStokOpname whereHargaModal($value)
-     * @method static \Illuminate\Database\Eloquent\Builder<DetailStokOpname>|DetailStokOpname whereNilaiSelisih($value)
-     * @method static \Illuminate\Database\Eloquent\Builder<DetailStokOpname>|DetailStokOpname whereJam($value)
-     * @method static \Illuminate\Database\Eloquent\Builder<DetailStokOpname>|DetailStokOpname whereCreatedAt($value)
-     * @method static \Illuminate\Database\Eloquent\Builder<DetailStokOpname>|DetailStokOpname whereUpdatedAt($value)
      * @method static \Illuminate\Database\Eloquent\Builder<DetailStokOpname>|DetailStokOpname newModelQuery()
      * @method static \Illuminate\Database\Eloquent\Builder<DetailStokOpname>|DetailStokOpname newQuery()
      * @method static \Illuminate\Database\Eloquent\Builder<DetailStokOpname>|DetailStokOpname query()
      * @method static mixed select($columns)
      * @method static mixed selectSub($query, $as)
+     * @method static mixed selectExpression($expression, $as)
      * @method static mixed selectRaw($expression, array $bindings)
      * @method static mixed fromSub($query, $as)
      * @method static mixed fromRaw($expression, $bindings)
@@ -4018,6 +4003,7 @@ namespace App\Models {
      * @method static mixed parseSub($query)
      * @method static mixed prependDatabaseNameIfCrossDatabaseQuery($query)
      * @method static mixed addSelect($column)
+     * @method static mixed selectVectorDistance($column, $vector, $as)
      * @method static mixed distinct()
      * @method static mixed from($table, $as)
      * @method static mixed useIndex($index)
@@ -4050,6 +4036,9 @@ namespace App\Models {
      * @method static mixed orWhereNot($column, $operator, $value)
      * @method static mixed whereColumn($first, $operator, $second, $boolean)
      * @method static mixed orWhereColumn($first, $operator, $second)
+     * @method static mixed whereVectorSimilarTo($column, $vector, $minSimilarity, $order)
+     * @method static mixed whereVectorDistanceLessThan($column, $vector, $maxDistance, $boolean)
+     * @method static mixed orWhereVectorDistanceLessThan($column, $vector, $maxDistance)
      * @method static mixed whereRaw($sql, $bindings, $boolean)
      * @method static mixed orWhereRaw($sql, $bindings)
      * @method static mixed whereLike($column, $value, $caseSensitive, $boolean, $not)
@@ -4137,12 +4126,16 @@ namespace App\Models {
      * @method static mixed havingNotNull($columns, $boolean)
      * @method static mixed orHavingNotNull($column)
      * @method static mixed havingBetween($column, iterable $values, $boolean, $not)
+     * @method static mixed havingNotBetween($column, iterable $values, $boolean)
+     * @method static mixed orHavingBetween($column, iterable $values)
+     * @method static mixed orHavingNotBetween($column, iterable $values)
      * @method static mixed havingRaw($sql, array $bindings, $boolean)
      * @method static mixed orHavingRaw($sql, array $bindings)
      * @method static mixed orderBy($column, $direction)
      * @method static mixed orderByDesc($column)
      * @method static mixed latest($column)
      * @method static mixed oldest($column)
+     * @method static mixed orderByVectorDistance($column, $vector)
      * @method static mixed inRandomOrder($seed)
      * @method static mixed orderByRaw($sql, $bindings)
      * @method static mixed skip($value)
@@ -4236,6 +4229,7 @@ namespace App\Models {
      * @method static mixed flattenValue($value)
      * @method static mixed defaultKeyName()
      * @method static mixed getConnection()
+     * @method static mixed ensureConnectionSupportsVectors()
      * @method static mixed getProcessor()
      * @method static mixed getGrammar()
      * @method static mixed useWritePdo()
@@ -11238,38 +11232,15 @@ namespace App\Models {
     /**
      * App\Models\StokOpname
      *
-     * @property \Illuminate\Support\Carbon|null $updated_at
-     * @property \Illuminate\Support\Carbon|null $created_at
-     * @property float $total_nilai_selisih
-     * @property string|null $reject_reason
-     * @property \Illuminate\Support\Carbon|null $rejected_at
-     * @property mixed $rejected_by
-     * @property \Illuminate\Support\Carbon|null $approved_at
-     * @property mixed $approved_by
-     * @property mixed $status
-     * @property date $tanggal
-     * @property mixed $id_user
-     * @property int $id_stok_opname
      * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\DetailStokOpname> $details
      * @property-read int|null $details_count
      * @property-read \App\Models\User $user
-     * @method static \Illuminate\Database\Eloquent\Builder<StokOpname>|StokOpname whereIdStokOpname($value)
-     * @method static \Illuminate\Database\Eloquent\Builder<StokOpname>|StokOpname whereIdUser($value)
-     * @method static \Illuminate\Database\Eloquent\Builder<StokOpname>|StokOpname whereTanggal($value)
-     * @method static \Illuminate\Database\Eloquent\Builder<StokOpname>|StokOpname whereStatus($value)
-     * @method static \Illuminate\Database\Eloquent\Builder<StokOpname>|StokOpname whereApprovedBy($value)
-     * @method static \Illuminate\Database\Eloquent\Builder<StokOpname>|StokOpname whereApprovedAt($value)
-     * @method static \Illuminate\Database\Eloquent\Builder<StokOpname>|StokOpname whereRejectedBy($value)
-     * @method static \Illuminate\Database\Eloquent\Builder<StokOpname>|StokOpname whereRejectedAt($value)
-     * @method static \Illuminate\Database\Eloquent\Builder<StokOpname>|StokOpname whereRejectReason($value)
-     * @method static \Illuminate\Database\Eloquent\Builder<StokOpname>|StokOpname whereTotalNilaiSelisih($value)
-     * @method static \Illuminate\Database\Eloquent\Builder<StokOpname>|StokOpname whereCreatedAt($value)
-     * @method static \Illuminate\Database\Eloquent\Builder<StokOpname>|StokOpname whereUpdatedAt($value)
      * @method static \Illuminate\Database\Eloquent\Builder<StokOpname>|StokOpname newModelQuery()
      * @method static \Illuminate\Database\Eloquent\Builder<StokOpname>|StokOpname newQuery()
      * @method static \Illuminate\Database\Eloquent\Builder<StokOpname>|StokOpname query()
      * @method static mixed select($columns)
      * @method static mixed selectSub($query, $as)
+     * @method static mixed selectExpression($expression, $as)
      * @method static mixed selectRaw($expression, array $bindings)
      * @method static mixed fromSub($query, $as)
      * @method static mixed fromRaw($expression, $bindings)
@@ -11277,6 +11248,7 @@ namespace App\Models {
      * @method static mixed parseSub($query)
      * @method static mixed prependDatabaseNameIfCrossDatabaseQuery($query)
      * @method static mixed addSelect($column)
+     * @method static mixed selectVectorDistance($column, $vector, $as)
      * @method static mixed distinct()
      * @method static mixed from($table, $as)
      * @method static mixed useIndex($index)
@@ -11309,6 +11281,9 @@ namespace App\Models {
      * @method static mixed orWhereNot($column, $operator, $value)
      * @method static mixed whereColumn($first, $operator, $second, $boolean)
      * @method static mixed orWhereColumn($first, $operator, $second)
+     * @method static mixed whereVectorSimilarTo($column, $vector, $minSimilarity, $order)
+     * @method static mixed whereVectorDistanceLessThan($column, $vector, $maxDistance, $boolean)
+     * @method static mixed orWhereVectorDistanceLessThan($column, $vector, $maxDistance)
      * @method static mixed whereRaw($sql, $bindings, $boolean)
      * @method static mixed orWhereRaw($sql, $bindings)
      * @method static mixed whereLike($column, $value, $caseSensitive, $boolean, $not)
@@ -11396,12 +11371,16 @@ namespace App\Models {
      * @method static mixed havingNotNull($columns, $boolean)
      * @method static mixed orHavingNotNull($column)
      * @method static mixed havingBetween($column, iterable $values, $boolean, $not)
+     * @method static mixed havingNotBetween($column, iterable $values, $boolean)
+     * @method static mixed orHavingBetween($column, iterable $values)
+     * @method static mixed orHavingNotBetween($column, iterable $values)
      * @method static mixed havingRaw($sql, array $bindings, $boolean)
      * @method static mixed orHavingRaw($sql, array $bindings)
      * @method static mixed orderBy($column, $direction)
      * @method static mixed orderByDesc($column)
      * @method static mixed latest($column)
      * @method static mixed oldest($column)
+     * @method static mixed orderByVectorDistance($column, $vector)
      * @method static mixed inRandomOrder($seed)
      * @method static mixed orderByRaw($sql, $bindings)
      * @method static mixed skip($value)
@@ -11495,6 +11474,7 @@ namespace App\Models {
      * @method static mixed flattenValue($value)
      * @method static mixed defaultKeyName()
      * @method static mixed getConnection()
+     * @method static mixed ensureConnectionSupportsVectors()
      * @method static mixed getProcessor()
      * @method static mixed getGrammar()
      * @method static mixed useWritePdo()
