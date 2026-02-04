@@ -57,7 +57,7 @@
             <div class="main-header">
                 <!-- Navbar Header -->
                 <div class="container-fluid">
-                    @include('partials.navbar')
+                    @include('partials.navbar', ['statusHarian' => $statusHarian ?? false])
                 </div>
             </div>
 
@@ -154,7 +154,7 @@
         });
     </script>
 
-    
+
 
 
 
