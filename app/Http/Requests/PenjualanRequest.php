@@ -6,36 +6,61 @@ use Illuminate\Foundation\Http\FormRequest;
 
 class PenjualanRequest extends FormRequest
 {
-    /**
-     * Determine if the user is authorized to make this request.
-     */
     public function authorize(): bool
     {
         return true;
     }
 
-    /**
-     * Get the validation rules that apply to the request.
-     *
-     * @return array<string, \Illuminate\Contracts\Validation\ValidationRule|array<mixed>|string>
-     */
+    protected function prepareForValidation(): void
+    {
+        $toInt = function ($v) {
+            $s = trim((string) ($v ?? ''));
+            if ($s === '') return null; // biar nullable bisa jalan
+            return (int) preg_replace('/[^\d]/', '', $s); // "15.000" => 15000
+        };
+
+        $toFloat = function ($v) {
+            $s = trim((string) ($v ?? ''));
+            if ($s === '') return null;
+            // hilangkan pemisah ribuan dan ubah koma jadi titik
+            $s = str_replace('.', '', $s);   // "1.234,56" => "1234,56"
+            $s = str_replace(',', '.', $s);  // => "1234.56"
+            return is_numeric($s) ? (float) $s : null;
+        };
+
+        $this->merge([
+            // rupiah (integer)
+            'sub_total_pembayaran' => $toInt($this->sub_total_pembayaran),
+            'diskon_rupiah'        => $toInt($this->diskon_rupiah),
+            'total_pembayaran'     => $toInt($this->total_pembayaran),
+            'jumlah_bayar'         => $toInt($this->jumlah_bayar),
+            'kembalian'            => $toInt($this->kembalian),
+
+            // persen bisa "15,38"
+            'diskon_persen'        => $toFloat($this->diskon_persen),
+        ]);
+    }
+
     public function rules(): array
     {
         return [
-            'cart_key' => 'required|uuid', // ✅ tambahan
+            'cart_key' => 'required|uuid',
             'no_nota' => 'required|string|max:50|unique:penjualan,no_nota',
             'tanggal' => 'required|date',
             'id_member' => 'nullable|exists:member,id_member',
             'print_nota' => 'nullable|boolean',
             'id_ktg_pembayaran' => 'required|exists:ktg_pembayaran,id_ktg_pembayaran',
-            'diskon_persen' => 'nullable|min:0|max:100',
+
+            // setelah disanitize jadi numeric beneran
+            'diskon_persen' => 'nullable|numeric|min:0|max:100',
             'sub_total_pembayaran' => 'required|numeric|min:0',
-            'diskon_rupiah' => 'nullable|min:0',
+            'diskon_rupiah' => 'nullable|numeric|min:0',
             'total_pembayaran' => 'required|numeric|min:0',
             'jumlah_bayar' => 'required|numeric|min:0',
             'kembalian' => 'required|numeric|min:0',
         ];
     }
+
     public function messages(): array
     {
         return [
@@ -47,7 +72,7 @@ class PenjualanRequest extends FormRequest
             'id_member.exists' => 'Member tidak ditemukan.',
             'id_ktg_pembayaran.required' => 'Kategori pembayaran wajib diisi.',
             'id_ktg_pembayaran.exists' => 'Kategori pembayaran tidak ditemukan.',
-            // 'diskon_persen.numeric' => 'Diskon persen harus berupa angka.',
+            'diskon_persen.numeric' => 'Diskon persen harus berupa angka.',
             'diskon_persen.min' => 'Diskon persen minimal 0%.',
             'diskon_persen.max' => 'Diskon persen maksimal 100%.',
             'sub_total_pembayaran.required' => 'Sub total pembayaran wajib diisi.',

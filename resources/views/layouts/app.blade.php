@@ -6,6 +6,8 @@
     <title>Diata</title>
     <meta content="width=device-width, initial-scale=1.0, shrink-to-fit=no" name="viewport" />
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    <meta name="api-token" content="{{ session('api_token') }}">
+
     <link rel="icon" href="{{ asset('assets/img/kaiadmin/favicon.ico') }}" type="image/x-icon" />
 
     <!-- Fonts and icons -->
@@ -133,7 +135,7 @@
     @stack('scripts')
 
     <script>
-        $(document).on('submit', '.form-delete', function(e){
+        $(document).on('submit', '.form-delete', function(e) {
             e.preventDefault();
             const form = this;
 
@@ -277,39 +279,39 @@
     </script>
 
     <script>
-async function loadLowStockNotif() {
-    // ambil count
-    const countRes = await fetch('/notif/low-stock/count');
-    const countData = await countRes.json();
+        async function loadLowStockNotif() {
+            // ambil count
+            const countRes = await fetch('/notif/low-stock/count');
+            const countData = await countRes.json();
 
-    const badge = document.getElementById('notifBadge');
-    const title = document.getElementById('notifTitle');
+            const badge = document.getElementById('notifBadge');
+            const title = document.getElementById('notifTitle');
 
-    if (countData.count > 0) {
-        badge.textContent = countData.count;
-        badge.style.display = 'inline-block';
-        title.textContent = `Stok Menipis (${countData.count})`;
-    } else {
-        badge.style.display = 'none';
-        title.textContent = 'Stok Menipis';
-    }
+            if (countData.count > 0) {
+                badge.textContent = countData.count;
+                badge.style.display = 'inline-block';
+                title.textContent = `Stok Menipis (${countData.count})`;
+            } else {
+                badge.style.display = 'none';
+                title.textContent = 'Stok Menipis';
+            }
 
-    // ambil list
-    const listRes = await fetch('/notif/low-stock/list');
-    const items = await listRes.json();
+            // ambil list
+            const listRes = await fetch('/notif/low-stock/list');
+            const items = await listRes.json();
 
-    const list = document.getElementById('notifList');
+            const list = document.getElementById('notifList');
 
-    if (items.length === 0) {
-        list.innerHTML = `
+            if (items.length === 0) {
+                list.innerHTML = `
             <div class="text-center text-muted py-3">
                 Tidak ada stok menipis
             </div>
         `;
-        return;
-    }
+                return;
+            }
 
-    list.innerHTML = items.map(item => `
+            list.innerHTML = items.map(item => `
         <a href="/barang/${item.id_barang}">
             <div class="notif-icon notif-danger">
                 <i class="fa fa-box"></i>
@@ -324,12 +326,12 @@ async function loadLowStockNotif() {
             </div>
         </a>
     `).join('');
-}
+        }
 
-// load awal + refresh tiap 15 detik
-loadLowStockNotif();
-setInterval(loadLowStockNotif, 15000);
-</script>
+        // load awal + refresh tiap 15 detik
+        loadLowStockNotif();
+        setInterval(loadLowStockNotif, 15000);
+    </script>
 
 
     @stack('script')
