@@ -150,4 +150,5 @@ class DashboardController extends Controller
             'avgTransaksiHariIni'
         ));
     }
+    
 }
