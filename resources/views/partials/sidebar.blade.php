@@ -84,7 +84,7 @@
                                 </a>
                             </li>
                             @endif
-                            
+
                             @if(hasRole(['admin','kasir']))
                             <li class="{{ request()->routeIs('ktg-pembayaran.*') ? 'active' : '' }}">
                                 <a href="/ktg-pembayaran">
@@ -291,6 +291,14 @@
                                 </a>
                             </li>
                             @endif
+
+                            {{-- @if (hasRole([''])) --}}
+                            <li class="{{ request()->routeIs('selisih_uang_kasir.*') ? 'active' : '' }}">
+                                <a href="{{ route('selisih_uang_kasir.index') }}">
+                                    <span class="sub-item">Selisih Uang Kasir</span>
+                                </a>
+                            </li>
+                            {{-- @endif --}}
 
                             @if(hasRole(['admin']))
                             <li class="{{ request()->routeIs('pengembangan_usaha.*') ? 'active' : '' }}">

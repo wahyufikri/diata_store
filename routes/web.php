@@ -39,6 +39,7 @@ use App\Http\Controllers\Select2Controller;
 use App\Http\Controllers\TempDetailPenjualanController;
 use App\Http\Controllers\LaporanPembelianController;
 use App\Http\Controllers\LaporanPenjualanController;
+use App\Http\Controllers\SelisihUangKasirController;
 use Illuminate\Support\Facades\Route;
 
 // ==================== PUBLIC ROUTES ====================
@@ -351,8 +352,10 @@ Route::get('laporan-laba-rugi/cetak', [LaporanLabaRugiController::class, 'cetak'
 Route::get('/laporan_harian_kasir/get-data', [LaporanHarianKasirController::class, 'getDataByDate'])
     ->name('laporan_harian_kasir.get-data');
 
-    // Gunakan resource dengan only untuk method yang diperlukan
 Route::resource('laporan_harian_kasir', LaporanHarianKasirController::class)->only([
     'index', 'store'
 ]);
 
+
+// Selisih Uang Kasir (untuk SPV monitoring)
+Route::get('/selisih-uang-kasir', [SelisihUangKasirController::class, 'index'])->name('selisih_uang_kasir.index');
