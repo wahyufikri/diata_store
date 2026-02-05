@@ -12,11 +12,11 @@ namespace App\Models {
      * @property float|null $diskon
      * @property float $harga_grosir
      * @property float $persentase_keuntungan
-     * @property mixed $id_kategori_penjualan
+     * @property int|null $id_kategori_penjualan
      * @property float $harga_jual
      * @property float $harga_beli
-     * @property mixed $id_satuan
-     * @property mixed $id_kategori_barang
+     * @property int|null $id_satuan
+     * @property int|null $id_kategori_barang
      * @property string $nama_barang
      * @property string $kode_barang
      * @property int $id_barang
@@ -685,7 +685,7 @@ namespace App\Models {
      * @property string|null $keterangan
      * @property float $jumlah_bayar
      * @property string $tanggal_bayar
-     * @property mixed $id_pembelian
+     * @property int $id_pembelian
      * @property int $id_cicilan
      * @property-read \App\Models\Pembelian $pembelian
      * @property-read \App\Models\KasKeluar $kasKeluar
@@ -1014,7 +1014,7 @@ namespace App\Models {
      * @property string|null $keterangan
      * @property float $jumlah_bayar
      * @property \Illuminate\Support\Carbon $tanggal_bayar
-     * @property mixed $id_penjualan
+     * @property int $id_penjualan
      * @property int $id
      * @property-read \App\Models\Penjualan $penjualan
      * @method static \Illuminate\Database\Eloquent\Builder<CicilanPenjualan>|CicilanPenjualan whereId($value)
@@ -1342,7 +1342,7 @@ namespace App\Models {
      * @property string|null $keterangan
      * @property mixed $status
      * @property \Illuminate\Support\Carbon $tanggal
-     * @property mixed $id_user
+     * @property int $id_user
      * @property int $id_kehadiran
      * @property-read \App\Models\User $user
      * @method static \Illuminate\Database\Eloquent\Builder<CttKehadiran>|CttKehadiran whereIdKehadiran($value)
@@ -1668,7 +1668,7 @@ namespace App\Models {
      * @property \Illuminate\Support\Carbon|null $updated_at
      * @property \Illuminate\Support\Carbon|null $created_at
      * @property string $tanggal_daftar
-     * @property mixed $poin
+     * @property int|null $poin
      * @property mixed $jenis_kelamin
      * @property string $no_telp
      * @property string $nama_lengkap
@@ -2001,9 +2001,9 @@ namespace App\Models {
      * @property float $subtotal
      * @property float $harga_jual
      * @property float $harga_satuan
-     * @property mixed $quantity
-     * @property mixed $id_barang
-     * @property mixed $id_return_customer
+     * @property int $quantity
+     * @property int $id_barang
+     * @property int $id_return_customer
      * @property int $id_dtl_return_customer
      * @method static \Illuminate\Database\Eloquent\Builder<DataReturnCustomers>|DataReturnCustomers whereIdDtlReturnCustomer($value)
      * @method static \Illuminate\Database\Eloquent\Builder<DataReturnCustomers>|DataReturnCustomers whereIdReturnCustomer($value)
@@ -2330,8 +2330,8 @@ namespace App\Models {
      * @property \Illuminate\Support\Carbon|null $updated_at
      * @property \Illuminate\Support\Carbon|null $created_at
      * @property float $total_penjualan
-     * @property mixed $id_ktg_pembayaran
-     * @property mixed $id_laporan
+     * @property int $id_ktg_pembayaran
+     * @property int $id_laporan
      * @property int $id_detail
      * @property-read \App\Models\LaporanHarianKasir $laporan
      * @property-read \App\Models\KtgPembayaran $ktgPembayaran
@@ -2660,9 +2660,9 @@ namespace App\Models {
      * @property float $sub_total
      * @property float $diskon
      * @property float $harga_beli
-     * @property mixed $qty
-     * @property mixed $id_barang
-     * @property mixed $id_pembelian
+     * @property int $qty
+     * @property int $id_barang
+     * @property int $id_pembelian
      * @property int $id_dtl_pembelian
      * @property-read \App\Models\Pembelian $pembelian
      * @property-read \App\Models\Barang $barang
@@ -2995,9 +2995,9 @@ namespace App\Models {
      * @property float|null $diskon
      * @property float $harga_jual
      * @property float $harga_beli
-     * @property mixed $qty
-     * @property mixed $id_barang
-     * @property mixed $id_penjualan
+     * @property int $qty
+     * @property int|null $id_barang
+     * @property int $id_penjualan
      * @property int $id_dtl_penjualan
      * @property-read \App\Models\Penjualan $penjualan
      * @property-read \App\Models\Barang $barang
@@ -3329,10 +3329,10 @@ namespace App\Models {
      * @property float $subtotal
      * @property float $harga_jual
      * @property float $harga_satuan
-     * @property mixed $quantity
-     * @property mixed $id_barang
-     * @property mixed $id_return_customer
-     * @property mixed $id_dtl_return_customer
+     * @property int $quantity
+     * @property int $id_barang
+     * @property int $id_return_customer
+     * @property int $id_dtl_return_customer
      * @property-read \App\Models\ReturnCustomer $returnCustomer
      * @property-read \App\Models\Barang $barang
      * @method static \Illuminate\Database\Eloquent\Builder<DetailReturnCustomer>|DetailReturnCustomer whereIdDtlReturnCustomer($value)
@@ -3661,9 +3661,9 @@ namespace App\Models {
      * @property \Illuminate\Support\Carbon|null $created_at
      * @property float $subtotal
      * @property float $harga
-     * @property mixed $qty
-     * @property mixed $id_barang
-     * @property mixed $id_return_supplier
+     * @property int $qty
+     * @property int $id_barang
+     * @property int $id_return_supplier
      * @property int $id_dtl_return_supplier
      * @property-read \App\Models\ReturnSupplier $returnSupplier
      * @property-read \App\Models\Barang $barang
@@ -3988,6 +3988,17 @@ namespace App\Models {
     /**
      * App\Models\DetailStokOpname
      *
+     * @property \Illuminate\Support\Carbon|null $updated_at
+     * @property \Illuminate\Support\Carbon|null $created_at
+     * @property string|null $jam
+     * @property float $nilai_selisih
+     * @property float $harga_modal
+     * @property int $selisih_qty
+     * @property int $stok_input
+     * @property int $stok_sistem
+     * @property int $id_barang
+     * @property int $id_stok_opname
+     * @property int $id_detail
      * @property-read \App\Models\StokOpname $header
      * @property-read \App\Models\Barang $barang
      * @method static \Illuminate\Database\Eloquent\Builder<DetailStokOpname>|DetailStokOpname newModelQuery()
@@ -4309,11 +4320,11 @@ namespace App\Models {
      * @property string $alamat
      * @property string|null $no_telp
      * @property mixed $jenis_kelamin
-     * @property mixed $no_penampungan_nota
+     * @property int $no_penampungan_nota
      * @property mixed $role
      * @property string $nama_lengkap
      * @property string $username
-     * @property mixed $user_id
+     * @property int $user_id
      * @property int $id_detail
      * @property-read \App\Models\User $user
      * @method static \Illuminate\Database\Eloquent\Builder<DetailUser>|DetailUser whereIdDetail($value)
@@ -4646,8 +4657,8 @@ namespace App\Models {
      * @property string|null $keterangan
      * @property float $jumlah_pengeluaran
      * @property string $tanggal
-     * @property mixed $id_lainnya
-     * @property mixed $id_cicilan
+     * @property int|null $id_lainnya
+     * @property int|null $id_cicilan
      * @property int $id
      * @property-read \App\Models\CicilanPembayaran $cicilan
      * @property-read \App\Models\BiayaLainnya $biaya_lainnya
@@ -4977,7 +4988,7 @@ namespace App\Models {
      * @property string|null $keterangan
      * @property float $jumlah_penerimaan
      * @property string $tanggal
-     * @property mixed $id_penjualan
+     * @property int|null $id_penjualan
      * @property int $id
      * @property-read \App\Models\Penjualan $penjualan
      * @method static \Illuminate\Database\Eloquent\Builder<KasMasuk>|KasMasuk whereId($value)
@@ -5628,8 +5639,8 @@ namespace App\Models {
      * @property \Illuminate\Support\Carbon|null $updated_at
      * @property \Illuminate\Support\Carbon|null $created_at
      * @property string|null $keterangan
-     * @property mixed $stok_wajib
-     * @property mixed $minimum_stok
+     * @property int $stok_wajib
+     * @property int $minimum_stok
      * @property string $nama_ktg_penjualan
      * @property int $id_ktg_penjualan
      * @method static \Illuminate\Database\Eloquent\Builder<KategoriPenjualan>|KategoriPenjualan whereIdKtgPenjualan($value)
@@ -5954,7 +5965,7 @@ namespace App\Models {
      *
      * @property \Illuminate\Support\Carbon|null $updated_at
      * @property \Illuminate\Support\Carbon|null $created_at
-     * @property mixed $created_by
+     * @property int $created_by
      * @property string|null $saran
      * @property string|null $kritik
      * @property int $id_kritik_saran
@@ -6606,11 +6617,11 @@ namespace App\Models {
      * @property string|null $lainnya
      * @property string|null $keterangan
      * @property float $selisih
-     * @property mixed $total_member
+     * @property int $total_member
      * @property float $total_konter_cash
      * @property float $uang_laci
      * @property \Illuminate\Support\Carbon $tanggal
-     * @property mixed $id_user
+     * @property int $id_user
      * @property int $id_laporan
      * @property-read \App\Models\User $user
      * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\DetailLaporanHarian> $details
@@ -6944,7 +6955,7 @@ namespace App\Models {
      * @property string|null $description
      * @property string $activity
      * @property string|null $role
-     * @property mixed $user_id
+     * @property int|null $user_id
      * @property int $id
      * @property-read \App\Models\User $user
      * @method static \Illuminate\Database\Eloquent\Builder<LogActivity>|LogActivity whereId($value)
@@ -7272,9 +7283,9 @@ namespace App\Models {
      * @property string|null $keterangan
      * @property mixed $status
      * @property string $tanggal_mutasi
-     * @property mixed $jumlah_mutasi
+     * @property int $jumlah_mutasi
      * @property mixed $jenis_mutasi
-     * @property mixed $id_barang
+     * @property int $id_barang
      * @property int $id_log_stok
      * @property-read \App\Models\Barang $barang
      * @method static \Illuminate\Database\Eloquent\Builder<LogStok>|LogStok whereIdLogStok($value)
@@ -7601,9 +7612,9 @@ namespace App\Models {
      *
      * @property \Illuminate\Support\Carbon|null $updated_at
      * @property \Illuminate\Support\Carbon|null $created_at
-     * @property mixed $counter
+     * @property int $counter
      * @property string $tanggal
-     * @property mixed $user_id
+     * @property int $user_id
      * @property int $id_nota_counter
      * @property-read \App\Models\User $user
      * @method static \Illuminate\Database\Eloquent\Builder<NotaCounter>|NotaCounter whereIdNotaCounter($value)
@@ -7929,10 +7940,10 @@ namespace App\Models {
      * @property \Illuminate\Support\Carbon|null $created_at
      * @property float $ppn
      * @property float $diskon
-     * @property mixed $id_supplier
+     * @property int $id_supplier
      * @property string $tanggal
      * @property string $no_nota
-     * @property mixed $id_user
+     * @property int $id_user
      * @property int $id_pembelian
      * @property-read \App\Models\Suplier $supplier
      * @property-read \App\Models\User $user
@@ -8266,7 +8277,7 @@ namespace App\Models {
      * @property \Illuminate\Support\Carbon|null $created_at
      * @property float $jumlah_modal
      * @property string $tanggal
-     * @property mixed $id_user
+     * @property int $id_user
      * @property string $kode_modal
      * @property int $id_modal
      * @property-read \App\Models\User $user
@@ -8925,11 +8936,11 @@ namespace App\Models {
      * @property float|null $diskon_rupiah
      * @property float $sub_total_pembayaran
      * @property float|null $diskon_persen
-     * @property mixed $id_ktg_pembayaran
-     * @property mixed $id_member
+     * @property int|null $id_ktg_pembayaran
+     * @property int|null $id_member
      * @property string $tanggal
      * @property string $no_nota
-     * @property mixed $id_user
+     * @property int|null $id_user
      * @property int $id_penjualan
      * @property-read \App\Models\User $user
      * @property-read \App\Models\Barang $barang
@@ -9596,8 +9607,8 @@ namespace App\Models {
      * @property \Illuminate\Support\Carbon|null $created_at
      * @property float $total_return
      * @property string $tanggal
-     * @property mixed $id_penjualan
-     * @property mixed $id_user
+     * @property int $id_penjualan
+     * @property int $id_user
      * @property int $id_return_customer
      * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\DetailReturnCustomer> $detailReturnCustomers
      * @property-read int|null $detailReturnCustomers_count
@@ -9926,10 +9937,10 @@ namespace App\Models {
      * @property \Illuminate\Support\Carbon|null $deleted_at
      * @property \Illuminate\Support\Carbon|null $updated_at
      * @property \Illuminate\Support\Carbon|null $created_at
-     * @property mixed $id_user
+     * @property int|null $id_user
      * @property float $total
      * @property string $tanggal
-     * @property mixed $id_supplier
+     * @property int $id_supplier
      * @property string $no_data
      * @property int $id_return_supplier
      * @property-read \App\Models\Suplier $supplier
@@ -10910,8 +10921,8 @@ namespace App\Models {
      *
      * @property \Illuminate\Support\Carbon|null $updated_at
      * @property \Illuminate\Support\Carbon|null $created_at
-     * @property mixed $jumlah_stok
-     * @property mixed $id_barang
+     * @property int $jumlah_stok
+     * @property int $id_barang
      * @property int $id_stok
      * @property-read \App\Models\Barang $barang
      * @method static \Illuminate\Database\Eloquent\Builder<Stok>|Stok whereIdStok($value)
@@ -11232,6 +11243,18 @@ namespace App\Models {
     /**
      * App\Models\StokOpname
      *
+     * @property \Illuminate\Support\Carbon|null $updated_at
+     * @property \Illuminate\Support\Carbon|null $created_at
+     * @property float $total_nilai_selisih
+     * @property string|null $reject_reason
+     * @property \Illuminate\Support\Carbon|null $rejected_at
+     * @property int|null $rejected_by
+     * @property \Illuminate\Support\Carbon|null $approved_at
+     * @property int|null $approved_by
+     * @property mixed $status
+     * @property \Illuminate\Support\Carbon $tanggal
+     * @property int $id_user
+     * @property int $id_stok_opname
      * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\DetailStokOpname> $details
      * @property-read int|null $details_count
      * @property-read \App\Models\User $user
@@ -12214,13 +12237,13 @@ namespace App\Models {
      *
      * @property \Illuminate\Support\Carbon|null $updated_at
      * @property \Illuminate\Support\Carbon|null $created_at
-     * @property mixed $subtotal
+     * @property int $subtotal
      * @property float $diskon
-     * @property mixed $harga_jual
-     * @property mixed $qty
-     * @property mixed $id_barang
+     * @property int $harga_jual
+     * @property int $qty
+     * @property int $id_barang
      * @property string $cart_key
-     * @property mixed $id_user
+     * @property int $id_user
      * @property int $id_temp_detail
      * @property-read \App\Models\Barang $barang
      * @method static \Illuminate\Database\Eloquent\Builder<TempDetailPenjualan>|TempDetailPenjualan whereIdTempDetail($value)
