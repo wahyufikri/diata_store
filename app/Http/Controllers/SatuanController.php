@@ -13,19 +13,19 @@ class SatuanController extends Controller
      */
     public function index(Request $request)
     {
-        $satuan= Satuan::select('id_satuan', 'nama_satuan')->get();
+        $satuan = Satuan::select('id_satuan', 'nama_satuan')->get();
         if ($request->ajax()) {
             return datatables()->of($satuan)
                 ->addIndexColumn()
                 ->addColumn('action', function ($data) {
                     $button  = '<div class="d-flex gap-1">';
 
-                    $button .= '<a href="' . route('satuan.show', $data->id_satuan) . '" 
+                    $button .= '<a href="' . route('satuan.show', $data->id_satuan) . '"
                                     class="btn btn-info btn-icon btn-icon-sm">
                                     <i class="fa fa-eye"></i>
                                 </a>';
 
-                    $button .= '<a href="' . route('satuan.edit', $data->id_satuan) . '" 
+                    $button .= '<a href="' . route('satuan.edit', $data->id_satuan) . '"
                                     class="btn btn-warning btn-icon btn-icon-sm">
                                     <i class="fa fa-pen"></i>
                                 </a>';
@@ -33,8 +33,9 @@ class SatuanController extends Controller
                     $button .= '<form action="' . route('satuan.destroy', $data->id_satuan) . '" method="POST">
                                     ' . csrf_field() . '
                                     ' . method_field('DELETE') . '
-                                    <button type="submit" 
-                                        class="btn btn-danger btn-icon btn-icon-sm">
+
+                                    <button type="button"
+                                        class="btn btn-danger btn-icon btn-icon-sm" onclick="confirmDelete(this)">
                                         <i class="fa fa-trash"></i>
                                     </button>
                                 </form>';
@@ -45,14 +46,14 @@ class SatuanController extends Controller
                 })
                 ->rawColumns(['action'])
                 ->make(true);
-            }
+        }
         return view('content.satuan.index');
     }
 
     /**
      * Show the form for creating a new resource.
      */
-    public function create ()
+    public function create()
     {
         return view('content.satuan.create');
     }
@@ -62,9 +63,18 @@ class SatuanController extends Controller
      */
     public function store(SatuanRequest $request)
     {
-        Satuan::create($request->validated());
-        return redirect()->route('satuan.index')->with('success', 'Satuan barang berhasil ditambahkan.');
+        $data = Satuan::create($request->validated());
+
+        // 🔴 LOG ACTIVITY
+        logActivity(
+            'CREATE',
+            'Menambahkan satuan barang: ' . $data->nama_satuan
+        );
+
+        return redirect()->route('satuan.index')
+            ->with('success', 'Satuan barang berhasil ditambahkan.');
     }
+
 
     /**
      * Display the specified resource.
@@ -96,12 +106,20 @@ class SatuanController extends Controller
     public function update(SatuanRequest $request, string $id)
     {
         $satuan = Satuan::findOrFail($id);
-        if (!$satuan) {
-            return redirect()->route('satuan.index')->with('error', 'Satuan barang tidak ditemukan.');
-        }
+        $oldNama = $satuan->nama_satuan;
+
         $satuan->update($request->validated());
-        return redirect()->route('satuan.index')->with('success', 'Satuan barang berhasil diperbarui.');
+
+        // 🔴 LOG ACTIVITY
+        logActivity(
+            'UPDATE',
+            'Mengubah satuan barang dari "' . $oldNama . '" menjadi "' . $satuan->nama_satuan . '"'
+        );
+
+        return redirect()->route('satuan.index')
+            ->with('success', 'Satuan barang berhasil diperbarui.');
     }
+
 
     /**
      * Remove the specified resource from storage.
@@ -109,10 +127,17 @@ class SatuanController extends Controller
     public function destroy(string $id)
     {
         $satuan = Satuan::findOrFail($id);
-        if (!$satuan) {
-            return redirect()->route('satuan.index')->with('error', 'Satuan barang tidak ditemukan.');
-        }
+        $nama = $satuan->nama_satuan;
+
         $satuan->delete();
-        return redirect()->route('satuan.index')->with('success', 'Satuan barang berhasil dihapus.');
+
+        // 🔴 LOG ACTIVITY
+        logActivity(
+            'DELETE',
+            'Menghapus satuan barang: ' . $nama
+        );
+
+        return redirect()->route('satuan.index')
+            ->with('success', 'Satuan barang berhasil dihapus.');
     }
 }

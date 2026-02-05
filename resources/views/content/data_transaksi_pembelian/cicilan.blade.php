@@ -11,9 +11,12 @@
                 Detail Pembayaran ( No Nota {{ $pembelian->no_nota }} )
             </h4>
 
-            <a href="{{ route('pembelian.cicilan.create', $pembelian->id_pembelian) }}" class="btn btn-primary">
-                <i class="fas fa-plus"></i> Input Pembayaran
-            </a>
+            <button class="btn btn-primary"
+        data-bs-toggle="modal"
+        data-bs-target="#modalCicilan">
+    <i class="fas fa-plus"></i> Input Pembayaran
+</button>
+
 
 
         </div>
@@ -100,4 +103,7 @@
         </div>
 
     </div>
+
+    {{-- Modal Input Cicilan --}}
+    @include('content.data_transaksi_pembelian.input_pembayaran')
 @endsection

@@ -16,6 +16,13 @@ class DetailUserController extends Controller
     {
         $detailUsers = DetailUser::orderBy('id_detail', 'asc')->paginate(10);
         $users = User::all();
+
+        // 🔴 LOG ACTIVITY
+        logActivity(
+            'VIEW',
+            'Melihat daftar detail user'
+        );
+
         return view('content.user_details.index', compact('detailUsers', 'users'));
     }
 
@@ -24,8 +31,14 @@ class DetailUserController extends Controller
      */
     public function create()
     {
-        // $users = User::all();
         $users = User::whereDoesntHave('detailUser')->get();
+
+        // 🔴 LOG ACTIVITY
+        logActivity(
+            'CREATE',
+            'Membuka form tambah detail user'
+        );
+
         return view('content.user_details.create', compact('users'));
     }
 
@@ -36,10 +49,18 @@ class DetailUserController extends Controller
     {
         $validatedData = $request->validated();
 
+        $detailUser = DetailUser::create($validatedData);
 
-        DetailUser::create($validatedData);
+        // 🔴 LOG ACTIVITY
+        logActivity(
+            'CREATE',
+            'Menambahkan detail user untuk akun ' .
+            ($detailUser->user->name ?? 'ID User: ' . $detailUser->user_id)
+        );
 
-        return redirect()->route('detail_users.index')->with('success', 'Detail user berhasil ditambahkan.');
+        return redirect()
+            ->route('detail_users.index')
+            ->with('success', 'Detail user berhasil ditambahkan.');
     }
 
     /**
@@ -47,7 +68,15 @@ class DetailUserController extends Controller
      */
     public function show(string $id)
     {
-        $detailUser = DetailUser::findOrFail($id);
+        $detailUser = DetailUser::with('user')->findOrFail($id);
+
+        // 🔴 LOG ACTIVITY
+        logActivity(
+            'VIEW',
+            'Melihat detail user ' .
+            ($detailUser->user->name ?? 'ID User: ' . $detailUser->user_id)
+        );
+
         return view('content.user_details.show', compact('detailUser'));
     }
 
@@ -56,8 +85,16 @@ class DetailUserController extends Controller
      */
     public function edit(string $id)
     {
-        $detailUser = DetailUser::findOrFail($id);
+        $detailUser = DetailUser::with('user')->findOrFail($id);
         $users = User::all();
+
+        // 🔴 LOG ACTIVITY
+        logActivity(
+            'EDIT',
+            'Membuka form edit detail user ' .
+            ($detailUser->user->name ?? 'ID User: ' . $detailUser->user_id)
+        );
+
         return view('content.user_details.edit', compact('detailUser', 'users'));
     }
 
@@ -67,9 +104,18 @@ class DetailUserController extends Controller
     public function update(DetailUserRequest $request, string $id)
     {
         $detailUser = DetailUser::findOrFail($id);
-        $detailUser->update($request->all());
+        $detailUser->update($request->validated());
 
-        return redirect()->route('detail_users.index')->with('success', 'Detail user berhasil diperbarui.');
+        // 🔴 LOG ACTIVITY
+        logActivity(
+            'UPDATE',
+            'Memperbarui detail user ' .
+            ($detailUser->user->name ?? 'ID User: ' . $detailUser->user_id)
+        );
+
+        return redirect()
+            ->route('detail_users.index')
+            ->with('success', 'Detail user berhasil diperbarui.');
     }
 
     /**
@@ -77,9 +123,20 @@ class DetailUserController extends Controller
      */
     public function destroy(string $id)
     {
-        $detailUser = DetailUser::findOrFail($id);
+        $detailUser = DetailUser::with('user')->findOrFail($id);
+
+        $userName = $detailUser->user->name ?? 'ID User: ' . $detailUser->user_id;
+
         $detailUser->delete();
 
-        return redirect()->route('detail_users.index')->with('success', 'Detail user berhasil dihapus.');
+        // 🔴 LOG ACTIVITY
+        logActivity(
+            'DELETE',
+            'Menghapus detail user ' . $userName
+        );
+
+        return redirect()
+            ->route('detail_users.index')
+            ->with('success', 'Detail user berhasil dihapus.');
     }
 }

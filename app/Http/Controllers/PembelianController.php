@@ -27,8 +27,12 @@ class PembelianController extends Controller
         return 'Halaman detail pembelian ID: ' . $id;
     }
 
-    public function create()
+    public function create(Request $request)
     {
+        if ($request->get('mode') !== 'continue') {
+        session()->forget('pembelian_id_supplier');
+        session()->forget('cart_pembelian'); 
+        }
         $suppliers = Suplier::all();
         $cart = session()->get('cart_pembelian', []);
         $noNota = 'PB-' . now()->format('Ymd-His');
@@ -103,8 +107,9 @@ class PembelianController extends Controller
 
         session()->put('cart_pembelian', $cart);
 
-        return redirect()->route('pembelian.create')
-            ->with('success', 'Item ditambahkan.');
+        return redirect()->route('pembelian.create', ['mode' => 'continue'])
+        ->with('success', 'Item ditambahkan.');
+
     }
 
 
@@ -125,6 +130,8 @@ class PembelianController extends Controller
     public function cartClear()
     {
         session()->forget('cart_pembelian');
+        session()->forget('pembelian_id_supplier');
+
         return redirect()->back()->with('success', 'Keranjang dikosongkan.');
     }
 
@@ -220,14 +227,21 @@ class PembelianController extends Controller
             KasKeluar::create([
                 'tanggal'            => now()->toDateString(),
                 'jumlah_pengeluaran' => $bayarAwal,
-                'keterangan'         => 'Pembelian ' . $pembelian->no_nota . 
+                'keterangan'         => 'Pembelian ' . $pembelian->no_nota .
                                         ' - Supplier ID: ' . $request->id_supplier,
             ]);
         }
+        logActivity(
+                'CREATE',
+                'Menyimpan transaksi pembelian ' . $pembelian->no_nota .
+                ' | Total: ' . number_format($totalTagihan, 0, ',', '.')
+            );
 
         });
 
         session()->forget('cart_pembelian');
+        session()->forget('pembelian_id_supplier'); 
+
 
         return redirect()->route('pembelian.index')
             ->with('success', 'Transaksi pembelian berhasil disimpan.');
@@ -314,13 +328,18 @@ class PembelianController extends Controller
         return response()->json(['ok' => true, 'data' => $data]);
     }
 
+
     public function setSupplierSession(Request $request)
     {
         $request->validate([
-            'id_supplier' => 'nullable'
+            'id_supplier' => 'nullable|exists:supliers,id_supplier',
         ]);
 
-        session(['pembelian_id_supplier' => $request->id_supplier]);
+        if ($request->filled('id_supplier')) {
+            session(['pembelian_id_supplier' => $request->id_supplier]);
+        } else {
+            session()->forget('pembelian_id_supplier');
+        }
 
         return response()->json(['ok' => true]);
     }

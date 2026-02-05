@@ -5,22 +5,6 @@
 @section('content')
     <h1>Kategori Barang</h1>
 
-    {{-- ALERT SUCCESS --}}
-    @if (session('success'))
-        <div class="alert alert-success alert-dismissible fade show" role="alert">
-            {{ session('success') }}
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-        </div>
-    @endif
-
-    {{-- ALERT ERROR --}}
-    @if (session('error'))
-        <div class="alert alert-error alert-dismissible fade show" role="alert">
-            {{ session('error') }}
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-        </div>
-    @endif
-
     {{-- TABLE --}}
     <div class="card">
         <div class="card-header d-flex justify-content-between align-items-center">
@@ -49,22 +33,54 @@
     </div>
 @endsection
 @push('custom-js')
-    <script>
+
+    {{-- SweetAlert --}}
+   
+<script>
         setTimeout(() => {
-            document.querySelector('.alert').classList.remove('show');
-            document.querySelector('.alert').classList.add('fade');
-        }, 3000); // 3 seconds
+            const alert = document.querySelector('.alert');
+            if (alert) {
+                alert.classList.remove('show');
+                alert.classList.add('fade');
+            }
+        }, 3000);
     </script>
+    {{-- Delete Confirmation --}}
+    <script>
+        function confirmDelete(button) {
+            const form = button.closest('form');
+
+            Swal.fire({
+                title: 'Apakah kamu yakin?',
+                text: "Data yang dihapus tidak bisa dikembalikan!",
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#28a745',
+                cancelButtonColor: '#dc3545',
+                confirmButtonText: 'Ya, hapus!',
+                cancelButtonText: 'Batal',
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    form.submit();
+                }
+            });
+        }
+    </script>
+
+    {{-- Auto hide alert --}}
+
+
+    {{-- DataTable --}}
     <script>
         $('#table-kategori-barang').DataTable({
             processing: true,
             serverSide: true,
             ajax: '{{ route('kategori-barang.index') }}',
 
-            searching: true, // matikan search
-            ordering: false, // matikan sorting
-            lengthChange: true, // matikan dropdown "show 10/25/50"
-            paging: true, // ini tetap bisa ON/OFF sesuai kebutuhan
+            searching: true,
+            ordering: false,
+            lengthChange: true,
+            paging: true,
 
             columns: [{
                     data: 'DT_RowIndex',
@@ -89,4 +105,6 @@
             ]
         });
     </script>
+
 @endpush
+

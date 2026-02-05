@@ -6,49 +6,65 @@
 @section('content')
     <div class="card">
         <div class="card-header">
-            <div class="card-title">Tambah Biaya Lainnya</div>
+            <h4 class="card-title">Tambah Biaya Lainnya</h4>
         </div>
+
         <div class="card-body">
             <div class="row">
                 <div class="col-md-6 col-lg-6">
+                    @if ($errors->any())
+                        <div class="alert alert-danger">
+                            <strong>Perhatian!</strong> Data belum lengkap.
+                            <ul class="mb-0 mt-2">
+                                @foreach ($errors->all() as $error)
+                                    <li>{{ $error }}</li>
+                                @endforeach
+                            </ul>
+                        </div>
+                    @endif
                     <form action="{{ route('biaya-lainnya.store') }}" method="POST">
                         @csrf
+
+
                         <div class="form-group mb-3">
                             <label for="tanggal">Tanggal</label>
-                            <input type="date" class="form-control @error('tanggal') is-invalid @enderror"
-                                   id="tanggal" name="tanggal" value="{{ old('tanggal') }}" required>
+                            <input type="date" id="tanggal" name="tanggal"
+                                class="form-control @error('tanggal') is-invalid @enderror"
+                                value="{{ old('tanggal', date('Y-m-d')) }}">
                             @error('tanggal')
                                 <div class="invalid-feedback">
                                     {{ $message }}
                                 </div>
                             @enderror
                         </div>
-
                         <div class="form-group mb-3">
                             <label for="keterangan">Keterangan</label>
-                            <textarea class="form-control @error('keterangan') is-invalid @enderror"
-                                      id="keterangan" name="keterangan" rows="5" placeholder="Masukkan Keterangan" required>{{ old('keterangan') }}</textarea>
+                            <textarea id="keterangan" name="keterangan" rows="4"
+                                class="form-control @error('keterangan') is-invalid @enderror" placeholder="Masukkan keterangan">{{ old('keterangan') }}</textarea>
                             @error('keterangan')
                                 <div class="invalid-feedback">
                                     {{ $message }}
                                 </div>
                             @enderror
                         </div>
-
                         <div class="form-group mb-3">
                             <label for="jumlah">Jumlah</label>
-                            <input type="number" step="0.01" class="form-control @error('jumlah') is-invalid @enderror"
-                                   id="jumlah" name="jumlah" placeholder="Masukkan Jumlah Biaya" value="{{ old('jumlah') }}" required>
+                            <input type="number" step="0.01" id="jumlah" name="jumlah"
+                                class="form-control @error('jumlah') is-invalid @enderror"
+                                placeholder="Masukkan jumlah biaya" value="{{ old('jumlah') }}">
                             @error('jumlah')
                                 <div class="invalid-feedback">
                                     {{ $message }}
                                 </div>
                             @enderror
                         </div>
-
-                        <div class="card-action">
-                            <button type="submit" class="btn btn-success">Submit</button>
-                            <a href="{{ route('biaya-lainnya.index') }}" class="btn btn-danger">Cancel</a>
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-success">
+                                <i class="fa fa-save"></i> Simpan
+                            </button>
+                            <a href="{{ route('biaya-lainnya.index') }}" class="btn btn-danger">
+                                <i class="fa fa-arrow-left"></i> Batal
+                            </a>
                         </div>
                     </form>
                 </div>

@@ -6,19 +6,19 @@
 <h1>Laporan Harian Kasir</h1>
 
 {{-- Alert Messages --}}
-@if(session('success'))
-<div class="alert alert-success alert-dismissible fade show" role="alert">
+{{-- @if(session('success')) --}}
+{{-- <div class="alert alert-success alert-dismissible fade show" role="alert">
     {{ session('success') }}
     <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-</div>
-@endif
+</div> --}}
+{{-- @endif --}}
 
-@if(session('error'))
+{{-- @if(session('error'))
 <div class="alert alert-danger alert-dismissible fade show" role="alert">
     {{ session('error') }}
     <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
 </div>
-@endif
+@endif --}}
 
 {{-- FORM INPUT LAPORAN --}}
 @if (hasRole(['admin','kasir']))

@@ -1,36 +1,34 @@
 <!DOCTYPE html>
 <html lang="en">
-  <head>
+
+<head>
     <meta http-equiv="X-UA-Compatible" content="IE=edge" />
     <title>Diata</title>
-    <meta
-      content="width=device-width, initial-scale=1.0, shrink-to-fit=no"
-      name="viewport"
-    />
-    <link
-      rel="icon"
-      href="{{ asset('assets/img/kaiadmin/favicon.ico') }}"
-      type="image/x-icon"
-    />
+    <meta content="width=device-width, initial-scale=1.0, shrink-to-fit=no" name="viewport" />
+    <meta name="api-token" content="{{ session('api_token') }}">
+
+    <link rel="icon" href="{{ asset('assets/img/kaiadmin/favicon.ico') }}" type="image/x-icon" />
 
     <!-- Fonts and icons -->
     <script src="{{ asset('assets/js/plugin/webfont/webfont.min.js') }}"></script>
     <script>
-      WebFont.load({
-        google: { families: ["Public Sans:300,400,500,600,700"] },
-        custom: {
-          families: [
-            "Font Awesome 5 Solid",
-            "Font Awesome 5 Regular",
-            "Font Awesome 5 Brands",
-            "simple-line-icons",
-          ],
-          urls: ["{{ asset('assets/css/fonts.min.css') }}"],
-        },
-        active: function () {
-          sessionStorage.fonts = true;
-        },
-      });
+        WebFont.load({
+            google: {
+                families: ["Public Sans:300,400,500,600,700"]
+            },
+            custom: {
+                families: [
+                    "Font Awesome 5 Solid",
+                    "Font Awesome 5 Regular",
+                    "Font Awesome 5 Brands",
+                    "simple-line-icons",
+                ],
+                urls: ["{{ asset('assets/css/fonts.min.css') }}"],
+            },
+            active: function() {
+                sessionStorage.fonts = true;
+            },
+        });
     </script>
 
     <!-- CSS Files -->
@@ -40,18 +38,18 @@
 
     <!-- CSS Just for demo purpose -->
     <link rel="stylesheet" href="{{ asset('assets/css/demo.css') }}" />
-  </head>
+</head>
 
-  <body>
+<body>
     <div class="wrapper">
-      {{-- Hanya konten, tanpa sidebar dan navbar --}}
-      <div class="container">
-        <div class="page-inner py-5">
+        {{-- Hanya konten, tanpa sidebar dan navbar --}}
+        <div class="container">
+            <div class="page-inner py-5">
 
-          @yield('content')
+                @yield('content')
 
+            </div>
         </div>
-      </div>
     </div>
 
     <!--   Core JS Files   -->
@@ -87,5 +85,6 @@
     <!-- Demo scripts -->
     <script src="{{ asset('assets/js/setting-demo.js') }}"></script>
     <script src="{{ asset('assets/js/demo.js') }}"></script>
-  </body>
+</body>
+
 </html>

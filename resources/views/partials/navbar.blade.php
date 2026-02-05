@@ -22,16 +22,24 @@
 </div>
 <nav class="navbar navbar-header navbar-header-transparent navbar-expand-lg border-bottom">
     <div class="container-fluid">
-        <nav class="navbar navbar-header-left navbar-expand-lg navbar-form nav-search p-0 d-none d-lg-flex">
-            <div class="input-group">
-                <div class="input-group-prepend">
-                    <button type="submit" class="btn btn-search pe-1">
-                        <i class="fa fa-search search-icon"></i>
-                    </button>
-                </div>
-                <input type="text" placeholder="Search ..." class="form-control" />
-            </div>
+        <nav class="navbar navbar-header-left navbar-expand-lg navbar-form p-0 d-none d-lg-flex align-items-center gap-2">
+            @if(isset($statusHarian))
+                <span
+                    style="
+                        width:10px;
+                        height:10px;
+                        border-radius:50%;
+                        display:inline-block;
+                        background-color: {{ $statusHarian ? '#28a745' : '#dc3545' }};
+                    ">
+                </span>
+
+                <small class="text-muted">
+                    {{ $statusHarian ? 'Laporan tersimpan' : 'Belum ada laporan' }}
+                </small>
+            @endif
         </nav>
+
 
         <ul class="navbar-nav topbar-nav ms-md-auto align-items-center">
             <li class="nav-item topbar-icon dropdown hidden-caret d-flex d-lg-none">
@@ -49,6 +57,41 @@
             </li>
 
             <li class="nav-item topbar-icon dropdown hidden-caret">
+                <a class="nav-link dropdown-toggle" href="#" id="notifDropdown" role="button"
+                    data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                    <i class="fa fa-bell"></i>
+                    <span class="notification" id="notifBadge">0</span>
+                </a>
+
+                <ul class="dropdown-menu notif-box animated fadeIn" aria-labelledby="notifDropdown">
+                    <li>
+                        <div class="dropdown-title" id="notifTitle">
+                            Stok Menipis
+                        </div>
+                    </li>
+
+                    <li>
+                        <div class="notif-scroll scrollbar-outer">
+                            <div class="notif-center" id="notifList">
+                                <div class="text-center text-muted py-3">
+                                    Memuat data...
+                                </div>
+                            </div>
+                        </div>
+                    </li>
+
+                    <li>
+                        <a class="see-all" href="/stok/low">
+                            Lihat semua
+                            <i class="fa fa-angle-right"></i>
+                        </a>
+                    </li>
+                </ul>
+            </li>
+
+
+
+            {{-- <li class="nav-item topbar-icon dropdown hidden-caret">
                 <a class="nav-link dropdown-toggle" href="#" id="notifDropdown" role="button"
                     data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                     <i class="fa fa-bell"></i>
@@ -112,7 +155,7 @@
                         </a>
                     </li>
                 </ul>
-            </li>
+            </li> --}}
 
             <li class="nav-item topbar-user dropdown hidden-caret">
                 <a class="dropdown-toggle profile-pic" data-bs-toggle="dropdown" href="#" aria-expanded="false">

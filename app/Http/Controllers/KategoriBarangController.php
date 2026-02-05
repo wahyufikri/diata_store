@@ -33,8 +33,9 @@ class KategoriBarangController extends Controller
                     $button .= '<form action="' . route('kategori-barang.destroy', $data->id_kategori_barang) . '" method="POST">
                                     ' . csrf_field() . '
                                     ' . method_field('DELETE') . '
-                                    <button type="submit"
-                                        class="btn btn-danger btn-icon btn-icon-sm">
+                                    <button type="button"
+                                        class="btn btn-danger btn-icon btn-icon-sm"
+                                        onclick="confirmDelete(this)">
                                         <i class="fa fa-trash"></i>
                                     </button>
                                 </form>';
@@ -62,8 +63,19 @@ class KategoriBarangController extends Controller
      */
     public function store(KategoriBarangRequest $request)
     {
-        KategoriBarang::create($request->validated());
-        return redirect()->route('kategori-barang.index')->with('success', 'Kategori barang berhasil ditambahkan');
+        $kategoriBarang = KategoriBarang::create($request->validated());
+
+        // 🔴 LOG ACTIVITY
+        logActivity(
+            'CREATE',
+            'Menambahkan kategori barang ' .
+            ($kategoriBarang->kode_kategori_barang ?? '') .
+            ' - ' . ($kategoriBarang->nama_kategori_barang ?? '')
+        );
+
+        return redirect()
+            ->route('kategori-barang.index')
+            ->with('success', 'Kategori barang berhasil ditambahkan');
     }
 
     /**
@@ -83,10 +95,16 @@ class KategoriBarangController extends Controller
      */
     public function edit(string $id)
     {
-        $kategoriBarang=KategoriBarang::findOrFail($id);
-        if (!$kategoriBarang) {
-            return redirect()->route('kategori-barang.index')->with('error', 'Kategori barang tidak ditemukan');
-        }
+        $kategoriBarang = KategoriBarang::findOrFail($id);
+
+        // 🔴 LOG ACTIVITY
+        logActivity(
+            'EDIT',
+            'Membuka form edit kategori barang ' .
+            ($kategoriBarang->kode_kategori_barang ?? '') .
+            ' - ' . ($kategoriBarang->nama_kategori_barang ?? '')
+        );
+
         return view('content.kategori_barang.edit', compact('kategoriBarang'));
     }
 
@@ -95,12 +113,21 @@ class KategoriBarangController extends Controller
      */
     public function update(KategoriBarangRequest $request, string $id)
     {
-        $kategoriBarang=KategoriBarang::findOrFail($id);
-        if (!$kategoriBarang) {
-            return redirect()->route('kategori-barang.index')->with('error', 'Kategori barang tidak ditemukan');
-        }
+        $kategoriBarang = KategoriBarang::findOrFail($id);
+
         $kategoriBarang->update($request->validated());
-        return redirect()->route('kategori-barang.index')->with('success', 'Kategori barang berhasil diupdate');
+
+        // 🔴 LOG ACTIVITY
+        logActivity(
+            'UPDATE',
+            'Memperbarui kategori barang ' .
+            ($kategoriBarang->kode_kategori_barang ?? '') .
+            ' - ' . ($kategoriBarang->nama_kategori_barang ?? '')
+        );
+
+        return redirect()
+            ->route('kategori-barang.index')
+            ->with('success', 'Kategori barang berhasil diupdate');
     }
 
     /**
@@ -108,11 +135,21 @@ class KategoriBarangController extends Controller
      */
     public function destroy(string $id)
     {
-        $kategoriBarang=KategoriBarang::findOrFail($id);
-        if (!$kategoriBarang) {
-            return redirect()->route('kategori-barang.index')->with('error', 'Kategori barang tidak ditemukan');
-        }
+        $kategoriBarang = KategoriBarang::findOrFail($id);
+
+        $kode = $kategoriBarang->kode_kategori_barang;
+        $nama = $kategoriBarang->nama_kategori_barang;
+
         $kategoriBarang->delete();
-        return redirect()->route('kategori-barang.index')->with('success', 'Kategori barang berhasil dihapus');
+
+        // 🔴 LOG ACTIVITY
+        logActivity(
+            'DELETE',
+            'Menghapus kategori barang ' . $kode . ' - ' . $nama
+        );
+
+        return redirect()
+            ->route('kategori-barang.index')
+            ->with('success', 'Kategori barang berhasil dihapus');
     }
 }

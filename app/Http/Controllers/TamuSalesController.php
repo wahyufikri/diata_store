@@ -61,15 +61,27 @@ class TamuSalesController extends Controller
      * Remove the specified resource from storage.
      */
     public function destroy(string $id_tamu_sales)
-    {
-        //
-        $item = TamuSales::findOrFail($id_tamu_sales);
-        $item->delete();
+{
+    $item = TamuSales::findOrFail($id_tamu_sales);
 
-        return redirect()
-            ->route('tamu_sales.index')
-            ->with('success', 'Data tamu sales berhasil dihapus.');
-    }
+    $nama = $item->nama_sales;
+    $perusahaan = $item->perusahaan;
+    $tanggal = $item->tanggal;
+
+    $item->delete();
+
+    // 🔴 LOG DELETE
+    logActivity(
+        'DELETE',
+        'Menghapus tamu sales: ' . $nama .
+        ' (' . $perusahaan . ') - ' . $tanggal
+    );
+
+    return redirect()
+        ->route('tamu_sales.index')
+        ->with('success', 'Data tamu sales berhasil dihapus.');
+}
+
 
     public function showForm()
     {

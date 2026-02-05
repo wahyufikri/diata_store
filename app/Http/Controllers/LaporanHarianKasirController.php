@@ -105,6 +105,27 @@ class LaporanHarianKasirController extends Controller
             ->count('id_member');
     }
 
+    private function getTotalCashPenjualan($tanggal)
+    {
+        // Hitung total penjualan CASH dari kategori pembayaran yang mengandung kata 'cash' atau 'tunai'
+        $totalCash = Penjualan::with('ktgPembayaran')
+            ->whereDate('tanggal', $tanggal)
+            ->where('id_user', Auth::id())
+            ->whereHas('ktgPembayaran', function($query) {
+                $query->where(function($q) {
+                    $q->where('nama_pembayaran', 'LIKE', '%cash%')
+                      ->orWhere('nama_pembayaran', 'LIKE', '%Cash%')
+                      ->orWhere('nama_pembayaran', 'LIKE', '%CASH%')
+                      ->orWhere('nama_pembayaran', 'LIKE', '%tunai%')
+                      ->orWhere('nama_pembayaran', 'LIKE', '%Tunai%')
+                      ->orWhere('nama_pembayaran', 'LIKE', '%TUNAI%');
+                });
+            })
+            ->sum('total_pembayaran');
+
+        return $totalCash;
+    }
+
     public function store(Request $request)
     {
         // Validasi dasar
@@ -126,9 +147,12 @@ class LaporanHarianKasirController extends Controller
             // Ambil data penjualan otomatis dari sistem
             $rekapPenjualan = $this->getRekapPenjualan($tanggal);
             $totalMember = $this->getTotalMember($tanggal);
+            $totalCashPenjualan = $this->getTotalCashPenjualan($tanggal);
 
-            // Hitung selisih (uang laci - total konter cash)
-            $selisih = $validated['uang_laci'] - $validated['total_konter_cash'];
+            // Hitung selisih
+            // Selisih = Uang Laci - (Total Konter Cash + Total Cash dari Penjualan)
+            $totalSeharusnya = $validated['total_konter_cash'] + $totalCashPenjualan;
+            $selisih = $validated['uang_laci'] - $totalSeharusnya;
 
             // Generate keterangan otomatis
             $keterangan = $this->generateKeterangan($selisih);
