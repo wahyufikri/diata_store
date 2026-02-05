@@ -44,6 +44,7 @@ use App\Http\Controllers\Select2Controller;
 use App\Http\Controllers\TempDetailPenjualanController;
 use App\Http\Controllers\LaporanPembelianController;
 use App\Http\Controllers\LaporanPenjualanController;
+use App\Http\Controllers\SelisihUangKasirController;
 use App\Http\Controllers\LogActivityController;
 use App\Http\Controllers\LogStokController;
 use App\Http\Controllers\StokOpnameAdminController;
@@ -400,11 +401,13 @@ Route::get('/log-activity', [LogActivityController::class, 'index']) ->name('log
 Route::get('/laporan_harian_kasir/get-data', [LaporanHarianKasirController::class, 'getDataByDate'])
     ->name('laporan_harian_kasir.get-data');
 
-    // Gunakan resource dengan only untuk method yang diperlukan
 Route::resource('laporan_harian_kasir', LaporanHarianKasirController::class)->only([
     'index', 'store'
 ]);
 
+
+// Selisih Uang Kasir (untuk SPV monitoring)
+Route::get('/selisih-uang-kasir', [SelisihUangKasirController::class, 'index'])->name('selisih_uang_kasir.index');
 // notif
 Route::get('/notif/low-stock/count', [NotifikasiController::class, 'countLowStock']);
 Route::get('/notif/low-stock/list',  [NotifikasiController::class, 'listLowStock']);
