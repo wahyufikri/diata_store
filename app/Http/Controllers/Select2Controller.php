@@ -18,13 +18,15 @@ class Select2Controller extends Controller
     public function byKode(Request $request)
     {
         $q = trim((string) $request->get('q', ''));
+        $exact = (bool) $request->get('exact', false);
 
         $rows = Barang::query()
             ->leftJoin('stok', 'stok.id_barang', '=', 'barang.id_barang')
             ->select('barang.id_barang', 'barang.kode_barang', 'barang.nama_barang', 'barang.harga_jual', 'barang.harga_grosir', DB::raw('COALESCE(stok.jumlah_stok, 0) as jumlah_stok'))
-            ->when($q !== '', fn($qr) => $qr->where('barang.kode_barang', 'like', "%{$q}%"))
+            ->when($q !== '' && $exact, fn($qr) => $qr->where('barang.kode_barang', $q))
+            ->when($q !== '' && !$exact, fn($qr) => $qr->where('barang.kode_barang', 'like', "%{$q}%"))
             ->orderBy('barang.kode_barang')
-            ->limit(20)
+            ->limit($exact ? 1 : 20)
             ->get();
 
         return response()->json([
@@ -39,6 +41,35 @@ class Select2Controller extends Controller
                     'stok' => (int) $b->jumlah_stok,
                 ],
             ),
+        ]);
+    }
+
+    public function byBarcode(Request $request)
+    {
+        $kode = trim((string) $request->get('kode', ''));
+        if ($kode === '') {
+            return response()->json(['data' => null]);
+        }
+
+        $b = Barang::query()
+            ->leftJoin('stok', 'stok.id_barang', '=', 'barang.id_barang')
+            ->select('barang.id_barang', 'barang.kode_barang', 'barang.nama_barang', 'barang.harga_jual', 'barang.harga_grosir', DB::raw('COALESCE(stok.jumlah_stok, 0) as jumlah_stok'))
+            ->where('barang.kode_barang', $kode) // ✅ exact match
+            ->first();
+
+        if (!$b) {
+            return response()->json(['data' => null]);
+        }
+
+        return response()->json([
+            'data' => [
+                'id' => $b->id_barang,
+                'kode_barang' => $b->kode_barang,
+                'nama_barang' => $b->nama_barang,
+                'harga_jual' => (int) $b->harga_jual,
+                'harga_grosir' => (int) $b->harga_grosir,
+                'stok' => (int) $b->jumlah_stok,
+            ],
         ]);
     }
 
@@ -253,8 +284,7 @@ class Select2Controller extends Controller
 
         $data = \App\Models\Barang::query()
             ->when($q, function ($query) use ($q) {
-                $query->where('nama_barang', 'like', "%{$q}%")
-                    ->orWhere('kode_barang', 'like', "%{$q}%");
+                $query->where('nama_barang', 'like', "%{$q}%")->orWhere('kode_barang', 'like', "%{$q}%");
             })
             ->orderBy('nama_barang')
             ->limit(20)
