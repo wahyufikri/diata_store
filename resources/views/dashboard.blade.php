@@ -83,14 +83,14 @@
 
 </div>
 
-{{-- ================= MAIN ================= --}}
+
 <div class="row g-2">
 
     {{-- Revenue Chart --}}
     <div class="col-md-8">
         <div class="card equip-card">
             <div class="card-header bg-white border-0 fw-semibold py-2">
-                Revenue
+                Revenue & Barang Terjual
             </div>
             <div class="card-body" style="height:200px; padding:10px;">
                 <canvas id="penjualanChart"></canvas>
@@ -128,6 +128,7 @@
 
 </div>
 
+
 {{-- ================= LOW STOCK ================= --}}
 <div class="card equip-card mt-2">
     <div class="card-header bg-white border-0 fw-semibold py-2 d-flex justify-content-between">
@@ -160,26 +161,48 @@
 {{-- ================= CHART ================= --}}
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script>
-    const ctx = document.getElementById('penjualanChart').getContext('2d');
+const ctx = document.getElementById('penjualanChart');
 
-    new Chart(ctx, {
-        type: 'bar',
-        data: {
-            labels: {!! json_encode($penjualanHarian->pluck('tanggal')) !!},
-            datasets: [{
-                data: {!! json_encode($penjualanHarian->pluck('total')) !!},
-                backgroundColor: '#e74c3c'
-            }]
+new Chart(ctx, {
+    data: {
+        labels: {!! json_encode($labels) !!},
+        datasets: [
+            {
+                type: 'bar',
+                label: 'Revenue (Rp)',
+                data: {!! json_encode($revenueData) !!},
+                backgroundColor: '#1f2a7c',
+                yAxisID: 'y'
+            },
+            {
+                type: 'bar',
+                label: 'Barang Terjual',
+                data: {!! json_encode($qtyData) !!},
+                backgroundColor: '#f39c12',
+                yAxisID: 'y1'
+            }
+        ]
+    },
+    options: {
+        maintainAspectRatio: false,
+        plugins: {
+            legend: { position: 'bottom' }
         },
-        options: {
-            maintainAspectRatio: false,
-            plugins: { legend: { display: false } },
-            scales: {
-                x: { ticks: { font: { size: 10 }}},
-                y: { ticks: { font: { size: 10 }}}
+        scales: {
+            y: {
+                beginAtZero: true,
+                ticks: {
+                    callback: val => 'Rp ' + val.toLocaleString()
+                }
+            },
+            y1: {
+                beginAtZero: true,
+                position: 'right',
+                grid: { drawOnChartArea: false }
             }
         }
-    });
+    }
+});
 </script>
 
 @endsection
