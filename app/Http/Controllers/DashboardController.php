@@ -80,7 +80,7 @@ class DashboardController extends Controller
                 DB::raw('DATE(penjualan.tanggal) as tanggal'),
                 DB::raw('SUM(detail_penjualan.qty) as total_qty')
             )
-            ->join('penjualan', 'penjualan.id_penjualan', '=', 'detail_penjualan.id_dtl_penjualan')
+            ->join('penjualan', 'penjualan.id_penjualan', '=', 'detail_penjualan.id_penjualan')
             ->whereBetween('penjualan.tanggal', [$start, $end])
             ->groupBy('tanggal')
             ->orderBy('tanggal')
