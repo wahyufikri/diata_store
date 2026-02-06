@@ -11,11 +11,15 @@
         <div class="card-title">
             <h4>Transaksi Pembelian</h4>
         </div>
-        <div>
-            <a href="{{ route('pembelian.create') }}" class="btn btn-primary btn-sm">
-                <i class="fa fa-plus"></i> Tambah Pembelian
-            </a>
-        </div>
+
+        {{-- TOMBOL TAMBAH (ADMIN & KASIR) --}}
+        @if (hasRole(['admin','kasir']))
+            <div>
+                <a href="{{ route('pembelian.create') }}" class="btn btn-primary btn-sm">
+                    <i class="fa fa-plus"></i> Tambah Pembelian
+                </a>
+            </div>
+        @endif
     </div>
 
     <div class="card-body">
@@ -25,14 +29,12 @@
             <div class="row align-items-end">
                 <div class="col-md-3">
                     <label class="form-label">Dari</label>
-                    <input type="date" name="dari" class="form-control"
-                        value="{{ request('dari') }}">
+                    <input type="date" name="dari" class="form-control" value="{{ request('dari') }}">
                 </div>
 
                 <div class="col-md-3">
                     <label class="form-label">Sampai</label>
-                    <input type="date" name="sampai" class="form-control"
-                        value="{{ request('sampai') }}">
+                    <input type="date" name="sampai" class="form-control" value="{{ request('sampai') }}">
                 </div>
 
                 <div class="col-md-3 mt-3 mt-md-0">
@@ -58,7 +60,7 @@
                         <th>Kasir</th>
                         <th>Sudah Bayar</th>
                         <th>Sisa Bayar</th>
-                        <th width="15%">Action</th>
+                        <th width="15%">Aksi</th>
                     </tr>
                 </thead>
 
@@ -78,17 +80,13 @@
                             <td>{{ $item->supplier->nama_supplier ?? '-' }}</td>
                             <td>{{ $item->user->name ?? '-' }}</td>
 
-                            {{-- Sudah Bayar --}}
                             <td>
                                 Rp {{ number_format($terbayar, 0, ',', '.') }}
                             </td>
 
-                            {{-- Sisa Bayar --}}
                             <td>
                                 @if ($sisa <= 0)
-                                    <span class="badge bg-success">
-                                        LUNAS
-                                    </span>
+                                    <span class="badge bg-success">LUNAS</span>
                                 @else
                                     <span class="text-danger fw-bold">
                                         Rp {{ number_format($sisa, 0, ',', '.') }}
@@ -99,33 +97,40 @@
                             {{-- ACTION --}}
                             <td>
                                 <div class="d-flex gap-1">
+
+                                    {{-- DETAIL (SEMUA ROLE) --}}
                                     <a href="{{ route('pembelian.detail', $item->id_pembelian) }}"
                                        class="btn btn-info btn-sm">
                                         <i class="fa fa-eye"></i>
                                     </a>
 
-                                    {{-- Tombol Bayar --}}
-                                    @if ($sisa > 0)
-                                        <a href="{{ route('pembayaran.detail', $item->id_pembelian) }}"
-                                           class="btn btn-warning btn-sm">
-                                            <i class="fa fa-credit-card"></i>
-                                        </a>
-                                    @else
-                                        <button class="btn btn-secondary btn-sm" disabled>
-                                            <i class="fa fa-check"></i>
-                                        </button>
+                                    {{-- BAYAR (ADMIN & KASIR) --}}
+                                    @if (hasRole(['admin','kasir']))
+                                        @if ($sisa > 0)
+                                            <a href="{{ route('pembayaran.detail', $item->id_pembelian) }}"
+                                               class="btn btn-warning btn-sm">
+                                                <i class="fa fa-credit-card"></i>
+                                            </a>
+                                        @else
+                                            <button class="btn btn-secondary btn-sm" disabled>
+                                                <i class="fa fa-check"></i>
+                                            </button>
+                                        @endif
                                     @endif
 
-                                    {{-- Delete --}}
-                                    <form action="{{ route('pembelian.destroy', $item->id_pembelian) }}"
-                                          method="POST"
-                                          class="d-inline form-delete">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button class="btn btn-danger btn-sm">
-                                            <i class="fa fa-trash"></i>
-                                        </button>
-                                    </form>
+                                    {{-- DELETE (ADMIN SAJA) --}}
+                                    @if (hasRole(['admin']))
+                                        <form action="{{ route('pembelian.destroy', $item->id_pembelian) }}"
+                                              method="POST"
+                                              class="d-inline form-delete">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button class="btn btn-danger btn-sm">
+                                                <i class="fa fa-trash"></i>
+                                            </button>
+                                        </form>
+                                    @endif
+
                                 </div>
                             </td>
                         </tr>

@@ -83,7 +83,7 @@ Route::middleware(['auth'])->group(function () {
 
 // ==================== ADMIN ONLY ROUTES ====================
 Route::middleware(['auth', 'role:admin'])->group(function () {
-    Route::get('/admin', fn () => 'Admin only');
+    Route::get('/admin', fn() => 'Admin only');
 
     // Users & Detail Users
     Route::resource('detail_users', DetailUserController::class);
@@ -146,7 +146,7 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
 
 // ==================== KASIR ONLY ROUTES ====================
 Route::middleware(['auth', 'role:kasir'])->group(function () {
-    Route::get('/kasir', fn () => 'Kasir only');
+    Route::get('/kasir', fn() => 'Kasir only');
 
     // Pengelolaan Modal - Kasir create
     Route::get('/kasir/modal/create', [PengelolaanModalController::class, 'kasirCreate'])
@@ -228,8 +228,8 @@ Route::middleware(['auth', 'role:admin,kasir'])->group(function () {
     Route::delete('/detail-penjualan/{id}', [DetailPenjualanController::class, 'destroy'])->name('detail-penjualan.destroy');
 
     Route::get('/penjualan/{id_penjualan}/print', [PenjualanController::class, 'print'])
-    ->name('penjualan.print');
-    Route::resource('penjualan', PenjualanController::class)->except(['show','edit','update','destroy']);
+        ->name('penjualan.print');
+    Route::resource('penjualan', PenjualanController::class)->except(['show', 'edit', 'update', 'destroy']);
 
     // Transaksi Pembelian
     Route::prefix('pembelian')->name('pembelian.')->group(function () {
@@ -311,8 +311,8 @@ Route::middleware(['auth', 'role:admin,kasir'])->group(function () {
             ->name('temp-detail-penjualan.items');
 
         Route::post('/nota', [PenjualanController::class, 'previewNota'])
-        ->name('trigger-nota');
-})->middleware('auth');
+            ->name('trigger-nota');
+    })->middleware('auth');
 
     Route::middleware(['auth'])->group(function () {
         Route::get('/laporan/pembelian', [LaporanPembelianController::class, 'index'])->name('laporan.pembelian.index');
@@ -323,58 +323,58 @@ Route::middleware(['auth', 'role:admin,kasir'])->group(function () {
         Route::get('/laporan-penjualan/pdf', [LaporanPenjualanController::class, 'cetakPdf'])->name('laporan.penjualan.pdf');
 
         Route::get('/laporan-mutasi-stok', [LaporanMutasiStokController::class, 'index'])
-             ->name('laporan-mutasi-stok.index');
+            ->name('laporan-mutasi-stok.index');
         Route::get('/laporan-mutasi-stok/cetak-pdf', [LaporanMutasiStokController::class, 'cetakPdf'])
-             ->name('laporan-mutasi-stok.cetak-pdf');
+            ->name('laporan-mutasi-stok.cetak-pdf');
     });
 });
 
 
-    // ==================== ADMIN, KASIR & SPV ROUTES ====================
-    Route::middleware(['auth', 'role:admin,kasir,spv'])->group(function () {
+// ==================== ADMIN, KASIR & SPV ROUTES ====================
+Route::middleware(['auth', 'role:admin,kasir,spv'])->group(function () {
 
-        // Barang
-        Route::get('barang', [BarangController::class, 'index'])->name('barang.index');
-        Route::get('barang/{barang}', [BarangController::class, 'show'])->name('barang.show');
+    // Barang
+    Route::get('barang', [BarangController::class, 'index'])->name('barang.index');
+    Route::get('barang/{barang}', [BarangController::class, 'show'])->name('barang.show');
 
-        // Stok
-        Route::resource('stok', StokController::class)->except(['create', 'store', 'show', 'edit', 'update', 'destroy']);
+    // Stok
+    Route::resource('stok', StokController::class)->except(['create', 'store', 'show', 'edit', 'update', 'destroy']);
 
-        // Supplier
-        Route::resource('supplier', SuplierController::class);
+    // Supplier
+    Route::resource('supplier', SuplierController::class);
 
-        // Member
-        Route::get('data-member/export', [DataMemberController::class, 'export'])
-            ->name('data-member.export');
-        Route::resource('data-member', DataMemberController::class)->except(['show']);
-        // Route untuk send pesan bisa ditambahkan di sini
+    // Member
+    Route::get('data-member/export', [DataMemberController::class, 'export'])
+        ->name('data-member.export');
+    Route::resource('data-member', DataMemberController::class)->except(['show']);
+    // Route untuk send pesan bisa ditambahkan di sini
 
-        Route::get('/select2/kasir', [Select2Controller::class, 'kasir'])->name('select2.kasir');
+    Route::get('/select2/kasir', [Select2Controller::class, 'kasir'])->name('select2.kasir');
 
-        Route::prefix('catatan-kehadiran')->name('catatan_kehadiran.')->group(function () {
-            Route::get('/', [CttKehadiranController::class, 'index'])->name('index');
+    Route::prefix('catatan-kehadiran')->name('catatan_kehadiran.')->group(function () {
+        Route::get('/', [CttKehadiranController::class, 'index'])->name('index');
 
-            // create HARUS di atas /{id}
-            Route::get('/create', [CttKehadiranController::class, 'create'])->name('create');
-            Route::post('/', [CttKehadiranController::class, 'store'])->name('store');
+        // create HARUS di atas /{id}
+        Route::get('/create', [CttKehadiranController::class, 'create'])->name('create');
+        Route::post('/', [CttKehadiranController::class, 'store'])->name('store');
 
-            Route::get('/{id}', [CttKehadiranController::class, 'show'])->name('show');
-            Route::delete('/{id}', [CttKehadiranController::class, 'destroy'])->name('destroy');
-        });
+        Route::get('/{id}', [CttKehadiranController::class, 'show'])->name('show');
+        Route::delete('/{id}', [CttKehadiranController::class, 'destroy'])->name('destroy');
+    });
 
-        //STOK OPNAME
-        Route::get('/select2/barang', [Select2Controller::class, 'barang'])->name('select2.barang');
-        // KASIR
-        Route::middleware(['role:kasir'])->prefix('stok-opname')->name('stok_opname.kasir.')->group(function () {
-            Route::get('/', [StokOpnameKasirController::class, 'index'])->name('index');
-            Route::get('/datatable', [StokOpnameKasirController::class, 'datatable'])->name('datatable');
+    //STOK OPNAME
+    Route::get('/select2/barang', [Select2Controller::class, 'barang'])->name('select2.barang');
+    // KASIR
+    Route::middleware(['role:kasir'])->prefix('stok-opname')->name('stok_opname.kasir.')->group(function () {
+        Route::get('/', [StokOpnameKasirController::class, 'index'])->name('index');
+        Route::get('/datatable', [StokOpnameKasirController::class, 'datatable'])->name('datatable');
 
-            Route::get('/{id_barang}/create', [StokOpnameKasirController::class, 'create'])->name('create');
-            Route::post('/{id_barang}', [StokOpnameKasirController::class, 'store'])->name('store');
-        });
+        Route::get('/{id_barang}/create', [StokOpnameKasirController::class, 'create'])->name('create');
+        Route::post('/{id_barang}', [StokOpnameKasirController::class, 'store'])->name('store');
+    });
 
-        // ADMIN / SPV
-        Route::middleware(['role:admin,spv'])->prefix('stok-opname-admin')
+    // ADMIN / SPV
+    Route::middleware(['role:admin,spv'])->prefix('stok-opname-admin')
         ->name('stok_opname.admin.')->group(function () {
             Route::get('/', [StokOpnameAdminController::class, 'index'])->name('index');
             Route::get('/datatable', [StokOpnameAdminController::class, 'datatable'])->name('datatable');
@@ -385,13 +385,17 @@ Route::middleware(['auth', 'role:admin,kasir'])->group(function () {
             // Route::post('/{id}/reject', [StokOpnameAdminController::class, 'reject'])->name('reject');
             Route::delete('/detail/{id_detail}', [StokOpnameAdminController::class, 'destroyDetail'])->name('detail.destroy');
         });
+
+        // data pembelian   
+    Route::get('/data-pembelian', [DataPembelianController::class, 'index'])->name('index');
+    Route::get('/detail-pembelian/{id}', [DataPembelianController::class, 'detail'])->name('pembelian.detail');
 });
 
 
 // laporan laba rugi
 Route::get('/laporan-laba-rugi', [LaporanLabaRugiController::class, 'index'])->name('laba_rugi.index');
 Route::get('laporan-laba-rugi/cetak', [LaporanLabaRugiController::class, 'cetak'])->name('laba_rugi.cetak');
-Route::get('/log-activity', [LogActivityController::class, 'index']) ->name('logactivity.index');
+Route::get('/log-activity', [LogActivityController::class, 'index'])->name('logactivity.index');
 
 // // Route::view('/laporan-harian-kasir', 'content.laporan_harian_kasir.index')->name('laporan_harian_kasir.index');
 // Route::resource('laporan_harian_kasir', LaporanHarianKasirController::class);
@@ -402,7 +406,8 @@ Route::get('/laporan_harian_kasir/get-data', [LaporanHarianKasirController::clas
     ->name('laporan_harian_kasir.get-data');
 
 Route::resource('laporan_harian_kasir', LaporanHarianKasirController::class)->only([
-    'index', 'store'
+    'index',
+    'store'
 ]);
 
 
@@ -414,5 +419,3 @@ Route::get('/notif/low-stock/list',  [NotifikasiController::class, 'listLowStock
 
 Route::get('/backup', [BackupController::class, 'index'])->name('backup.index');
 Route::post('/backup/process', [BackupController::class, 'backup'])->name('backup.process');
-
-
