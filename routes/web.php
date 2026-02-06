@@ -386,7 +386,7 @@ Route::middleware(['auth', 'role:admin,kasir,spv'])->group(function () {
             Route::delete('/detail/{id_detail}', [StokOpnameAdminController::class, 'destroyDetail'])->name('detail.destroy');
         });
 
-        // data pembelian   
+        // data pembelian
     Route::get('/data-pembelian', [DataPembelianController::class, 'index'])->name('index');
     Route::get('/detail-pembelian/{id}', [DataPembelianController::class, 'detail'])->name('pembelian.detail');
 });
@@ -397,18 +397,22 @@ Route::get('/laporan-laba-rugi', [LaporanLabaRugiController::class, 'index'])->n
 Route::get('laporan-laba-rugi/cetak', [LaporanLabaRugiController::class, 'cetak'])->name('laba_rugi.cetak');
 Route::get('/log-activity', [LogActivityController::class, 'index'])->name('logactivity.index');
 
-// // Route::view('/laporan-harian-kasir', 'content.laporan_harian_kasir.index')->name('laporan_harian_kasir.index');
-// Route::resource('laporan_harian_kasir', LaporanHarianKasirController::class);
-// Route::get('/laporan_harian_kasir/get-data', [LaporanHarianKasirController::class, 'getDataByDate'])
-//     ->name('laporan_harian_kasir.get-data');
+Route::get('/laporan-harian-kasir', [LaporanHarianKasirController::class, 'index'])
+    ->name('laporan_harian_kasir.index');
 
-Route::get('/laporan_harian_kasir/get-data', [LaporanHarianKasirController::class, 'getDataByDate'])
+Route::post('/laporan-harian-kasir', [LaporanHarianKasirController::class, 'store'])
+    ->name('laporan_harian_kasir.store');
+
+Route::get('/laporan-harian-kasir/get-data', [LaporanHarianKasirController::class, 'getDataByDate'])
     ->name('laporan_harian_kasir.get-data');
 
-Route::resource('laporan_harian_kasir', LaporanHarianKasirController::class)->only([
-    'index',
-    'store'
-]);
+Route::post('/laporan-harian-kasir/{id}/penyesuaian', [LaporanHarianKasirController::class, 'penyesuaian'])
+    ->name('laporan_harian_kasir.penyesuaian');
+
+Route::post(
+    '/laporan-harian-kasir/{idLaporan}/penyesuaian',
+    [LaporanHarianKasirController::class, 'penyesuaian']
+)->name('laporan_harian_kasir.penyesuaian');
 
 
 // Selisih Uang Kasir (untuk SPV monitoring)

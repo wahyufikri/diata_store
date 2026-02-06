@@ -9,13 +9,13 @@ use App\Models\KtgPembayaran;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 use Yajra\DataTables\Facades\DataTables;
 
 class LaporanHarianKasirController extends Controller
 {
     public function index(Request $request)
     {
-        // Jika request dari DataTables (AJAX)
         if ($request->ajax()) {
             try {
                 $kategoriPembayaran = KtgPembayaran::orderBy('nama_pembayaran')->get();
@@ -24,14 +24,20 @@ class LaporanHarianKasirController extends Controller
                     ->where('id_user', Auth::id())
                     ->orderBy('tanggal', 'desc')
                     ->get()
-                    ->map(function($row) use ($kategoriPembayaran) {
+                    ->map(function ($row) use ($kategoriPembayaran) {
+
                         $result = [
+                            'DT_RowIndex' => null, // Akan diisi otomatis oleh DataTables
                             'id_laporan' => $row->id_laporan,
                             'tanggal' => $row->tanggal->format('d-m-Y'),
                             'uang_laci' => 'Rp ' . number_format($row->uang_laci, 0, ',', '.'),
                             'total_konter_cash' => 'Rp ' . number_format($row->total_konter_cash, 0, ',', '.'),
+                            'selisih_awal' => 'Rp ' . number_format($row->selisih_awal, 0, ',', '.'),
                             'selisih' => $row->selisih,
-                            'selisih_formatted' => '<span class="' . ($row->selisih > 0 ? 'text-success fw-bold' : ($row->selisih < 0 ? 'text-danger fw-bold' : '')) . '">Rp ' . number_format($row->selisih, 0, ',', '.') . '</span>',
+                            'selisih_formatted' => '<span class="' .
+                                ($row->selisih > 0 ? 'text-success fw-bold' :
+                                ($row->selisih < 0 ? 'text-danger fw-bold' : '')) .
+                                '">Rp ' . number_format($row->selisih, 0, ',', '.') . '</span>',
                             'keterangan' => $row->keterangan,
                             'total_member' => $row->total_member,
                             'lainnya' => $row->lainnya ?? '-',
@@ -39,24 +45,36 @@ class LaporanHarianKasirController extends Controller
 
                         // Tambahkan kolom untuk setiap kategori pembayaran
                         foreach ($kategoriPembayaran as $kategori) {
-                            $detail = $row->details->firstWhere('id_ktg_pembayaran', $kategori->id_ktg_pembayaran);
-                            $result['kategori_' . $kategori->id_ktg_pembayaran] = 'Rp ' . number_format($detail ? $detail->total_penjualan : 0, 0, ',', '.');
+                            $detail = $row->details
+                                ->firstWhere('id_ktg_pembayaran', $kategori->id_ktg_pembayaran);
+
+                            $result['kategori_' . $kategori->id_ktg_pembayaran] =
+                                'Rp ' . number_format($detail ? $detail->total_penjualan : 0, 0, ',', '.');
                         }
+
+                        // PENTING: Tambahkan kolom aksi di akhir setelah semua kategori
+                        $result['aksi'] = $row->selisih < 0 ?
+                            '<button class="btn btn-sm btn-warning btn-penyesuaian"
+                                data-id="' . $row->id_laporan . '"
+                                data-selisih="' . $row->selisih . '">
+                                <i class="fas fa-edit"></i> Sesuaikan
+                            </button>' :
+                            '<span class="text-muted">-</span>';
 
                         return $result;
                     });
 
                 return DataTables::of($data)
                     ->addIndexColumn()
-                    ->addColumn('selisih', function($row) {
-                        return $row['selisih_formatted'];
-                    })
-                    ->rawColumns(['selisih'])
+                    ->addColumn('selisih', fn ($row) => $row['selisih_formatted'])
+                    ->addColumn('aksi', fn ($row) => $row['aksi'])
+                    ->rawColumns(['selisih', 'aksi'])
                     ->make(true);
+
             } catch (\Exception $e) {
                 return response()->json([
                     'error' => $e->getMessage(),
-                    'trace' => $e->getTraceAsString()
+                    'trace' => $e->getTraceAsString() // Untuk debugging
                 ], 500);
             }
         }
@@ -64,13 +82,8 @@ class LaporanHarianKasirController extends Controller
         $today = now()->format('Y-m-d');
         $yesterday = now()->subDay()->format('Y-m-d');
 
-        // Ambil semua kategori pembayaran
         $kategoriPembayaran = KtgPembayaran::orderBy('nama_pembayaran')->get();
-
-        // Ambil rekap penjualan hari ini per kategori pembayaran
         $rekapPenjualan = $this->getRekapPenjualan($today);
-
-        // Ambil total member yang transaksi hari ini
         $totalMember = $this->getTotalMember($today);
 
         return view('content.laporan_harian_kasir.index', compact(
@@ -82,24 +95,23 @@ class LaporanHarianKasirController extends Controller
         ));
     }
 
+    /* =====================================================
+        LOGIC EXISTING (DIPERTAHANKAN)
+    ===================================================== */
+
     private function getRekapPenjualan($tanggal)
     {
-        // Ambil total penjualan per kategori pembayaran untuk tanggal tertentu
-        $rekap = Penjualan::with('ktgPembayaran')
+        return Penjualan::with('ktgPembayaran')
             ->whereDate('tanggal', $tanggal)
-            ->where('id_user', Auth::id())
             ->select('id_ktg_pembayaran', DB::raw('SUM(total_pembayaran) as total'))
             ->groupBy('id_ktg_pembayaran')
             ->get()
             ->keyBy('id_ktg_pembayaran');
-
-        return $rekap;
     }
 
     private function getTotalMember($tanggal)
     {
         return Penjualan::whereDate('tanggal', $tanggal)
-            ->where('id_user', Auth::id())
             ->whereNotNull('id_member')
             ->distinct('id_member')
             ->count('id_member');
@@ -107,57 +119,72 @@ class LaporanHarianKasirController extends Controller
 
     private function getTotalCashPenjualan($tanggal)
     {
-        // Hitung total penjualan CASH dari kategori pembayaran yang mengandung kata 'cash' atau 'tunai'
-        $totalCash = Penjualan::with('ktgPembayaran')
+        return Penjualan::with('ktgPembayaran')
             ->whereDate('tanggal', $tanggal)
-            ->where('id_user', Auth::id())
-            ->whereHas('ktgPembayaran', function($query) {
-                $query->where(function($q) {
+            ->whereHas('ktgPembayaran', function ($query) {
+                $query->where(function ($q) {
                     $q->where('nama_pembayaran', 'LIKE', '%cash%')
-                      ->orWhere('nama_pembayaran', 'LIKE', '%Cash%')
-                      ->orWhere('nama_pembayaran', 'LIKE', '%CASH%')
-                      ->orWhere('nama_pembayaran', 'LIKE', '%tunai%')
-                      ->orWhere('nama_pembayaran', 'LIKE', '%Tunai%')
-                      ->orWhere('nama_pembayaran', 'LIKE', '%TUNAI%');
+                      ->orWhere('nama_pembayaran', 'LIKE', '%tunai%');
                 });
             })
             ->sum('total_pembayaran');
-
-        return $totalCash;
     }
+
+    /* =====================================================
+        STORE LAPORAN (DITAMBAH selisih_awal)
+    ===================================================== */
 
     public function store(Request $request)
     {
-        // Validasi dasar
         $validated = $request->validate([
-            'tanggal' => 'required|date|after_or_equal:' . now()->subDay()->format('Y-m-d') . '|before_or_equal:' . now()->format('Y-m-d'),
+            'tanggal' => 'required|date|after_or_equal:' . now()->subDay()->format('Y-m-d') .
+                        '|before_or_equal:' . now()->format('Y-m-d'),
             'uang_laci' => 'required|numeric|min:0',
             'total_konter_cash' => 'required|numeric|min:0',
             'lainnya' => 'nullable|string',
-        ], [
-            'tanggal.after_or_equal' => 'Tanggal hanya boleh hari ini atau kemarin.',
-            'tanggal.before_or_equal' => 'Tanggal hanya boleh hari ini atau kemarin.',
+            'penyesuaian_nominal' => 'nullable|numeric|min:0',
+            'penyesuaian_keterangan' => 'nullable|string',
         ]);
 
-        try {
-            DB::beginTransaction();
+        Log::info('=== STORE LAPORAN START ===');
+        Log::info('Raw Request All', $request->all());
+        Log::info('Validated Data', $validated);
 
+        DB::beginTransaction();
+
+        try {
             $tanggal = $validated['tanggal'];
 
-            // Ambil data penjualan otomatis dari sistem
             $rekapPenjualan = $this->getRekapPenjualan($tanggal);
             $totalMember = $this->getTotalMember($tanggal);
             $totalCashPenjualan = $this->getTotalCashPenjualan($tanggal);
 
-            // Hitung selisih
-            // Selisih = Uang Laci - (Total Konter Cash + Total Cash dari Penjualan)
+            // ==========================
+            // HITUNG SELISIH AWAL
+            // ==========================
             $totalSeharusnya = $validated['total_konter_cash'] + $totalCashPenjualan;
-            $selisih = $validated['uang_laci'] - $totalSeharusnya;
+            $selisihAwal = $validated['uang_laci'] - $totalSeharusnya;
 
-            // Generate keterangan otomatis
-            $keterangan = $this->generateKeterangan($selisih);
 
-            // Simpan atau update laporan utama
+            Log::info('Data dari Database', [
+                'tanggal' => $tanggal,
+                'total_cash_penjualan' => $totalCashPenjualan,
+                'total_member' => $totalMember,
+                'rekap_penjualan' => $rekapPenjualan->toArray()
+            ]);
+
+            // Perhitungan selisih
+            $totalSeharusnya = $validated['total_konter_cash'] + $totalCashPenjualan;
+            $selisihAwal = $validated['uang_laci'] - $totalSeharusnya;
+
+            Log::info('Perhitungan Selisih', [
+                'uang_laci' => $validated['uang_laci'],
+                'total_konter_cash' => $validated['total_konter_cash'],
+                'total_cash_penjualan' => $totalCashPenjualan,
+                'total_seharusnya' => $totalSeharusnya,
+                'selisih_awal' => $selisihAwal,
+            ]);
+
             $laporan = LaporanHarianKasir::updateOrCreate(
                 [
                     'id_user' => Auth::id(),
@@ -167,16 +194,22 @@ class LaporanHarianKasirController extends Controller
                     'uang_laci' => $validated['uang_laci'],
                     'total_konter_cash' => $validated['total_konter_cash'],
                     'total_member' => $totalMember,
-                    'selisih' => $selisih,
-                    'keterangan' => $keterangan,
+                    'selisih_awal' => $selisihAwal,   // ← WAJIB
+                    'selisih' => $selisihAwal,        // ← WAJIB
+                    // 'keterangan' => $this->generateKeterangan($selisihAwal),
                     'lainnya' => $validated['lainnya'],
                 ]
             );
 
-            // Hapus detail lama jika ada
+            $laporan->update([
+                'keterangan' => $this->generateKeterangan(
+                    $selisihAwal,
+                    $laporan->id_laporan
+                )
+            ]);
+
             DetailLaporanHarian::where('id_laporan', $laporan->id_laporan)->delete();
 
-            // Simpan detail per kategori pembayaran
             foreach ($rekapPenjualan as $idKategori => $data) {
                 DetailLaporanHarian::create([
                     'id_laporan' => $laporan->id_laporan,
@@ -185,70 +218,232 @@ class LaporanHarianKasirController extends Controller
                 ]);
             }
 
+            // HANDLE PENYESUAIAN
+            if (isset($validated['penyesuaian_nominal']) && $validated['penyesuaian_nominal'] > 0) {
+
+                Log::info('Penyesuaian Detected', [
+                    'nominal' => $validated['penyesuaian_nominal'],
+                    'keterangan' => $validated['penyesuaian_keterangan'],
+                ]);
+
+                DB::table('penyesuaian_kasir')->insert([
+                    'id_laporan' => $laporan->id_laporan,
+                    'id_user' => Auth::id(),
+                    'nominal' => $validated['penyesuaian_nominal'],
+                    'keterangan' => $validated['penyesuaian_keterangan'] ?? 'Penyesuaian kas saat input laporan',
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ]);
+
+                $selisihAkhir = $selisihAwal + $validated['penyesuaian_nominal'];
+
+                Log::info('Selisih After Penyesuaian', [
+                    'selisih_awal' => $selisihAwal,
+                    'penyesuaian_nominal' => $validated['penyesuaian_nominal'],
+                    'selisih_akhir' => $selisihAkhir,
+                ]);
+
+                $laporan->update([
+                    'selisih' => $selisihAkhir,
+                    'keterangan' => $this->generateKeterangan(
+                        $selisihAkhir,
+                        $laporan->id_laporan
+                    ),
+                ]);
+
+                Log::info('Laporan Updated After Penyesuaian', [
+                    'id_laporan' => $laporan->id_laporan,
+                    'selisih' => $laporan->fresh()->selisih,
+                    'keterangan' => $laporan->fresh()->keterangan,
+                ]);
+            }
+
             DB::commit();
+            Log::info('=== STORE LAPORAN SUCCESS ===');
 
             return redirect()->route('laporan_harian_kasir.index')
-                ->with('success', 'Laporan harian berhasil disimpan!');
+                ->with('success', 'Laporan harian berhasil disimpan');
 
         } catch (\Exception $e) {
             DB::rollBack();
-            return redirect()->back()
-                ->with('error', 'Terjadi kesalahan: ' . $e->getMessage())
-                ->withInput();
+
+            Log::error('=== STORE LAPORAN ERROR ===', [
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString()
+            ]);
+
+            return back()->with('error', 'Gagal menyimpan: ' . $e->getMessage());
         }
     }
 
-    private function generateKeterangan($selisih)
+    /* =====================================================
+        PENYESUAIAN KASIR (FITUR BARU)
+    ===================================================== */
+
+    public function penyesuaian(Request $request, $idLaporan)
+    {
+        $request->validate([
+            'nominal' => 'required|numeric|min:1',
+            'keterangan' => 'nullable|string'
+        ]);
+
+        DB::beginTransaction();
+
+        try {
+            $laporan = LaporanHarianKasir::lockForUpdate()->findOrFail($idLaporan);
+
+            /**
+             * VALIDASI WAJIB
+             * selisih_awal HARUS ada dan tidak boleh berubah
+             */
+            if ($laporan->selisih_awal === null) {
+                return response()->json([
+                    'error' => 'Selisih awal belum tersimpan. Penyesuaian tidak dapat dilakukan.'
+                ], 400);
+            }
+
+            /**
+             * Ambil total penyesuaian yang SUDAH ADA
+             */
+            $totalPenyesuaianSebelumnya = DB::table('penyesuaian_kasir')
+                ->where('id_laporan', $laporan->id_laporan)
+                ->sum('nominal');
+
+            /**
+             * Hitung sisa selisih dari SELISIH AWAL
+             * contoh:
+             * selisih_awal = -240.000
+             * total penyesuaian sebelumnya = 0
+             * sisa = 240.000
+             */
+            $sisaSelisih = abs($laporan->selisih_awal) - $totalPenyesuaianSebelumnya;
+
+            if ($sisaSelisih <= 0) {
+                return response()->json([
+                    'error' => 'Selisih sudah seimbang. Tidak perlu penyesuaian.'
+                ], 400);
+            }
+
+            /**
+             * Validasi nominal tidak boleh melebihi sisa selisih
+             */
+            if ($request->nominal > $sisaSelisih) {
+                return response()->json([
+                    'error' => 'Nominal penyesuaian melebihi sisa selisih (Rp ' .
+                        number_format($sisaSelisih, 0, ',', '.') . ')'
+                ], 400);
+            }
+
+            /**
+             * Simpan penyesuaian
+             */
+            DB::table('penyesuaian_kasir')->insert([
+                'id_laporan' => $laporan->id_laporan,
+                'id_user' => Auth::id(),
+                'nominal' => $request->nominal,
+                'keterangan' => $request->keterangan ?? 'Penyesuaian kas',
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+
+            /**
+             * Hitung ulang TOTAL penyesuaian (SUM dari DB)
+             */
+            $totalPenyesuaian = DB::table('penyesuaian_kasir')
+                ->where('id_laporan', $laporan->id_laporan)
+                ->sum('nominal');
+
+            /**
+             * HITUNG SELISIH AKHIR (INI KUNCI)
+             * SELALU dari selisih_awal
+             */
+            if ($laporan->selisih_awal < 0) {
+                // selisih kurang
+                $selisihAkhir = $laporan->selisih_awal + $totalPenyesuaian;
+            } else {
+                // selisih lebih
+                $selisihAkhir = $laporan->selisih_awal - $totalPenyesuaian;
+            }
+
+            /**
+             * Update laporan
+             */
+            $laporan->update([
+                'selisih' => $selisihAkhir,
+                'keterangan' => $this->generateKeterangan(
+                    $selisihAkhir,
+                    $laporan->id_laporan
+                ),
+            ]);
+
+            DB::commit();
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Penyesuaian kas berhasil',
+                'data' => [
+                    'selisih_awal' => $laporan->selisih_awal,
+                    'total_penyesuaian' => $totalPenyesuaian,
+                    'selisih_akhir' => $selisihAkhir,
+                    'selisih_formatted' => 'Rp ' . number_format($selisihAkhir, 0, ',', '.'),
+                    'sisa_selisih' => abs($selisihAkhir),
+                ]
+            ]);
+
+        } catch (\Exception $e) {
+            DB::rollBack();
+
+            Log::error('Error penyesuaian kas', [
+                'message' => $e->getMessage(),
+                'trace' => $e->getTraceAsString()
+            ]);
+
+            return response()->json([
+                'error' => 'Terjadi kesalahan saat penyesuaian'
+            ], 500);
+        }
+    }
+
+
+    private function generateKeterangan($selisih, $idLaporan)
     {
         if ($selisih > 0) {
             return 'Berlebih Rp ' . number_format($selisih, 0, ',', '.');
         } elseif ($selisih < 0) {
             return 'Kurang Rp ' . number_format(abs($selisih), 0, ',', '.');
         }
+        $nominalPenyesuaian = DB::table('penyesuaian_kasir')
+            ->where('id_laporan', $idLaporan)
+            ->sum('nominal');
+
+        if ($nominalPenyesuaian > 0) {
+            return 'Penyesuaian sebesar Rp ' .
+                number_format($nominalPenyesuaian, 0, ',', '.');
+        }
         return 'Sesuai';
     }
 
     public function getDataByDate(Request $request)
     {
-        try {
-            $tanggal = $request->tanggal;
+        $tanggal = $request->tanggal;
 
-            if (!$tanggal) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'Tanggal tidak boleh kosong'
-                ], 400);
-            }
+        $kategoriPembayaran = KtgPembayaran::orderBy('nama_pembayaran')->get();
+        $rekapPenjualan = $this->getRekapPenjualan($tanggal);
+        $totalMember = $this->getTotalMember($tanggal);
 
-            $kategoriPembayaran = KtgPembayaran::orderBy('nama_pembayaran')->get();
-            $rekapPenjualan = $this->getRekapPenjualan($tanggal);
-            $totalMember = $this->getTotalMember($tanggal);
+        $data = [];
 
-            // Format data untuk response
-            $data = [];
-
-            // Tambahkan data untuk setiap kategori pembayaran
-            foreach ($kategoriPembayaran as $kategori) {
-                $total = 0;
-                if (isset($rekapPenjualan[$kategori->id_ktg_pembayaran])) {
-                    $total = $rekapPenjualan[$kategori->id_ktg_pembayaran]->total;
-                }
-                $data['kategori_' . $kategori->id_ktg_pembayaran] = number_format($total, 0, ',', '.');
-            }
-
-            $data['total_member'] = $totalMember;
-
-            return response()->json([
-                'success' => true,
-                'data' => $data
-            ]);
-
-        } catch (\Exception $e) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Terjadi kesalahan: ' . $e->getMessage(),
-                'error' => $e->getMessage()
-            ], 500);
+        foreach ($kategoriPembayaran as $kategori) {
+            $total = $rekapPenjualan[$kategori->id_ktg_pembayaran]->total ?? 0;
+            $data['kategori_' . $kategori->id_ktg_pembayaran] =
+                number_format($total, 0, ',', '.');
         }
+
+        $data['total_member'] = $totalMember;
+
+        return response()->json([
+            'success' => true,
+            'data' => $data
+        ]);
     }
 }

@@ -15,6 +15,7 @@ class LaporanHarianKasir extends Model
         'uang_laci',
         'total_konter_cash',
         'total_member',
+        'selisih_awal',
         'selisih',
         'keterangan',
         'lainnya',
