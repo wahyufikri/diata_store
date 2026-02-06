@@ -15,23 +15,33 @@
 
     <div>
         <form method="GET" action="{{ route('dashboard') }}">
-    <select name="range"
-            class="form-select form-select-sm"
-            style="font-size:11px;"
-            onchange="this.form.submit()">
+            <select name="range"
+                    class="form-select form-select-sm"
+                    style="font-size:11px;"
+                    onchange="this.form.submit()">
 
-        <option value="today" {{ $range=='today' ? 'selected' : '' }}>Today</option>
-        <option value="week"  {{ $range=='week' ? 'selected' : '' }}>This Week</option>
-        <option value="month" {{ $range=='month' ? 'selected' : '' }}>This Month</option>
+                <option value="today" {{ $range=='today' ? 'selected' : '' }}>Hari Ini</option>
+                <option value="month" {{ $range=='month' ? 'selected' : '' }}>Bulan Ini</option>
+                <option value="year" {{ $range=='year' ? 'selected' : '' }}>Tahun Ini</option>
+                <option value="all" {{ $range=='all' ? 'selected' : '' }}>Pertahun</option>
 
-    </select>
-</form>
-
+            </select>
+        </form>
     </div>
 </div>
 
 {{-- ================= SUMMARY CARDS ================= --}}
 <div class="row g-2 mb-2">
+
+    @php
+        $periodeText = match($range) {
+            'today' => 'Hari Ini',
+            'month' => 'Bulan Ini',
+            'year'  => 'Tahun Ini',
+            'all'   => 'Pertahun',
+            default => 'Bulan Ini'
+        };
+    @endphp
 
     {{-- Total Income --}}
     <div class="col-md-3 col-6">
@@ -40,7 +50,7 @@
                 <div class="equip-icon bg-soft-primary">💵</div>
                 <small class="text-muted">Income</small>
                 <h5 class="fw-bold">Rp {{ number_format($totalPenjualanHariIni) }}</h5>
-                <small class="text-muted">Periode: {{ ucfirst($range ?? 'week') }}</small>
+                <small class="text-muted">Periode: {{ $periodeText }}</small>
             </div>
         </div>
     </div>
@@ -52,7 +62,7 @@
                 <div class="equip-icon bg-soft-success">📈</div>
                 <small class="text-muted">Profit</small>
                 <h5 class="fw-bold">Rp {{ number_format($totalProfitHariIni) }}</h5>
-                <small class="text-muted">Periode: {{ ucfirst($range ?? 'week') }}</small>
+                <small class="text-muted">Periode: {{ $periodeText }}</small>
             </div>
         </div>
     </div>
@@ -64,7 +74,7 @@
                 <div class="equip-icon bg-soft-warning">🧾</div>
                 <small class="text-muted">Transaksi</small>
                 <h5 class="fw-bold">{{ $totalTransaksiHariIni }}</h5>
-                <small class="text-muted">Periode: {{ ucfirst($range ?? 'week') }}</small>
+                <small class="text-muted">Periode: {{ $periodeText }}</small>
             </div>
         </div>
     </div>
@@ -76,13 +86,12 @@
                 <div class="equip-icon bg-soft-info">👥</div>
                 <small class="text-muted">Members</small>
                 <h5 class="fw-bold">{{ number_format($totalMember) }}</h5>
-                <small class="text-muted">Periode: {{ ucfirst($range ?? 'week') }}</small>
+                <small class="text-muted">Total</small>
             </div>
         </div>
     </div>
 
 </div>
-
 
 <div class="row g-2">
 
@@ -90,9 +99,9 @@
     <div class="col-md-8">
         <div class="card equip-card">
             <div class="card-header bg-white border-0 fw-semibold py-2">
-                Revenue & Barang Terjual
+                Revenue & Barang Terjual ({{ $periodeText }})
             </div>
-            <div class="card-body" style="height:200px; padding:10px;">
+            <div class="card-body" style="height:220px; padding:10px;">
                 <canvas id="penjualanChart"></canvas>
             </div>
         </div>
@@ -104,8 +113,7 @@
             <div class="card-header bg-white border-0 fw-semibold py-2">
                 Top Selling
             </div>
-            <div class="card-body" style="padding:10px; max-height:200px; overflow-y:auto;">
-
+            <div class="card-body" style="padding:10px; max-height:220px; overflow-y:auto;">
                 @forelse ($produkTerlaris as $i => $item)
                     <div class="d-flex align-items-center mb-2">
                         <div class="rank-circle me-2">{{ $i+1 }}</div>
@@ -121,13 +129,11 @@
                 @empty
                     <div class="text-muted small">Belum ada data</div>
                 @endforelse
-
             </div>
         </div>
     </div>
 
 </div>
-
 
 {{-- ================= LOW STOCK ================= --}}
 <div class="card equip-card mt-2">
@@ -137,7 +143,6 @@
     </div>
     <div class="card-body" style="padding:10px;">
         <div class="row g-2">
-
             @forelse ($stokMenipis->take(4) as $stok)
                 <div class="col-md-3 col-6">
                     <div class="lowstock-card">
@@ -153,19 +158,36 @@
             @empty
                 <div class="text-muted small">Semua stok aman</div>
             @endforelse
-
         </div>
     </div>
 </div>
 
-{{-- ================= CHART ================= --}}
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script>
 const ctx = document.getElementById('penjualanChart');
 
+// label mentah dari controller
+const rawLabels = {!! json_encode($labels) !!};
+
+// nama bulan
+const monthNames = [
+    '', 'Januari', 'Februari', 'Maret', 'April', 'Mei',
+    'Juni', 'Juli', 'Agustus', 'September',
+    'Oktober', 'November', 'Desember'
+];
+
+// olah label sesuai range
+let labels = rawLabels;
+
+@if($range === 'today')
+    labels = ['{{ now()->translatedFormat("d F Y") }}'];
+@elseif($range === 'year')
+    labels = rawLabels.map(m => monthNames[m]);
+@endif
+
 new Chart(ctx, {
     data: {
-        labels: {!! json_encode($labels) !!},
+        labels: labels,
         datasets: [
             {
                 type: 'bar',
@@ -204,5 +226,6 @@ new Chart(ctx, {
     }
 });
 </script>
+
 
 @endsection
