@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Barang;
 use App\Models\DataMember;
 use App\Models\Penjualan;
 use App\Models\DetailPenjualan;
@@ -25,29 +24,36 @@ class DashboardController extends Controller
             return view('content.pengelolaan_modal.kasir_create');
         }
 
-        // ================== RANGE FILTER ==================
-        $range = $request->get('range', 'week');
+        // ================== RANGE ==================
+        $range = $request->get('range', 'month');
 
+        // ================== SUMMARY RANGE ==================
         if ($range === 'today') {
-            $start = $today->copy()->startOfDay();
-            $end   = $today->copy()->endOfDay();
+            $start = Carbon::today();
+            $end   = Carbon::today()->endOfDay();
         } elseif ($range === 'month') {
-            $start = $today->copy()->startOfMonth();
-            $end   = $today->copy()->endOfMonth();
+            $start = Carbon::now()->startOfMonth();
+            $end   = Carbon::now()->endOfMonth();
+        } elseif ($range === 'year') {
+            $start = Carbon::now()->startOfYear();
+            $end   = Carbon::now()->endOfYear();
         } else {
-            $start = $today->copy()->startOfWeek();
-            $end   = $today->copy()->endOfWeek();
+            $start = null;
+            $end   = null;
         }
 
         // ================== SUMMARY ==================
-        $totalPenjualanHariIni = Penjualan::whereBetween('tanggal', [$start, $end])
-            ->sum('total_pembayaran');
+        $totalPenjualanHariIni = Penjualan::when($start, function ($q) use ($start, $end) {
+                $q->whereBetween('tanggal', [$start, $end]);
+            })->sum('total_pembayaran');
 
-        $totalTransaksiHariIni = Penjualan::whereBetween('tanggal', [$start, $end])
-            ->count();
+        $totalTransaksiHariIni = Penjualan::when($start, function ($q) use ($start, $end) {
+                $q->whereBetween('tanggal', [$start, $end]);
+            })->count();
 
-        $totalProfitHariIni = Penjualan::whereBetween('tanggal', [$start, $end])
-            ->sum(DB::raw('total_kotor - total_diskon'));
+        $totalProfitHariIni = Penjualan::when($start, function ($q) use ($start, $end) {
+                $q->whereBetween('tanggal', [$start, $end]);
+            })->sum(DB::raw('total_kotor - total_diskon'));
 
         $totalMember = DataMember::count();
 
@@ -56,8 +62,10 @@ class DashboardController extends Controller
                 'id_barang',
                 DB::raw('SUM(qty) as total_terjual')
             )
-            ->whereHas('penjualan', function ($q) use ($start, $end) {
-                $q->whereBetween('tanggal', [$start, $end]);
+            ->when($start, function ($q) use ($start, $end) {
+                $q->whereHas('penjualan', fn ($x) =>
+                    $x->whereBetween('tanggal', [$start, $end])
+                );
             })
             ->with('barang:id_barang,nama_barang')
             ->groupBy('id_barang')
@@ -65,50 +73,107 @@ class DashboardController extends Controller
             ->limit(5)
             ->get();
 
-        // ================== REVENUE HARIAN ==================
-        $penjualanHarian = Penjualan::select(
-                DB::raw('DATE(tanggal) as tanggal'),
-                DB::raw('SUM(total_pembayaran) as total')
-            )
-            ->whereBetween('tanggal', [$start, $end])
-            ->groupBy('tanggal')
-            ->orderBy('tanggal')
-            ->get();
+        // ================== CHART DINAMIS ==================
+        if ($range === 'today') {
 
-        // ================== BARANG TERJUAL HARIAN ==================
-        $barangTerjualHarian = DetailPenjualan::select(
-                DB::raw('DATE(penjualan.tanggal) as tanggal'),
-                DB::raw('SUM(detail_penjualan.qty) as total_qty')
-            )
-            ->join('penjualan', 'penjualan.id_penjualan', '=', 'detail_penjualan.id_penjualan')
-            ->whereBetween('penjualan.tanggal', [$start, $end])
-            ->groupBy('tanggal')
-            ->orderBy('tanggal')
-            ->get();
+            // per JAM
+            $penjualan = Penjualan::select(
+                    DB::raw('HOUR(tanggal) as label'),
+                    DB::raw('SUM(total_pembayaran) as total')
+                )
+                ->whereDate('tanggal', today())
+                ->groupBy('label')
+                ->orderBy('label')
+                ->get();
 
-        // ================== SINKRON DATA CHART ==================
-        $labels = $penjualanHarian->pluck('tanggal');
+            $barang = DetailPenjualan::select(
+                    DB::raw('HOUR(penjualan.tanggal) as label'),
+                    DB::raw('SUM(detail_penjualan.qty) as total_qty')
+                )
+                ->join('penjualan','penjualan.id_penjualan','=','detail_penjualan.id_penjualan')
+                ->whereDate('penjualan.tanggal', today())
+                ->groupBy('label')
+                ->orderBy('label')
+                ->get();
 
-        $revenueData = $penjualanHarian->pluck('total');
+        } elseif ($range === 'month') {
 
-        $qtyData = $labels->map(function ($tgl) use ($barangTerjualHarian) {
-            return $barangTerjualHarian
-                ->firstWhere('tanggal', $tgl)
-                ->total_qty ?? 0;
-        });
+            // per TANGGAL
+            $penjualan = Penjualan::select(
+                    DB::raw('DATE(tanggal) as label'),
+                    DB::raw('SUM(total_pembayaran) as total')
+                )
+                ->whereBetween('tanggal', [$start, $end])
+                ->groupBy('label')
+                ->orderBy('label')
+                ->get();
+
+            $barang = DetailPenjualan::select(
+                    DB::raw('DATE(penjualan.tanggal) as label'),
+                    DB::raw('SUM(detail_penjualan.qty) as total_qty')
+                )
+                ->join('penjualan','penjualan.id_penjualan','=','detail_penjualan.id_penjualan')
+                ->whereBetween('penjualan.tanggal', [$start, $end])
+                ->groupBy('label')
+                ->orderBy('label')
+                ->get();
+
+        } elseif ($range === 'year') {
+
+            // per BULAN
+            $penjualan = Penjualan::select(
+                    DB::raw('MONTH(tanggal) as label'),
+                    DB::raw('SUM(total_pembayaran) as total')
+                )
+                ->whereYear('tanggal', now()->year)
+                ->groupBy('label')
+                ->orderBy('label')
+                ->get();
+
+            $barang = DetailPenjualan::select(
+                    DB::raw('MONTH(penjualan.tanggal) as label'),
+                    DB::raw('SUM(detail_penjualan.qty) as total_qty')
+                )
+                ->join('penjualan','penjualan.id_penjualan','=','detail_penjualan.id_penjualan')
+                ->whereYear('penjualan.tanggal', now()->year)
+                ->groupBy('label')
+                ->orderBy('label')
+                ->get();
+
+        } else {
+
+            // per TAHUN
+            $penjualan = Penjualan::select(
+                    DB::raw('YEAR(tanggal) as label'),
+                    DB::raw('SUM(total_pembayaran) as total')
+                )
+                ->groupBy('label')
+                ->orderBy('label')
+                ->get();
+
+            $barang = DetailPenjualan::select(
+                    DB::raw('YEAR(penjualan.tanggal) as label'),
+                    DB::raw('SUM(detail_penjualan.qty) as total_qty')
+                )
+                ->join('penjualan','penjualan.id_penjualan','=','detail_penjualan.id_penjualan')
+                ->groupBy('label')
+                ->orderBy('label')
+                ->get();
+        }
+
+        // ================== SINKRON CHART ==================
+        $labels = $penjualan->pluck('label');
+        $revenueData = $penjualan->pluck('total');
+
+        $qtyData = $labels->map(fn ($l) =>
+            $barang->firstWhere('label', $l)->total_qty ?? 0
+        );
 
         // ================== LOW STOCK ==================
         $stokMenipis = Stok::whereHas('barang.kategoriPenjualan', function ($q) {
-                $q->whereColumn(
-                    'stok.jumlah_stok',
-                    '<',
-                    'kategori_penjualans.minimum_stok'
-                );
+                $q->whereColumn('stok.jumlah_stok', '<', 'kategori_penjualans.minimum_stok');
             })
-            ->with([
-                'barang:id_barang,nama_barang,id_kategori_penjualan',
-                'barang.kategoriPenjualan:id_ktg_penjualan,minimum_stok'
-            ])
+            ->with('barang:id_barang,nama_barang')
             ->orderBy('jumlah_stok')
             ->get();
 
@@ -126,4 +191,3 @@ class DashboardController extends Controller
         ));
     }
 }
-
