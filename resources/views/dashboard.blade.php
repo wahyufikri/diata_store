@@ -1,47 +1,82 @@
 @extends('layouts.app')
 
-@section('title', 'Dashboard Kasir')
+@section('title', 'Dashboard')
 
 @section('content')
 
-<h2 class="mb-4">{{ $dashboardTitle }}</h2>
+{{-- ================= HEADER ================= --}}
+<div class="d-flex justify-content-between align-items-center mb-2">
+    <div>
+        <h5 class="fw-bold mb-0">Overview Dashboard</h5>
+        <small class="text-muted" style="font-size:11px;">
+            Ringkasan performa • {{ now()->format('d M Y') }}
+        </small>
+    </div>
 
+    <div>
+        <form method="GET" action="{{ route('dashboard') }}">
+    <select name="range"
+            class="form-select form-select-sm"
+            style="font-size:11px;"
+            onchange="this.form.submit()">
 
+        <option value="today" {{ $range=='today' ? 'selected' : '' }}>Today</option>
+        <option value="week"  {{ $range=='week' ? 'selected' : '' }}>This Week</option>
+        <option value="month" {{ $range=='month' ? 'selected' : '' }}>This Month</option>
 
-<div class="row mb-4">
+    </select>
+</form>
 
-    <div class="col-md-3">
-        <div class="card card-stats card-round">
+    </div>
+</div>
+
+{{-- ================= SUMMARY CARDS ================= --}}
+<div class="row g-2 mb-2">
+
+    {{-- Total Income --}}
+    <div class="col-md-3 col-6">
+        <div class="card equip-card equip-card-sm">
             <div class="card-body">
-                <h6>Total Penjualan Hari Ini</h6>
-                <h4 class="fw-bold">Rp {{ number_format($totalPenjualanHariIni) }}</h4>
+                <div class="equip-icon bg-soft-primary">💵</div>
+                <small class="text-muted">Income</small>
+                <h5 class="fw-bold">Rp {{ number_format($totalPenjualanHariIni) }}</h5>
+                <small class="text-muted">Periode: {{ ucfirst($range ?? 'week') }}</small>
             </div>
         </div>
     </div>
 
-    <div class="col-md-3">
-        <div class="card card-stats card-round">
+    {{-- Net Profit --}}
+    <div class="col-md-3 col-6">
+        <div class="card equip-card equip-card-sm">
             <div class="card-body">
-                <h6>Jumlah Transaksi</h6>
-                <h4 class="fw-bold">{{ $totalTransaksiHariIni }} transaksi</h4>
+                <div class="equip-icon bg-soft-success">📈</div>
+                <small class="text-muted">Profit</small>
+                <h5 class="fw-bold">Rp {{ number_format($totalProfitHariIni) }}</h5>
+                <small class="text-muted">Periode: {{ ucfirst($range ?? 'week') }}</small>
             </div>
         </div>
     </div>
 
-    <div class="col-md-3">
-        <div class="card card-stats card-round">
+    {{-- Total Transaction --}}
+    <div class="col-md-3 col-6">
+        <div class="card equip-card equip-card-sm">
             <div class="card-body">
-                <h6>Produk Terjual</h6>
-                <h4 class="fw-bold">{{ $totalProdukTerjual }} pcs</h4>
+                <div class="equip-icon bg-soft-warning">🧾</div>
+                <small class="text-muted">Transaksi</small>
+                <h5 class="fw-bold">{{ $totalTransaksiHariIni }}</h5>
+                <small class="text-muted">Periode: {{ ucfirst($range ?? 'week') }}</small>
             </div>
         </div>
     </div>
 
-    <div class="col-md-3">
-        <div class="card card-stats card-round">
+    {{-- Total Members --}}
+    <div class="col-md-3 col-6">
+        <div class="card equip-card equip-card-sm">
             <div class="card-body">
-                <h6>Keuntungan Hari Ini</h6>
-                <h4 class="fw-bold">Rp {{ number_format($totalProfitHariIni) }}</h4>
+                <div class="equip-icon bg-soft-info">👥</div>
+                <small class="text-muted">Members</small>
+                <h5 class="fw-bold">{{ number_format($totalMember) }}</h5>
+                <small class="text-muted">Periode: {{ ucfirst($range ?? 'week') }}</small>
             </div>
         </div>
     </div>
@@ -49,140 +84,123 @@
 </div>
 
 
-<div class="row">
+<div class="row g-2">
 
+    {{-- Revenue Chart --}}
     <div class="col-md-8">
-        <div class="card mb-4">
-            <div class="card-header">
-                <h5 class="mb-0">Grafik Penjualan 7 Hari Terakhir</h5>
+        <div class="card equip-card">
+            <div class="card-header bg-white border-0 fw-semibold py-2">
+                Revenue & Barang Terjual
             </div>
-            <div class="card-body">
+            <div class="card-body" style="height:200px; padding:10px;">
                 <canvas id="penjualanChart"></canvas>
             </div>
         </div>
     </div>
 
+    {{-- Top Selling --}}
     <div class="col-md-4">
-        <div class="card mb-4">
-            <div class="card-header">
-                <h5 class="mb-0">Produk Terlaris Bulan Ini</h5>
+        <div class="card equip-card">
+            <div class="card-header bg-white border-0 fw-semibold py-2">
+                Top Selling
             </div>
-            <div class="card-body">
-                <ul class="list-group list-group-flush">
-                    @forelse ($produkTerlaris as $item)
-                        <li class="list-group-item d-flex justify-content-between">
-                            {{ $item->barang?->nama_barang ?? 'Barang tidak ditemukan' }}
+            <div class="card-body" style="padding:10px; max-height:200px; overflow-y:auto;">
 
-                            <span class="badge bg-success">
-                                {{ $item->total_terjual }} pcs
-                            </span>
-                        </li>
-                    @empty
-                        <li class="list-group-item text-center text-muted">
-                            Belum ada penjualan
-                        </li>
-                    @endforelse
-                </ul>
+                @forelse ($produkTerlaris as $i => $item)
+                    <div class="d-flex align-items-center mb-2">
+                        <div class="rank-circle me-2">{{ $i+1 }}</div>
+                        <div class="flex-grow-1">
+                            <div style="font-size:12px; font-weight:600;">
+                                {{ $item->barang?->nama_barang ?? '-' }}
+                            </div>
+                            <small class="text-muted" style="font-size:10px;">
+                                {{ $item->total_terjual }} terjual
+                            </small>
+                        </div>
+                    </div>
+                @empty
+                    <div class="text-muted small">Belum ada data</div>
+                @endforelse
+
             </div>
         </div>
-        <div class="card mb-4 border-danger">
-    <div class="card-header bg-danger text-white">
-        <h5 class="mb-0">⚠️ Stok Menipis</h5>
     </div>
-    <div class="card-body p-0">
-        <ul class="list-group list-group-flush">
-            @forelse ($stokMenipis as $stok)
-                <li class="list-group-item d-flex justify-content-between align-items-center">
-                    <span>{{ $stok->barang?->nama_barang ?? 'Barang tidak ditemukan' }}
-</span>
-                    <span class="badge bg-danger">
-                        {{ $stok->jumlah_stok }} pcs
-                    </span>
-                </li>
+
+</div>
+
+
+{{-- ================= LOW STOCK ================= --}}
+<div class="card equip-card mt-2">
+    <div class="card-header bg-white border-0 fw-semibold py-2 d-flex justify-content-between">
+        <span>Low Stock</span>
+        <a href="{{ route('stok.index') }}" class="small">See All</a>
+    </div>
+    <div class="card-body" style="padding:10px;">
+        <div class="row g-2">
+
+            @forelse ($stokMenipis->take(4) as $stok)
+                <div class="col-md-3 col-6">
+                    <div class="lowstock-card">
+                        <div class="fw-semibold">
+                            {{ $stok->barang?->nama_barang ?? '-' }}
+                        </div>
+                        <div class="text-danger fw-bold">
+                            {{ $stok->jumlah_stok }}
+                        </div>
+                        <small class="text-muted">tersisa</small>
+                    </div>
+                </div>
             @empty
-                <li class="list-group-item text-center text-muted">
-                    Semua stok aman 👍
-                </li>
+                <div class="text-muted small">Semua stok aman</div>
             @endforelse
-        </ul>
-    </div>
-</div>
 
-    </div>
-
-</div>
-
-<div class="row">
-
-    <div class="col-md-6">
-        <div class="card mb-4">
-            <div class="card-header">
-                <h5 class="mb-0">Jumlah Transaksi Harian</h5>
-            </div>
-            <div class="card-body">
-                <canvas id="transaksiChart"></canvas>
-            </div>
         </div>
     </div>
-
-    <div class="col-md-6">
-        <div class="card mb-4">
-            <div class="card-header">
-                <h5 class="mb-0">Profit Bulanan</h5>
-            </div>
-            <div class="card-body">
-                <canvas id="profitChart"></canvas>
-            </div>
-        </div>
-    </div>
-
 </div>
 
-{{-- ====== QUICK ACTION ====== --}}
-<div class="mt-3">
-    <a href="{{ route('penjualan.create') }}" class="btn btn-primary">+ Transaksi Baru</a>
-    <a href="{{ route('laporan.penjualan.index') }}" class="btn btn-success">📄 Laporan Penjualan</a>
-</div>
-
-{{-- ====== CHART JS ====== --}}
+{{-- ================= CHART ================= --}}
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-
 <script>
-/* Grafik Penjualan */
-new Chart(document.getElementById('penjualanChart'), {
-    type: 'line',
-    data: {
-        labels: {!! json_encode($penjualanHarian->pluck('tanggal')) !!},
-        datasets: [{
-            label: 'Penjualan (Rp)',
-            data: {!! json_encode($penjualanHarian->pluck('total')) !!},
-            borderWidth: 2,
-            fill: true
-        }]
-    }
-});
+const ctx = document.getElementById('penjualanChart');
 
-/* Grafik Transaksi */
-new Chart(document.getElementById('transaksiChart'), {
-    type: 'bar',
+new Chart(ctx, {
     data: {
-        labels: {!! json_encode($transaksiHarian->pluck('tanggal')) !!},
-        datasets: [{
-            label: 'Jumlah Transaksi',
-            data: {!! json_encode($transaksiHarian->pluck('jumlah')) !!}
-        }]
-    }
-});
-
-/* Grafik Profit */
-new Chart(document.getElementById('profitChart'), {
-    type: 'bar',
-    data: {
-        labels: {!! json_encode($profitBulanan->pluck('bulan')) !!},
-        datasets: [{
-            label: 'Profit (Rp)',
-            data: {!! json_encode($profitBulanan->pluck('profit')) !!}
-        }]
+        labels: {!! json_encode($labels) !!},
+        datasets: [
+            {
+                type: 'bar',
+                label: 'Revenue (Rp)',
+                data: {!! json_encode($revenueData) !!},
+                backgroundColor: '#1f2a7c',
+                yAxisID: 'y'
+            },
+            {
+                type: 'bar',
+                label: 'Barang Terjual',
+                data: {!! json_encode($qtyData) !!},
+                backgroundColor: '#f39c12',
+                yAxisID: 'y1'
+            }
+        ]
+    },
+    options: {
+        maintainAspectRatio: false,
+        plugins: {
+            legend: { position: 'bottom' }
+        },
+        scales: {
+            y: {
+                beginAtZero: true,
+                ticks: {
+                    callback: val => 'Rp ' + val.toLocaleString()
+                }
+            },
+            y1: {
+                beginAtZero: true,
+                position: 'right',
+                grid: { drawOnChartArea: false }
+            }
+        }
     }
 });
 </script>

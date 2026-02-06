@@ -125,7 +125,9 @@
                 <div class="row g-2 align-items-end">
                     <div class="col-12 col-md-3 col-lg-2">
                         <label class="form-label fw-semibold">Kode Barang</label>
-                        <select class="form-select" id="kode_barang" data-placeholder="Scan / ketik kode"></select>
+                        <input type="text" class="form-control" id="kode_barang_scan" placeholder="Scan / ketik kode"
+                            autocomplete="off">
+
                     </div>
 
                     <div class="col-12 col-md-5 col-lg-3">
@@ -208,15 +210,15 @@
                             <div class="col-12 col-md-6">
                                 <label class="form-label fw-semibold">Diskon Rupiah</label>
                                 {{-- ✅ tambah name --}}
-                                <input type="number" class="form-control" id="diskon_rupiah" name="diskon_rupiah"
-                                    value="0" min="0">
+                                <input type="text" inputmode="numeric" class="form-control" id="diskon_rupiah"
+                                    name="diskon_rupiah" placeholder="0" autocomplete="off">
                             </div>
 
                             <div class="col-12 col-md-6">
                                 <label class="form-label fw-semibold">Diskon Persen</label>
                                 {{-- ✅ tambah name --}}
                                 <input type="text" class="form-control" id="diskon_persen" name="diskon_persen"
-                                    value="0">
+                                    placeholder="0">
                             </div>
 
                             <div class="col-12">
@@ -229,8 +231,8 @@
                             <div class="col-12 ">
                                 <label class="form-label fw-semibold">Bayar</label>
                                 {{-- ✅ name jumlah_bayar --}}
-                                <input type="number" class="form-control" id="bayar" name="jumlah_bayar"
-                                    value="0" min="0">
+                                <input type="text" inputmode="numeric" class="form-control" id="bayar"
+                                    name="jumlah_bayar" placeholder="0" autocomplete="off">
                             </div>
 
                             <div class="col-12 ">
@@ -295,8 +297,16 @@
 
 @push('custom-js')
     <script>
+        /* =========================================================
+         * KASIR PENJUALAN - KODE BARANG INPUT BIASA + AUTOCOMPLETE MANUAL
+         * Opsi 2: pakai endpoint byKode yang sama:
+         *  - Suggestion: GET SELECT2.kode?q=...
+         *  - Exact lookup: GET SELECT2.kode?q=BARCODE&exact=1
+         * Pastikan Controller byKode sudah support exact=1 & limit 1.
+         * ========================================================= */
+
         /* =========================
-         * CART KEY (per tab) - Anti duplicate tab via localStorage lock + heartbeat
+         * CART KEY (per tab)
          * ========================= */
         function uuidv4Fallback() {
             return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
@@ -351,8 +361,6 @@
         function setCartKey(k) {
             CART_KEY = k;
             sessionStorage.setItem(CART_STORAGE_KEY, k);
-
-            // ✅ penting: hidden input form ikut update
             const el = document.getElementById('cart_key');
             if (el) el.value = k;
         }
@@ -363,7 +371,6 @@
             const now = Date.now();
 
             const lock = map[k];
-
             if (lock && lock.owner !== TAB_INSTANCE_ID) {
                 if ((now - lock.t) <= EXPIRE_MS) k = newUUID();
             }
@@ -390,7 +397,6 @@
 
         function startCartLock() {
             claimCartKeyOnce();
-
             setInterval(heartbeat, HEARTBEAT_MS);
 
             window.addEventListener('storage', (e) => {
@@ -423,6 +429,12 @@
             return n.toLocaleString('id-ID');
         }
 
+        function setRupiahInput(el, value) {
+            if (!el) return;
+            const num = Number(value || 0);
+            el.value = num ? rupiah(num) : '';
+        }
+
         function toNumber(val) {
             const clean = String(val ?? '').replace(/[^\d]/g, '');
             return clean ? Number(clean) : 0;
@@ -439,6 +451,9 @@
             return fixed.replace('.', ',');
         }
 
+        /* =========================
+         * Routes
+         * ========================= */
         const TEMP = {
             items: "{{ route('temp-detail-penjualan.items') }}",
             add: "{{ route('temp-detail-penjualan.addItem') }}",
@@ -447,10 +462,11 @@
         };
 
         const SELECT2 = {
-            kode: "{{ route('select2.barang.kode') }}",
-            nama: "{{ route('select2.barang.nama') }}",
-            member: "{{ route('select2.member') }}",
-            pembayaran: "{{ route('select2.pembayaran') }}",
+            // ✅ Opsi 2: pakai endpoint byKode yang sama
+            kode: "{{ route('api.select2.barang.kode') }}",
+            nama: "{{ route('api.select2.barang.nama') }}",
+            member: "{{ route('api.select2.member') }}",
+            pembayaran: "{{ route('api.select2.pembayaran') }}",
         };
 
         const NOTA = {
@@ -459,6 +475,17 @@
 
         function csrf() {
             return document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
+        }
+
+        function apiToken() {
+            return document.querySelector('meta[name="api-token"]')?.getAttribute('content');
+        }
+
+        function authHeaders() {
+            const t = apiToken();
+            return t ? {
+                Authorization: 'Bearer ' + t
+            } : {};
         }
 
         function apiGet(url, data = {}) {
@@ -498,52 +525,51 @@
             });
         }
 
+        /* =========================
+         * Manual mode
+         * ========================= */
         function setManualMode(isManual) {
             const harga = document.getElementById('harga_satuan');
             const qty = document.getElementById('qty');
 
-            // harga mengikuti checkbox manual
             if (harga) harga.readOnly = !isManual;
-
-            // qty SELALU boleh diketik
             if (qty) qty.readOnly = false;
 
-            // jangan paksa qty balik 1 saat non-manual
-            // (biar user tetap bisa input manual qty meskipun inputManual tidak dicentang)
-            if (!isManual) {
-                refreshHargaByTipeItem();
-            }
+            if (!isManual) refreshHargaByTipeItem();
         }
 
-
+        /* =========================
+         * Diskon & total
+         * ========================= */
         let syncDiskonLock = false;
 
         function getSubTotal() {
-            return Number(document.getElementById('sub_total_harga')?.value || 0);
+            return toNumber(document.getElementById('sub_total_harga')?.value || 0);
         }
 
         function hitungKembalian() {
-            const total = Number(document.getElementById('total_harga').value || 0);
-            const bayar = Number(document.getElementById('bayar').value || 0);
+            const total = toNumber(document.getElementById('total_harga').value || 0);
+            const bayar = toNumber(document.getElementById('bayar').value || 0);
+
             const kembali = Math.max(0, bayar - total);
 
-            document.getElementById('kembalian').value = kembali;
+            setRupiahInput(document.getElementById('kembalian'), kembali);
             document.getElementById('kembalian_text').innerText = 'Kembalian: Rp. ' + rupiah(kembali);
         }
 
         function hitungTotalFinal() {
             const subTotal = getSubTotal();
 
-            let diskonRp = Number(document.getElementById('diskon_rupiah')?.value || 0);
+            let diskonRp = toNumber(document.getElementById('diskon_rupiah')?.value || 0);
             diskonRp = Math.max(0, diskonRp);
             if (diskonRp > subTotal) diskonRp = subTotal;
 
             const totalFinal = Math.max(0, subTotal - diskonRp);
 
-            document.getElementById('diskon_rupiah').value = diskonRp;
-            document.getElementById('total_harga').value = totalFinal;
-
+            setRupiahInput(document.getElementById('diskon_rupiah'), diskonRp);
+            setRupiahInput(document.getElementById('total_harga'), totalFinal);
             document.getElementById('tagihan_text').innerText = 'Tagihan: Rp. ' + rupiah(totalFinal);
+
             hitungKembalian();
         }
 
@@ -553,14 +579,14 @@
 
             const subTotal = getSubTotal();
 
-            let diskonRp = Number(document.getElementById('diskon_rupiah').value || 0);
+            let diskonRp = toNumber(document.getElementById('diskon_rupiah')?.value || 0);
             diskonRp = Math.max(0, diskonRp);
             if (diskonRp > subTotal) diskonRp = subTotal;
 
             const pct = (subTotal > 0) ? (diskonRp / subTotal) * 100 : 0;
 
-            document.getElementById('diskon_rupiah').value = diskonRp;
-            document.getElementById('diskon_persen').value = formatPercent(pct);
+            setRupiahInput(document.getElementById('diskon_rupiah'), diskonRp);
+            document.getElementById('diskon_persen').value = diskonRp ? formatPercent(pct) : '';
 
             syncDiskonLock = false;
             hitungTotalFinal();
@@ -577,13 +603,16 @@
 
             const diskonRp = Math.round(subTotal * (pct / 100));
 
-            document.getElementById('diskon_rupiah').value = diskonRp;
+            setRupiahInput(document.getElementById('diskon_rupiah'), diskonRp);
             document.getElementById('diskon_persen').value = formatPercent(pct);
 
             syncDiskonLock = false;
             hitungTotalFinal();
         }
 
+        /* =========================
+         * Cart render
+         * ========================= */
         function renderCartFromServer(payload) {
             const items = payload.items || [];
             const subTotalServer = Number(payload.total || 0);
@@ -604,28 +633,28 @@
 
                     const tr = document.createElement('tr');
                     tr.innerHTML = `
-                        <td>${idx + 1}</td>
-                        <td>${kode}</td>
-                        <td>${nama}</td>
-                        <td class="text-end">${rupiah(harga)}</td>
-                        <td class="text-center">${qty}</td>
-                        <td class="text-end">${rupiah(disc)}</td>
-                        <td class="text-end fw-semibold">${rupiah(sub)}</td>
-                        <td>
-                            <div class="d-flex gap-1">
-                                <button class="btn btn-outline-danger btn-sm btn-hapus" type="button" data-id-temp="${it.id_temp_detail}">
-                                    Hapus
-                                </button>
-                            </div>
-                        </td>
-                    `;
+        <td>${idx + 1}</td>
+        <td>${kode}</td>
+        <td>${nama}</td>
+        <td class="text-end">${rupiah(harga)}</td>
+        <td class="text-center">${qty}</td>
+        <td class="text-end">${rupiah(disc)}</td>
+        <td class="text-end fw-semibold">${rupiah(sub)}</td>
+        <td>
+          <div class="d-flex gap-1">
+            <button class="btn btn-outline-danger btn-sm btn-hapus" type="button" data-id-temp="${it.id_temp_detail}">
+              Hapus
+            </button>
+          </div>
+        </td>
+      `;
                     tbody.appendChild(tr);
                 });
             }
 
-            document.getElementById('sub_total_harga').value = subTotalServer;
+            setRupiahInput(document.getElementById('sub_total_harga'), subTotalServer);
 
-            const dr = Number(document.getElementById('diskon_rupiah').value || 0);
+            const dr = toNumber(document.getElementById('diskon_rupiah').value || 0);
             const dp = parsePercent(document.getElementById('diskon_persen').value || 0);
             if (dr > 0) syncDiskonFromRupiah();
             else if (dp > 0) syncDiskonFromPersen();
@@ -636,6 +665,9 @@
             return apiGet(TEMP.items).done(renderCartFromServer);
         }
 
+        /* =========================
+         * Barang selection / apply
+         * ========================= */
         let syncLock = false;
 
         function setSelected(selectEl, id, text, extraData = {}) {
@@ -656,12 +688,11 @@
 
         function applyBarangToInputs(data) {
             LAST_BARANG = data;
+
             document.getElementById('id_barang').value = data.id || '';
             if (data.stok != null) document.getElementById('stok').value = data.stok;
-            refreshHargaByTipeItem();
 
-            // const isManual = document.getElementById('inputManual')?.checked;
-            // if (!isManual) document.getElementById('qty').value = 1;
+            refreshHargaByTipeItem();
         }
 
         function refreshHargaByTipeItem() {
@@ -674,25 +705,13 @@
             const hargaGrosir = toNumber(LAST_BARANG.harga_grosir ?? 0);
 
             const harga = (tipe === 'grosir') ? hargaGrosir : hargaJual;
-            document.getElementById('harga_satuan').value = harga;
+            setRupiahInput(document.getElementById('harga_satuan'), harga);
         }
 
-        function initSelect2Barang() {
-            $('#kode_barang').select2({
-                width: '100%',
-                placeholder: $('#kode_barang').data('placeholder'),
-                allowClear: true,
-                ajax: {
-                    url: SELECT2.kode,
-                    dataType: 'json',
-                    delay: 250,
-                    data: params => ({
-                        q: params.term
-                    }),
-                    processResults: data => data
-                }
-            });
-
+        /* =========================
+         * Select2 Nama Barang (manual search by name)
+         * ========================= */
+        function initSelect2NamaBarang() {
             $('#nama_barang').select2({
                 width: '100%',
                 placeholder: $('#nama_barang').data('placeholder'),
@@ -701,6 +720,7 @@
                     url: SELECT2.nama,
                     dataType: 'json',
                     delay: 250,
+                    headers: authHeaders(),
                     data: params => ({
                         q: params.term
                     }),
@@ -708,31 +728,18 @@
                 }
             });
 
-            $('#kode_barang').on('select2:select', function(e) {
+            $('#nama_barang').off('select2:select.kasir').on('select2:select.kasir', function(e) {
                 if (syncLock) return;
                 const d = e.params.data;
                 syncLock = true;
                 applyBarangToInputs(d);
-                setSelected('#nama_barang', d.id, d.nama_barang, d);
+                // update input kode agar user lihat
+                const kodeInput = document.getElementById('kode_barang_scan');
+                if (kodeInput && d.kode_barang) kodeInput.value = d.kode_barang;
                 syncLock = false;
             });
 
-            $('#nama_barang').on('select2:select', function(e) {
-                if (syncLock) return;
-                const d = e.params.data;
-                syncLock = true;
-                applyBarangToInputs(d);
-                setSelected('#kode_barang', d.id, d.kode_barang, d);
-                syncLock = false;
-            });
-
-            $('#kode_barang, #nama_barang').on('select2:clear', function() {
-                if (syncLock) return;
-                syncLock = true;
-
-                $('#kode_barang').val(null).trigger('change');
-                $('#nama_barang').val(null).trigger('change');
-
+            $('#nama_barang').off('select2:clear.kasir').on('select2:clear.kasir', function() {
                 LAST_BARANG = null;
                 document.getElementById('id_barang').value = '';
                 document.getElementById('stok').value = '';
@@ -740,10 +747,278 @@
                 document.getElementById('qty').value = 1;
                 document.getElementById('diskon').value = 0;
 
-                syncLock = false;
+                const kodeInput = document.getElementById('kode_barang_scan');
+                if (kodeInput) kodeInput.value = '';
             });
         }
 
+        /* =========================
+         * Opsi 2: Exact lookup pakai byKode?exact=1
+         * ========================= */
+        let exactLookupBusy = false;
+
+        function fetchBarangByKodeExact(kode) {
+            return $.ajax({
+                url: SELECT2.kode,
+                method: 'GET',
+                dataType: 'json',
+                headers: authHeaders(),
+                data: {
+                    q: kode,
+                    exact: 1
+                }
+            });
+        }
+
+        function applyBarangByKodeExact(kode) {
+            const code = String(kode || '').trim();
+            if (!code) return;
+
+            if (exactLookupBusy) return;
+            exactLookupBusy = true;
+
+            fetchBarangByKodeExact(code).done((res) => {
+                const results = res?.results || [];
+                const d = results[0];
+
+                if (!d) {
+                    alert('Barang tidak ditemukan: ' + code);
+                    return;
+                }
+
+                syncLock = true;
+                applyBarangToInputs(d);
+                setSelected('#nama_barang', d.id, d.nama_barang, d); // sinkron UI
+                syncLock = false;
+
+                // siap scan/ketik berikutnya (UX kasir)
+                const inp = document.getElementById('kode_barang_scan');
+                if (inp) {
+                    inp.value = '';
+                    inp.focus();
+                }
+            }).fail((xhr) => {
+                console.error('Exact lookup gagal', xhr.status, xhr.responseText);
+                alert('Gagal lookup kode barang.');
+            }).always(() => {
+                exactLookupBusy = false;
+            });
+        }
+
+        /* =========================
+         * INPUT KODE BARANG: scan + ketik + autocomplete manual (tanpa select2)
+         * Element ID: #kode_barang_scan
+         * ========================= */
+        function initKodeBarangInputWithAutocomplete() {
+            const input = document.getElementById('kode_barang_scan');
+            if (!input) return;
+
+            // wrap untuk dropdown
+            const wrapper = document.createElement('div');
+            wrapper.style.position = 'relative';
+            input.parentNode.insertBefore(wrapper, input);
+            wrapper.appendChild(input);
+
+            // dropdown suggestion
+            const dd = document.createElement('div');
+            dd.style.position = 'absolute';
+            dd.style.left = '0';
+            dd.style.right = '0';
+            dd.style.top = '100%';
+            dd.style.zIndex = '9999';
+            dd.style.background = '#fff';
+            dd.style.border = '1px solid rgba(0,0,0,.15)';
+            dd.style.borderTop = '0';
+            dd.style.boxShadow = '0 6px 18px rgba(0,0,0,.08)';
+            dd.style.display = 'none';
+            dd.style.maxHeight = '220px';
+            dd.style.overflowY = 'auto';
+            dd.style.borderBottomLeftRadius = '8px';
+            dd.style.borderBottomRightRadius = '8px';
+            wrapper.appendChild(dd);
+
+            let items = [];
+            let activeIndex = -1;
+
+            // deteksi scanner (kecepatan antar karakter)
+            let lastKeystrokeAt = 0;
+            let scannerMode = false;
+            let scannerResetTimer = null;
+
+            function markKeystroke() {
+                const now = Date.now();
+                const delta = now - lastKeystrokeAt;
+                lastKeystrokeAt = now;
+
+                // jika sangat cepat -> scanner
+                if (delta > 0 && delta < 30) scannerMode = true;
+
+                clearTimeout(scannerResetTimer);
+                scannerResetTimer = setTimeout(() => {
+                    scannerMode = false;
+                }, 250);
+            }
+
+            function hideDD() {
+                dd.style.display = 'none';
+                dd.innerHTML = '';
+                items = [];
+                activeIndex = -1;
+            }
+
+            function setActive(idx) {
+                activeIndex = idx;
+                [...dd.querySelectorAll('.kb-item')].forEach((el, i) => {
+                    el.style.background = (i === activeIndex) ? 'rgba(0,0,0,.06)' : '#fff';
+                });
+                const activeEl = dd.querySelector(`.kb-item[data-idx="${activeIndex}"]`);
+                if (activeEl) activeEl.scrollIntoView({
+                    block: 'nearest'
+                });
+            }
+
+            function renderDD(list) {
+                items = list || [];
+                dd.innerHTML = '';
+
+                if (!items.length) {
+                    hideDD();
+                    return;
+                }
+
+                items.forEach((it, idx) => {
+                    const row = document.createElement('div');
+                    row.className = 'kb-item';
+                    row.dataset.idx = String(idx);
+                    row.style.padding = '8px 10px';
+                    row.style.cursor = 'pointer';
+                    row.style.display = 'flex';
+                    row.style.gap = '10px';
+                    row.style.alignItems = 'center';
+
+                    const left = document.createElement('div');
+                    left.style.fontWeight = '600';
+                    left.style.whiteSpace = 'nowrap';
+                    left.textContent = it.kode_barang || it.text || '';
+
+                    const right = document.createElement('div');
+                    right.style.fontSize = '12px';
+                    right.style.opacity = '0.75';
+                    right.style.overflow = 'hidden';
+                    right.style.textOverflow = 'ellipsis';
+                    right.style.whiteSpace = 'nowrap';
+                    right.textContent = it.nama_barang || '';
+
+                    row.appendChild(left);
+                    row.appendChild(right);
+
+                    row.addEventListener('mousedown', (e) => {
+                        e.preventDefault(); // supaya tidak blur dulu
+                        commitItem(it);
+                    });
+
+                    dd.appendChild(row);
+                });
+
+                dd.style.display = 'block';
+                setActive(0);
+            }
+
+            function commitItem(it) {
+                hideDD();
+                const code = it.kode_barang || it.text || '';
+                // langsung pakai exact lookup supaya data selalu lengkap & aman
+                applyBarangByKodeExact(code);
+            }
+
+            function fetchSuggest(q) {
+                return $.ajax({
+                    url: SELECT2.kode,
+                    method: 'GET',
+                    dataType: 'json',
+                    headers: authHeaders(),
+                    data: {
+                        q
+                    }
+                });
+            }
+
+            // debounce suggestion
+            let fetchTimer = null;
+
+            input.addEventListener('input', () => {
+                markKeystroke();
+                const v = input.value.trim();
+                if (!v) {
+                    hideDD();
+                    return;
+                }
+
+                // saat scanner mode: jangan tampilkan suggestion
+                if (scannerMode) {
+                    hideDD();
+                    return;
+                }
+
+                clearTimeout(fetchTimer);
+                fetchTimer = setTimeout(() => {
+                    fetchSuggest(v).done((res) => {
+                        renderDD(res?.results || []);
+                    }).fail(() => hideDD());
+                }, 180);
+            });
+
+            input.addEventListener('keydown', (e) => {
+                // kalau dropdown tampil, navigasi
+                if (dd.style.display === 'block') {
+                    if (e.key === 'ArrowDown') {
+                        e.preventDefault();
+                        setActive(Math.min(activeIndex + 1, items.length - 1));
+                        return;
+                    }
+                    if (e.key === 'ArrowUp') {
+                        e.preventDefault();
+                        setActive(Math.max(activeIndex - 1, 0));
+                        return;
+                    }
+                    if (e.key === 'Enter') {
+                        // Enter saat dropdown tampil: pilih item aktif
+                        e.preventDefault();
+                        const it = items[activeIndex] || items[0];
+                        if (it) commitItem(it);
+                        return;
+                    }
+                    if (e.key === 'Escape') {
+                        e.preventDefault();
+                        hideDD();
+                        return;
+                    }
+                }
+
+                // scanner/ketik manual: Enter/Tab = exact lookup
+                if (e.key === 'Enter' || e.key === 'Tab') {
+                    e.preventDefault();
+                    hideDD();
+                    applyBarangByKodeExact(input.value);
+                    return;
+                }
+            });
+
+            input.addEventListener('blur', () => {
+                setTimeout(hideDD, 150);
+            });
+
+            document.addEventListener('mousedown', (e) => {
+                if (!wrapper.contains(e.target)) hideDD();
+            });
+
+            // UX kasir
+            input.focus();
+        }
+
+        /* =========================
+         * Select2 Member + Pembayaran
+         * ========================= */
         function initSelect2MemberPembayaran() {
             $('#id_member').select2({
                 width: '100%',
@@ -753,6 +1028,7 @@
                     url: SELECT2.member,
                     dataType: 'json',
                     delay: 250,
+                    headers: authHeaders(),
                     data: params => ({
                         q: params.term,
                         page: params.page || 1
@@ -787,6 +1063,7 @@
                     url: SELECT2.pembayaran,
                     dataType: 'json',
                     delay: 250,
+                    headers: authHeaders(),
                     data: params => ({
                         q: params.term,
                         page: params.page || 1
@@ -795,25 +1072,32 @@
                 }
             });
 
-            // ✅ ambil text dari DB via endpoint yang sama
             if (DEFAULT_PEMBAYARAN_ID) {
-                $.get(SELECT2.pembayaran, {
+                $.ajax({
+                    url: SELECT2.pembayaran,
+                    method: 'GET',
+                    dataType: 'json',
+                    headers: authHeaders(),
+                    data: {
                         id: DEFAULT_PEMBAYARAN_ID
-                    })
-                    .done(function(res) {
-                        if (res.results && res.results.length) {
-                            const d = res.results[0];
-                            const opt = new Option(d.text, d.id, true, true);
-                            $('#id_ktg_pembayaran').append(opt).trigger('change');
-                        }
-                    });
+                    }
+                }).done(function(res) {
+                    if (res.results && res.results.length) {
+                        const d = res.results[0];
+                        const opt = new Option(d.text, d.id, true, true);
+                        $('#id_ktg_pembayaran').append(opt).trigger('change');
+                    }
+                }).fail(function(xhr) {
+                    console.error('Default pembayaran gagal', xhr.status, xhr.responseText);
+                });
             }
-
         }
 
+        /* =========================
+         * Clear input item
+         * ========================= */
         function clearInputItem() {
             syncLock = true;
-            $('#kode_barang').val(null).trigger('change');
             $('#nama_barang').val(null).trigger('change');
             syncLock = false;
 
@@ -825,9 +1109,16 @@
             document.getElementById('diskon').value = 0;
             document.getElementById('harga_satuan').value = '';
 
-            $('#kode_barang').select2('open');
+            const inp = document.getElementById('kode_barang_scan');
+            if (inp) {
+                inp.value = '';
+                inp.focus();
+            }
         }
 
+        /* =========================
+         * NOTA
+         * ========================= */
         let notaDebounce = null;
 
         function triggerNota() {
@@ -854,16 +1145,23 @@
             }, 200);
         }
 
+        /* =========================
+         * DOM Ready
+         * ========================= */
         document.addEventListener('DOMContentLoaded', () => {
             startCartLock();
 
-            initSelect2Barang();
+            // ✅ Nama barang tetap select2
+            initSelect2NamaBarang();
+
+            // ✅ Kode barang input biasa + suggestion manual + exact lookup
+            initKodeBarangInputWithAutocomplete();
+
             initSelect2MemberPembayaran();
 
             refreshCart();
 
             setManualMode(document.getElementById('inputManual')?.checked);
-
             document.getElementById('inputManual')?.addEventListener('change', (e) => {
                 setManualMode(e.target.checked);
             });
@@ -881,7 +1179,7 @@
                 const harga_jual = toNumber(document.getElementById('harga_satuan').value);
                 const stok = Number(document.getElementById('stok').value || 0);
 
-                if (!id_barang) return alert('Pilih barang dulu (kode/nama).');
+                if (!id_barang) return alert('Pilih barang dulu (scan/ketik kode atau pilih nama).');
                 if (harga_jual <= 0) return alert('Harga satuan wajib diisi.');
                 if (qty <= 0) return alert('Qty minimal 1.');
                 if (diskon_persen < 0 || diskon_persen > 100) return alert('Diskon harus 0 - 100.');
@@ -925,6 +1223,35 @@
                     .done(renderCartFromServer)
                     .fail((xhr) => alert(xhr.responseJSON?.message || 'Gagal hapus item.'));
             });
+
+            // format rupiah saat manual input harga
+            document.getElementById('harga_satuan')?.addEventListener('input', (e) => {
+                const isManual = document.getElementById('inputManual')?.checked;
+                if (!isManual) return;
+
+                const el = e.target;
+                const n = toNumber(el.value);
+                el.value = n ? rupiah(n) : '';
+                el.setSelectionRange(el.value.length, el.value.length);
+            });
+
+            function bindRupiahTyping(id) {
+                const el = document.getElementById(id);
+                if (!el) return;
+
+                el.addEventListener('input', () => {
+                    const n = toNumber(el.value);
+                    el.value = n ? rupiah(n) : '';
+                    el.setSelectionRange(el.value.length, el.value.length);
+                });
+
+                el.addEventListener('focus', () => {
+                    if (el.value === '0') el.value = '';
+                });
+            }
+
+            bindRupiahTyping('diskon_rupiah');
+            bindRupiahTyping('bayar');
 
             triggerNota();
             document.getElementById('tanggal')?.addEventListener('change', triggerNota);

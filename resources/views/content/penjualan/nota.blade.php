@@ -201,9 +201,9 @@
         });
 
         // OPTIONAL: setelah print, balik ke kasir
-        // window.addEventListener('afterprint', () => {
-        //     window.location.href = @json(route('penjualan.create'));
-        // });
+        window.addEventListener('afterprint', () => {
+            window.location.href = @json(route('penjualan.create'));
+        });
     </script>
 </body>
 
