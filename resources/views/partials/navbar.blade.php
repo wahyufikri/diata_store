@@ -22,8 +22,9 @@
 </div>
 <nav class="navbar navbar-header navbar-header-transparent navbar-expand-lg border-bottom">
     <div class="container-fluid">
-        <nav class="navbar navbar-header-left navbar-expand-lg navbar-form p-0 d-none d-lg-flex align-items-center gap-2">
-            @if(isset($statusHarian))
+        <nav
+            class="navbar navbar-header-left navbar-expand-lg navbar-form p-0 d-none d-lg-flex align-items-center gap-2">
+            @if (hasRole(['kasir']) && isset($statusHarian))
                 <span
                     style="
                         width:10px;
@@ -174,7 +175,7 @@
                 <ul class="dropdown-menu dropdown-user animated fadeIn">
                     <div class="dropdown-user-scroll scrollbar-outer">
                         <li>
-                            <div class="user-box">
+                            {{-- <div class="user-box">
                                 <div class="avatar-lg">
                                     <img src="{{ asset('assets/img/profile.jpg') }}" alt="image profile"
                                         class="avatar-img rounded" />
@@ -184,15 +185,18 @@
                                     <p class="text-muted">hello@example.com</p>
                                     <a href="profile.html" class="btn btn-xs btn-secondary btn-sm">View Profile</a>
                                 </div>
-                            </div>
+                            </div> --}}
                         </li>
                         <li>
-                            <div class="dropdown-divider"></div>
+                            {{-- <div class="dropdown-divider"></div>
                             <a class="dropdown-item" href="#">My Profile</a>
                             <a class="dropdown-item" href="#">My Balance</a>
                             <a class="dropdown-item" href="#">Inbox</a>
-                            <div class="dropdown-divider"></div>
-                            <a class="dropdown-item" href="#">Account Setting</a>
+                            <div class="dropdown-divider"></div> --}}
+                            <a class="dropdown-item" href="#" data-bs-toggle="modal"
+                                data-bs-target="#changePasswordModal">
+                                Change Password
+                            </a>
                             <div class="dropdown-divider"></div>
                             <a class="dropdown-item" href="#"
                                 onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
@@ -200,8 +204,7 @@
                             </a>
 
 
-                            <form id="logout-form" action="{{ route('logout') }}" method="POST"
-                                style="display: none;">
+                            <form id="logout-form" action="{{ route('logout') }}" method="POST" style="display: none;">
                                 @csrf
                             </form>
 

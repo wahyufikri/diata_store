@@ -16,6 +16,7 @@ use App\Http\Controllers\BiayaLainnyaController;
 use App\Http\Controllers\DataMemberController;
 use App\Http\Controllers\KategoriBarangController;
 use App\Http\Controllers\BarangController;
+use App\Http\Controllers\ChangePasswordController;
 use App\Http\Controllers\CicilanController;
 use App\Http\Controllers\CicilanPenjualanController;
 use App\Http\Controllers\CttKehadiranController;
@@ -137,11 +138,12 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::get('/laporan-pendapatan', [PendapatanController::class, 'index'])->name('pendapatan.index');
     Route::get('laporan-pendapatan/cetak', [PendapatanController::class, 'cetak'])->name('pendapatan.cetak');
 
-    // Backup - Admin only
-    // Route untuk backup bisa ditambahkan di sini
+    // laporan laba rugi
+    Route::get('/laporan-laba-rugi', [LaporanLabaRugiController::class, 'index'])->name('laba_rugi.index');
+    Route::get('laporan-laba-rugi/cetak', [LaporanLabaRugiController::class, 'cetak'])->name('laba_rugi.cetak');
 
-    // Log Activity - Admin only
-    // Route untuk log activity bisa ditambahkan di sini
+    // Log Activity
+    Route::get('/log-activity', [LogActivityController::class, 'index'])->name('logactivity.index');
 });
 
 // ==================== KASIR ONLY ROUTES ====================
@@ -154,38 +156,50 @@ Route::middleware(['auth', 'role:kasir'])->group(function () {
     Route::post('/kasir/modal/store', [PengelolaanModalController::class, 'kasirStore'])
         ->name('pengelolaan_modal.kasir_store');
 
-    // Stok Opname - Kasir access (berbeda dengan stok opname admin)
-    // Implementasi khusus untuk kasir bisa ditambahkan
+    // KASIR
+    Route::middleware(['role:kasir'])->prefix('stok-opname')->name('stok_opname.kasir.')->group(function () {
+        Route::get('/', [StokOpnameKasirController::class, 'index'])->name('index');
+        Route::get('/datatable', [StokOpnameKasirController::class, 'datatable'])->name('datatable');
+
+        Route::get('/{id_barang}/create', [StokOpnameKasirController::class, 'create'])->name('create');
+        Route::post('/{id_barang}', [StokOpnameKasirController::class, 'store'])->name('store');
+    });
 
     // Laporan Harian Kasir
-    // Route untuk laporan harian kasir bisa ditambahkan di sini
+    Route::post('/laporan-harian-kasir', [LaporanHarianKasirController::class, 'store'])
+        ->name('laporan_harian_kasir.store');
 
-    // Backup - Kasir access
-    // Route untuk backup kasir bisa ditambahkan di sini
+    Route::get('/laporan-harian-kasir/get-data', [LaporanHarianKasirController::class, 'getDataByDate'])
+        ->name('laporan_harian_kasir.get-data');
+
+    Route::post('/laporan-harian-kasir/{id}/penyesuaian', [LaporanHarianKasirController::class, 'penyesuaian'])
+        ->name('laporan_harian_kasir.penyesuaian');
+
+    Route::post(
+        '/laporan-harian-kasir/{idLaporan}/penyesuaian',
+        [LaporanHarianKasirController::class, 'penyesuaian']
+    )->name('laporan_harian_kasir.penyesuaian');
 });
 
 // ==================== SPV ONLY ROUTES ====================
 Route::middleware(['auth', 'role:spv'])->group(function () {
+    // Selisih Uang Kasir (untuk SPV monitoring)
+    Route::get('/selisih-uang-kasir', [SelisihUangKasirController::class, 'index'])->name('selisih_uang_kasir.index');
+});
 
-    // Stok Opname - SPV access (sama dengan kasir)
-    // Implementasi khusus untuk SPV
 
-    // Laporan Pembelian - SPV only
-    // Route untuk laporan pembelian bisa ditambahkan di sini
-
-    // Laporan Per Karyawan - SPV only
-    // Route untuk laporan per karyawan bisa ditambahkan di sini
-
-    // Laporan Harian Kasir - SPV access
-    // Route untuk laporan harian kasir (SPV view) bisa ditambahkan di sini
-
-    // Selisih Uang Kasir - SPV only
-    // Route untuk selisih uang kasir bisa ditambahkan di sini
+Route::middleware(['auth', 'role:kasir,spv'])->group(function () {
+    // Laporan Harian Kasir
+    Route::get('/laporan-harian-kasir', [LaporanHarianKasirController::class, 'index'])
+        ->name('laporan_harian_kasir.index');
+    Route::get('/laporan-harian-kasir/statistik', [LaporanHarianKasirController::class, 'getStatistik'])
+        ->name('laporan_harian_kasir.statistik');
 });
 
 // ==================== ADMIN & KASIR ROUTES ====================
 Route::middleware(['auth', 'role:admin,kasir'])->group(function () {
 
+    // Barang
     Route::get('barang/kategori-barang', [Select2Controller::class, 'kategoriBarangSelect2'])
         ->name('barang.kategori-barang');
     Route::get('barang/kategori-penjualan', [Select2Controller::class, 'kategoriPenjualanSelect2'])
@@ -244,8 +258,7 @@ Route::middleware(['auth', 'role:admin,kasir'])->group(function () {
             ->name('session.supplier');
     });
 
-    Route::get('/data-pembelian', [DataPembelianController::class, 'index'])->name('index');
-    Route::get('/detail-pembelian/{id}', [DataPembelianController::class, 'detail'])->name('pembelian.detail');
+    // Data Pembelian
     Route::delete('/pembelian/{id}', [DataPembelianController::class, 'destroy'])->name('pembelian.destroy');
     Route::get('/detail-pembayaran/{id}', [DataPembelianController::class, 'detailPembayaran'])->name('pembayaran.detail');
     Route::resource('pembelian.cicilan', CicilanController::class)->only(['create', 'store', 'destroy']);
@@ -327,6 +340,10 @@ Route::middleware(['auth', 'role:admin,kasir'])->group(function () {
         Route::get('/laporan-mutasi-stok/cetak-pdf', [LaporanMutasiStokController::class, 'cetakPdf'])
             ->name('laporan-mutasi-stok.cetak-pdf');
     });
+
+    // Backup Routes
+    Route::get('/backup', [BackupController::class, 'index'])->name('backup.index');
+    Route::post('/backup/process', [BackupController::class, 'backup'])->name('backup.process');
 });
 
 
@@ -351,10 +368,10 @@ Route::middleware(['auth', 'role:admin,kasir,spv'])->group(function () {
 
     Route::get('/select2/kasir', [Select2Controller::class, 'kasir'])->name('select2.kasir');
 
+    // Catatan Kehadiran
     Route::prefix('catatan-kehadiran')->name('catatan_kehadiran.')->group(function () {
         Route::get('/', [CttKehadiranController::class, 'index'])->name('index');
 
-        // create HARUS di atas /{id}
         Route::get('/create', [CttKehadiranController::class, 'create'])->name('create');
         Route::post('/', [CttKehadiranController::class, 'store'])->name('store');
 
@@ -364,14 +381,6 @@ Route::middleware(['auth', 'role:admin,kasir,spv'])->group(function () {
 
     //STOK OPNAME
     Route::get('/select2/barang', [Select2Controller::class, 'barang'])->name('select2.barang');
-    // KASIR
-    Route::middleware(['role:kasir'])->prefix('stok-opname')->name('stok_opname.kasir.')->group(function () {
-        Route::get('/', [StokOpnameKasirController::class, 'index'])->name('index');
-        Route::get('/datatable', [StokOpnameKasirController::class, 'datatable'])->name('datatable');
-
-        Route::get('/{id_barang}/create', [StokOpnameKasirController::class, 'create'])->name('create');
-        Route::post('/{id_barang}', [StokOpnameKasirController::class, 'store'])->name('store');
-    });
 
     // ADMIN / SPV
     Route::middleware(['role:admin,spv'])->prefix('stok-opname-admin')
@@ -386,40 +395,15 @@ Route::middleware(['auth', 'role:admin,kasir,spv'])->group(function () {
             Route::delete('/detail/{id_detail}', [StokOpnameAdminController::class, 'destroyDetail'])->name('detail.destroy');
         });
 
-        // data pembelian
+    // data pembelian
     Route::get('/data-pembelian', [DataPembelianController::class, 'index'])->name('index');
     Route::get('/detail-pembelian/{id}', [DataPembelianController::class, 'detail'])->name('pembelian.detail');
+
+    // notif
+    Route::get('/notif/low-stock/count', [NotifikasiController::class, 'countLowStock']);
+    Route::get('/notif/low-stock/list',  [NotifikasiController::class, 'listLowStock']);
+
+    // change password
+    Route::post('/change-password', [ChangePasswordController::class, 'changePassword'])
+        ->name('password.update');
 });
-
-
-// laporan laba rugi
-Route::get('/laporan-laba-rugi', [LaporanLabaRugiController::class, 'index'])->name('laba_rugi.index');
-Route::get('laporan-laba-rugi/cetak', [LaporanLabaRugiController::class, 'cetak'])->name('laba_rugi.cetak');
-Route::get('/log-activity', [LogActivityController::class, 'index'])->name('logactivity.index');
-
-Route::get('/laporan-harian-kasir', [LaporanHarianKasirController::class, 'index'])
-    ->name('laporan_harian_kasir.index');
-
-Route::post('/laporan-harian-kasir', [LaporanHarianKasirController::class, 'store'])
-    ->name('laporan_harian_kasir.store');
-
-Route::get('/laporan-harian-kasir/get-data', [LaporanHarianKasirController::class, 'getDataByDate'])
-    ->name('laporan_harian_kasir.get-data');
-
-Route::post('/laporan-harian-kasir/{id}/penyesuaian', [LaporanHarianKasirController::class, 'penyesuaian'])
-    ->name('laporan_harian_kasir.penyesuaian');
-
-Route::post(
-    '/laporan-harian-kasir/{idLaporan}/penyesuaian',
-    [LaporanHarianKasirController::class, 'penyesuaian']
-)->name('laporan_harian_kasir.penyesuaian');
-
-
-// Selisih Uang Kasir (untuk SPV monitoring)
-Route::get('/selisih-uang-kasir', [SelisihUangKasirController::class, 'index'])->name('selisih_uang_kasir.index');
-// notif
-Route::get('/notif/low-stock/count', [NotifikasiController::class, 'countLowStock']);
-Route::get('/notif/low-stock/list',  [NotifikasiController::class, 'listLowStock']);
-
-Route::get('/backup', [BackupController::class, 'index'])->name('backup.index');
-Route::post('/backup/process', [BackupController::class, 'backup'])->name('backup.process');
