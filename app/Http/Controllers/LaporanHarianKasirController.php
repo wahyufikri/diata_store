@@ -20,26 +20,49 @@ class LaporanHarianKasirController extends Controller
             try {
                 $kategoriPembayaran = KtgPembayaran::orderBy('nama_pembayaran')->get();
 
-                $data = LaporanHarianKasir::with(['user', 'details.ktgPembayaran'])
-                    ->where('id_user', Auth::id())
-                    ->orderBy('tanggal', 'desc')
+                $userRole = Auth::user()->detailUser->role ?? null;
+
+                $query = LaporanHarianKasir::with(['user.detailUser', 'details.ktgPembayaran']);
+
+                if ($userRole === 'kasir') {
+                    // Kasir hanya lihat laporan sendiri
+                    $query->where('id_user', Auth::id());
+                }
+                // SPV lihat semua atau berdasarkan filter
+                elseif ($userRole === 'spv') {
+                    // Jika ada filter tanggal
+                    if ($request->has('tanggal_dari') && $request->has('tanggal_sampai')) {
+                        $tanggalDari = $request->tanggal_dari;
+                        $tanggalSampai = $request->tanggal_sampai;
+
+                        // Validasi tanggal
+                        if ($tanggalDari && $tanggalSampai) {
+                            $query->whereBetween('tanggal', [$tanggalDari, $tanggalSampai]);
+                        }
+                    }
+                    // Jika tidak ada filter, tampilkan semua (tidak perlu tambahan query)
+                }
+
+                $data = $query->orderBy('created_at', 'desc')
                     ->get()
-                    ->map(function ($row) use ($kategoriPembayaran) {
+                    ->map(function ($row) use ($kategoriPembayaran, $userRole) {
 
                         $result = [
-                            'DT_RowIndex' => null, // Akan diisi otomatis oleh DataTables
+                            'DT_RowIndex' => null,
                             'id_laporan' => $row->id_laporan,
-                            'tanggal' => $row->tanggal->format('d-m-Y'),
+                            'kasir' => $row->user->name ?? '-',
+                            'tanggal' => $row->tanggal->format('d-m-Y') .
+                                '<br><small class="text-muted">' .
+                                $row->created_at->format('H:i:s') . '</small>',
                             'uang_laci' => 'Rp ' . number_format($row->uang_laci, 0, ',', '.'),
                             'total_konter_cash' => 'Rp ' . number_format($row->total_konter_cash, 0, ',', '.'),
-                            'selisih_awal' => 'Rp ' . number_format($row->selisih_awal, 0, ',', '.'),
-                            'selisih' => $row->selisih,
+                            'selisih_awal' => 'Rp ' . number_format($row->selisih_awal ?? 0, 0, ',', '.'),
+                            'selisih' => $row->selisih ?? 0,
                             'selisih_formatted' => '<span class="' .
-                                ($row->selisih > 0 ? 'text-success fw-bold' :
-                                ($row->selisih < 0 ? 'text-danger fw-bold' : '')) .
-                                '">Rp ' . number_format($row->selisih, 0, ',', '.') . '</span>',
-                            'keterangan' => $row->keterangan,
-                            'total_member' => $row->total_member,
+                                (($row->selisih ?? 0) > 0 ? 'text-success fw-bold' : (($row->selisih ?? 0) < 0 ? 'text-danger fw-bold' : '')) .
+                                '">Rp ' . number_format($row->selisih ?? 0, 0, ',', '.') . '</span>',
+                            'keterangan' => $row->keterangan ?? '-',
+                            'total_member' => $row->total_member ?? 0,
                             'lainnya' => $row->lainnya ?? '-',
                         ];
 
@@ -52,29 +75,40 @@ class LaporanHarianKasirController extends Controller
                                 'Rp ' . number_format($detail ? $detail->total_penjualan : 0, 0, ',', '.');
                         }
 
-                        // PENTING: Tambahkan kolom aksi di akhir setelah semua kategori
-                        $result['aksi'] = $row->selisih < 0 ?
-                            '<button class="btn btn-sm btn-warning btn-penyesuaian"
-                                data-id="' . $row->id_laporan . '"
-                                data-selisih="' . $row->selisih . '">
-                                <i class="fas fa-edit"></i> Sesuaikan
-                            </button>' :
-                            '<span class="text-muted">-</span>';
+                        // Tombol aksi - HANYA untuk kasir yang punya laporan
+                        $isOwner = $row->id_user == Auth::id();
+                        $isKasir = $userRole === 'kasir';
+
+                        // Hanya kasir yang bisa sesuaikan DAN harus pemilik laporan
+                        if (($row->selisih ?? 0) < 0 && $isOwner && $isKasir) {
+                            $result['aksi'] = '<button class="btn btn-sm btn-warning btn-penyesuaian"
+                            data-id="' . $row->id_laporan . '"
+                            data-selisih="' . $row->selisih . '">
+                            <i class="fas fa-edit"></i> Sesuaikan
+                        </button>';
+                        } else {
+                            $result['aksi'] = '<span class="text-muted">-</span>';
+                        }
 
                         return $result;
                     });
 
                 return DataTables::of($data)
                     ->addIndexColumn()
-                    ->addColumn('selisih', fn ($row) => $row['selisih_formatted'])
-                    ->addColumn('aksi', fn ($row) => $row['aksi'])
-                    ->rawColumns(['selisih', 'aksi'])
+                    ->addColumn('tanggal', fn($row) => $row['tanggal'])
+                    ->addColumn('selisih', fn($row) => $row['selisih_formatted'])
+                    ->addColumn('aksi', fn($row) => $row['aksi'])
+                    ->rawColumns(['tanggal', 'selisih', 'aksi'])
                     ->make(true);
-
             } catch (\Exception $e) {
+                Log::error('Error DataTables Laporan', [
+                    'error' => $e->getMessage(),
+                    'trace' => $e->getTraceAsString()
+                ]);
+
                 return response()->json([
                     'error' => $e->getMessage(),
-                    'trace' => $e->getTraceAsString() // Untuk debugging
+                    'trace' => $e->getTraceAsString()
                 ], 500);
             }
         }
@@ -95,6 +129,62 @@ class LaporanHarianKasirController extends Controller
         ));
     }
 
+    public function getStatistik(Request $request)
+    {
+        try {
+            $userRole = Auth::user()->detailUser->role ?? null;
+
+            // Hanya SPV yang bisa akses
+            if ($userRole !== 'spv') {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Unauthorized'
+                ], 403);
+            }
+
+            $tanggalDari = $request->tanggal_dari ?? now()->startOfMonth()->format('Y-m-d');
+            $tanggalSampai = $request->tanggal_sampai ?? now()->format('Y-m-d');
+
+            $query = LaporanHarianKasir::whereBetween('tanggal', [$tanggalDari, $tanggalSampai]);
+
+            $totalLaporan = $query->count();
+
+            // Hitung total selisih positif
+            $totalSelisihPositif = $query->clone()
+                ->where('selisih', '>', 0)
+                ->sum('selisih');
+
+            // Hitung total selisih negatif
+            $totalSelisihNegatif = $query->clone()
+                ->where('selisih', '<', 0)
+                ->sum('selisih');
+
+            // Selisih bersih
+            $selisihBersih = $totalSelisihPositif + $totalSelisihNegatif;
+
+            return response()->json([
+                'success' => true,
+                'data' => [
+                    'total_laporan' => $totalLaporan,
+                    'total_selisih_positif' => $totalSelisihPositif,
+                    'total_selisih_negatif' => $totalSelisihNegatif,
+                    'selisih_bersih' => $selisihBersih,
+                    'total_selisih_positif_formatted' => 'Rp ' . number_format($totalSelisihPositif, 0, ',', '.'),
+                    'total_selisih_negatif_formatted' => 'Rp ' . number_format(abs($totalSelisihNegatif), 0, ',', '.'),
+                    'selisih_bersih_formatted' => 'Rp ' . number_format($selisihBersih, 0, ',', '.'),
+                ]
+            ]);
+        } catch (\Exception $e) {
+            Log::error('Error Get Statistik', [
+                'error' => $e->getMessage()
+            ]);
+
+            return response()->json([
+                'success' => false,
+                'message' => 'Gagal mengambil data statistik'
+            ], 500);
+        }
+    }
     /* =====================================================
         LOGIC EXISTING (DIPERTAHANKAN)
     ===================================================== */
@@ -124,7 +214,7 @@ class LaporanHarianKasirController extends Controller
             ->whereHas('ktgPembayaran', function ($query) {
                 $query->where(function ($q) {
                     $q->where('nama_pembayaran', 'LIKE', '%cash%')
-                      ->orWhere('nama_pembayaran', 'LIKE', '%tunai%');
+                        ->orWhere('nama_pembayaran', 'LIKE', '%tunai%');
                 });
             })
             ->sum('total_pembayaran');
@@ -138,7 +228,7 @@ class LaporanHarianKasirController extends Controller
     {
         $validated = $request->validate([
             'tanggal' => 'required|date|after_or_equal:' . now()->subDay()->format('Y-m-d') .
-                        '|before_or_equal:' . now()->format('Y-m-d'),
+                '|before_or_equal:' . now()->format('Y-m-d'),
             'uang_laci' => 'required|numeric|min:0',
             'total_konter_cash' => 'required|numeric|min:0',
             'lainnya' => 'nullable|string',
@@ -159,20 +249,6 @@ class LaporanHarianKasirController extends Controller
             $totalMember = $this->getTotalMember($tanggal);
             $totalCashPenjualan = $this->getTotalCashPenjualan($tanggal);
 
-            // ==========================
-            // HITUNG SELISIH AWAL
-            // ==========================
-            $totalSeharusnya = $validated['total_konter_cash'] + $totalCashPenjualan;
-            $selisihAwal = $validated['uang_laci'] - $totalSeharusnya;
-
-
-            Log::info('Data dari Database', [
-                'tanggal' => $tanggal,
-                'total_cash_penjualan' => $totalCashPenjualan,
-                'total_member' => $totalMember,
-                'rekap_penjualan' => $rekapPenjualan->toArray()
-            ]);
-
             // Perhitungan selisih
             $totalSeharusnya = $validated['total_konter_cash'] + $totalCashPenjualan;
             $selisihAwal = $validated['uang_laci'] - $totalSeharusnya;
@@ -185,21 +261,21 @@ class LaporanHarianKasirController extends Controller
                 'selisih_awal' => $selisihAwal,
             ]);
 
-            $laporan = LaporanHarianKasir::updateOrCreate(
-                [
-                    'id_user' => Auth::id(),
-                    'tanggal' => $tanggal,
-                ],
-                [
-                    'uang_laci' => $validated['uang_laci'],
-                    'total_konter_cash' => $validated['total_konter_cash'],
-                    'total_member' => $totalMember,
-                    'selisih_awal' => $selisihAwal,   // ← WAJIB
-                    'selisih' => $selisihAwal,        // ← WAJIB
-                    // 'keterangan' => $this->generateKeterangan($selisihAwal),
-                    'lainnya' => $validated['lainnya'],
-                ]
-            );
+            // 🔥 GUNAKAN create() LANGSUNG (karena unique constraint sudah dihapus)
+            $laporan = LaporanHarianKasir::create([
+                'id_user' => Auth::id(),
+                'tanggal' => $tanggal,
+                'uang_laci' => $validated['uang_laci'],
+                'total_konter_cash' => $validated['total_konter_cash'],
+                'total_member' => $totalMember,
+                'selisih_awal' => $selisihAwal,
+                'selisih' => $selisihAwal,
+                'lainnya' => $validated['lainnya'],
+            ]);
+
+            Log::info('Laporan Created', [
+                'id_laporan' => $laporan->id_laporan,
+            ]);
 
             $laporan->update([
                 'keterangan' => $this->generateKeterangan(
@@ -208,8 +284,7 @@ class LaporanHarianKasirController extends Controller
                 )
             ]);
 
-            DetailLaporanHarian::where('id_laporan', $laporan->id_laporan)->delete();
-
+            // Simpan detail penjualan per kategori
             foreach ($rekapPenjualan as $idKategori => $data) {
                 DetailLaporanHarian::create([
                     'id_laporan' => $laporan->id_laporan,
@@ -235,7 +310,14 @@ class LaporanHarianKasirController extends Controller
                     'updated_at' => now(),
                 ]);
 
-                $selisihAkhir = $selisihAwal + $validated['penyesuaian_nominal'];
+                // 🔥 PERBAIKAN: Logika perhitungan selisih setelah penyesuaian
+                if ($selisihAwal < 0) {
+                    // Jika selisih KURANG (negatif), penyesuaian MENAMBAH (mengurangi kekurangan)
+                    $selisihAkhir = $selisihAwal + $validated['penyesuaian_nominal'];
+                } else {
+                    // Jika selisih LEBIH (positif), penyesuaian MENGURANGI (mengurangi kelebihan)
+                    $selisihAkhir = $selisihAwal - $validated['penyesuaian_nominal'];
+                }
 
                 Log::info('Selisih After Penyesuaian', [
                     'selisih_awal' => $selisihAwal,
@@ -263,7 +345,6 @@ class LaporanHarianKasirController extends Controller
 
             return redirect()->route('laporan_harian_kasir.index')
                 ->with('success', 'Laporan harian berhasil disimpan');
-
         } catch (\Exception $e) {
             DB::rollBack();
 
@@ -389,7 +470,6 @@ class LaporanHarianKasirController extends Controller
                     'sisa_selisih' => abs($selisihAkhir),
                 ]
             ]);
-
         } catch (\Exception $e) {
             DB::rollBack();
 
@@ -412,14 +492,14 @@ class LaporanHarianKasirController extends Controller
         } elseif ($selisih < 0) {
             return 'Kurang Rp ' . number_format(abs($selisih), 0, ',', '.');
         }
-        $nominalPenyesuaian = DB::table('penyesuaian_kasir')
-            ->where('id_laporan', $idLaporan)
-            ->sum('nominal');
+        // $nominalPenyesuaian = DB::table('penyesuaian_kasir')
+        //     ->where('id_laporan', $idLaporan)
+        //     ->sum('nominal');
 
-        if ($nominalPenyesuaian > 0) {
-            return 'Penyesuaian sebesar Rp ' .
-                number_format($nominalPenyesuaian, 0, ',', '.');
-        }
+        // if ($nominalPenyesuaian > 0) {
+        //     return 'Penyesuaian sebesar Rp ' .
+        //         number_format($nominalPenyesuaian, 0, ',', '.');
+        // }
         return 'Sesuai';
     }
 

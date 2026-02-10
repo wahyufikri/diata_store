@@ -332,6 +332,7 @@
         loadLowStockNotif();
         setInterval(loadLowStockNotif, 15000);
     </script>
+    @include('content.users.changePassword')
 
 
     @stack('script')
