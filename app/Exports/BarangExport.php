@@ -11,9 +11,9 @@ use Maatwebsite\Excel\Concerns\ShouldAutoSize;
 
 class BarangExport implements FromQuery, WithHeadings, WithMapping, ShouldAutoSize
 {
-    protected ?string $kategoriId;
+    protected ?int $kategoriId;
 
-    public function __construct(?string $kategoriId = null)
+    public function __construct(?int $kategoriId = null)
     {
         $this->kategoriId = $kategoriId;
     }
